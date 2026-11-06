@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { SelectResponse } from '@repo/core/contracts'
 import { formatHost, padIndex, shortId } from '../lib/format'
 import { colors, fonts } from '../lib/tokens'
+import { SourcesCarousel } from './sources-carousel'
 
 type RetrievalDocumentProps = {
   response: SelectResponse
@@ -13,6 +14,8 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
 
   return (
     <View gap="5">
+      <SourcesCarousel sources={response.sources} />
+
       <View flex="row" justify="between" items="baseline" style={styles.header}>
         <Text style={styles.label}>RESULTS</Text>
         <View flex="row" gap="2">

@@ -1,15 +1,13 @@
 import {
-  ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
-  useAuiState,
 } from '@assistant-ui/react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StyleSheet, Text, View } from 'react-native'
 import type { SelectResponse } from '@repo/core/contracts'
 import { EmptyDocument } from '../components/empty-document'
 import { RetrievalDocument } from '../components/retrieval-document'
-import { StrategyControl } from '../components/strategy-control'
+import { TopComposerDock } from '../components/top-composer-dock'
 import type { RetrievalError } from '../lib/adapter'
 import { useRetrieval } from '../lib/retrieval-context'
 import { colors, fonts } from '../lib/tokens'
@@ -41,10 +39,13 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        <TopComposerDock />
+
         <ThreadPrimitive.MessagesFlatList
           style={styles.list}
           contentContainerStyle={styles.listContent}
           autoScroll
+          keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={<EmptyDocument />}
         >
@@ -54,8 +55,6 @@ export default function HomeScreen() {
             return null
           }}
         </ThreadPrimitive.MessagesFlatList>
-
-        <Composer />
       </ThreadPrimitive.Root>
     </SafeAreaView>
   )
@@ -102,34 +101,6 @@ function ErrorDocument({ error }: { error: RetrievalError }) {
       </View>
       <Text style={styles.errorText}>{error.message}</Text>
     </View>
-  )
-}
-
-function Composer() {
-  const canSend = useAuiState((state) => state.composer.canSend)
-
-  return (
-    <ComposerPrimitive.Root style={styles.composer}>
-      <StrategyControl />
-      <View flex="row" gap="2" style={styles.composerRow}>
-        <ComposerPrimitive.Input
-          style={styles.input}
-          placeholder="Research query"
-          placeholderTextColor={colors.muted}
-          accessibilityLabel="Research query"
-          multiline
-          submitMode="none"
-        />
-        <ComposerPrimitive.Send
-          accessibilityLabel="Select"
-          style={[styles.send, !canSend && styles.sendDisabled]}
-        >
-          <Text style={[styles.sendText, !canSend && styles.sendTextDisabled]}>
-            SELECT
-          </Text>
-        </ComposerPrimitive.Send>
-      </View>
-    </ComposerPrimitive.Root>
   )
 }
 
@@ -200,48 +171,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
-  composer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
-    backgroundColor: colors.paper,
-  },
-  composerRow: {
-    alignItems: 'flex-end',
-    marginTop: 8,
-  },
-  input: {
-    flex: 1,
-    minHeight: 40,
-    maxHeight: 120,
-    borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: colors.ink,
-    backgroundColor: colors.paper,
-    fontSize: 14,
-  },
-  send: {
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.ink,
-    backgroundColor: colors.ink,
-    paddingHorizontal: 16,
-  },
-  sendDisabled: {
-    borderColor: colors.line,
-    backgroundColor: colors.paper,
-  },
-  sendText: {
-    color: colors.paper,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
-  },
-  sendTextDisabled: { color: colors.muted },
 })

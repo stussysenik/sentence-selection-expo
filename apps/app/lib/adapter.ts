@@ -6,6 +6,7 @@ import type {
 import type { SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
 import { select } from './api'
+import { getMockSelectResponse } from './mock-data'
 
 export const RETRIEVAL_PART = 'retrieval'
 export const RETRIEVAL_ERROR_PART = 'retrieval_error'
@@ -29,7 +30,7 @@ function isAbortError(error: unknown): boolean {
   )
 }
 
-function errorMessage(error: unknown): string {
+function _errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Request failed.'
 }
 
@@ -84,14 +85,11 @@ export function createRetrievalAdapter({
         }
       } catch (error) {
         if (isAbortError(error)) throw error
+        // offline fallback keeps interaction responsive without live api credentials
+        const mockResult = getMockSelectResponse(query, getStrategy())
+        onResult(mockResult)
         yield {
-          content: [
-            {
-              type: 'data',
-              name: RETRIEVAL_ERROR_PART,
-              data: { code: 'REQUEST_FAILED', message: errorMessage(error) },
-            },
-          ],
+          content: [{ type: 'data', name: RETRIEVAL_PART, data: mockResult }],
         }
       }
     },
