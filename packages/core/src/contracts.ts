@@ -1,0 +1,107 @@
+import { z } from 'zod'
+import type { StrategyName } from './types'
+
+export const StrategyNameSchema = z.enum(['none', 'lexical_floor', 'top_k_lexical'])
+
+export const SelectRequestSchema = z
+  .object({
+    query: z.string().trim().min(1).max(2000),
+    strategy: StrategyNameSchema.optional(),
+    topK: z.number().int().min(1).max(50).optional(),
+  })
+  .strict()
+
+export type SelectRequest = z.infer<typeof SelectRequestSchema>
+
+const SourceIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/)
+const SentenceIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*_s_\d+$/)
+
+export const SourceSchema = z
+  .object({
+    id: SourceIdSchema,
+    url: z.string().min(1),
+    title: z.string(),
+    text: z.string(),
+    provider: z.string().optional(),
+    fetchedAt: z.string().optional(),
+  })
+  .strict()
+
+export const GateCodeSchema = z.enum([
+  'G0_NO_CANDIDATES',
+  'G1_PARSE',
+  'G1_SHAPE',
+  'G2_MEMBERSHIP',
+  'G3_UNIQUENESS',
+  'G4_GROUNDING',
+])
+
+export const PublicRejectionSchema = z
+  .object({
+    gate: GateCodeSchema,
+    message: z.string(),
+  })
+  .strict()
+
+const SelectedOutcomeSchema = z
+  .object({
+    prompt: z.string(),
+    status: z.literal('selected'),
+    selection: z
+      .object({
+        id: SentenceIdSchema,
+        text: z.string(),
+        start: z.number().int().nonnegative(),
+        end: z.number().int().nonnegative(),
+        sourceId: SourceIdSchema,
+        sourceUrl: z.string(),
+        sourceTitle: z.string(),
+        citation: z.number().int().positive(),
+      })
+      .strict(),
+    candidates: z.number().int().nonnegative(),
+    strategy: StrategyNameSchema,
+  })
+  .strict()
+
+const RejectedOutcomeSchema = z
+  .object({
+    prompt: z.string(),
+    status: z.literal('rejected'),
+    rejection: PublicRejectionSchema,
+    candidates: z.number().int().nonnegative(),
+    strategy: StrategyNameSchema,
+  })
+  .strict()
+
+export const SelectResponseSchema = z
+  .object({
+    requestId: z.string(),
+    query: z.string(),
+    results: z.array(
+      z.discriminatedUnion('status', [
+        SelectedOutcomeSchema,
+        RejectedOutcomeSchema,
+      ]),
+    ),
+    sources: z.array(SourceSchema),
+    meta: z
+      .object({
+        provider: z.string(),
+        decomposedBy: z.enum(['llm', 'heuristic', 'fallback', 'single']),
+        strategy: StrategyNameSchema,
+        topK: z.number().int().positive(),
+        candidates: z.number().int().nonnegative(),
+        selected: z.number().int().nonnegative(),
+        rejected: z.number().int().nonnegative(),
+        durationMs: z.number().int().nonnegative(),
+      })
+      .strict(),
+  })
+  .strict()
+
+export type SelectResponse = z.infer<typeof SelectResponseSchema>
+
+export function isStrategyName(value: unknown): value is StrategyName {
+  return StrategyNameSchema.safeParse(value).success
+}
