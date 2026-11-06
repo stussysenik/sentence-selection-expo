@@ -200,6 +200,18 @@ const MOCK_ENTRIES: readonly MockEntry[] = [
   },
 ]
 
+export function getMockSourceById(
+  id: string | undefined,
+): SelectResponse['sources'][number] | undefined {
+  if (!id) return undefined
+  for (const entry of MOCK_ENTRIES) {
+    const res = entry.build('', 'lexical_floor')
+    const match = res.sources.find((s) => s.id === id)
+    if (match) return match
+  }
+  return undefined
+}
+
 export function getMockSelectResponse(
   query: string,
   strategy: StrategyName = 'lexical_floor',
@@ -253,3 +265,54 @@ export function getMockSelectResponse(
     },
   }
 }
+
+export const SAMPLE_QUERY = 'What is deterministic sentence selection?'
+export const SAMPLE_SELECT_RESPONSE = getMockSelectResponse(
+  SAMPLE_QUERY,
+  'lexical_floor',
+)
+
+export const SAMPLE_QUERY_2 = 'How to craft a Nether portal in Minecraft'
+export const SAMPLE_SELECT_RESPONSE_2 = getMockSelectResponse(
+  SAMPLE_QUERY_2,
+  'lexical_floor',
+)
+
+export const INITIAL_MESSAGES = [
+  {
+    role: 'user' as const,
+    content: [{ type: 'text' as const, text: SAMPLE_QUERY }],
+  },
+  {
+    role: 'assistant' as const,
+    content: [
+      {
+        type: 'text' as const,
+        text: 'Deterministic sentence selection extracts verifiable, byte-accurate source spans instead of generating ungrounded prose.',
+      },
+      {
+        type: 'data' as const,
+        name: 'retrieval' as const,
+        data: SAMPLE_SELECT_RESPONSE,
+      },
+    ],
+  },
+  {
+    role: 'user' as const,
+    content: [{ type: 'text' as const, text: SAMPLE_QUERY_2 }],
+  },
+  {
+    role: 'assistant' as const,
+    content: [
+      {
+        type: 'text' as const,
+        text: 'Nether portals require an obsidian frame ignited with flint and steel.',
+      },
+      {
+        type: 'data' as const,
+        name: 'retrieval' as const,
+        data: SAMPLE_SELECT_RESPONSE_2,
+      },
+    ],
+  },
+]

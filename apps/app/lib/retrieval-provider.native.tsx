@@ -12,12 +12,13 @@ import {
 import type { SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
 import { createRetrievalAdapter } from './adapter'
+import { INITIAL_MESSAGES, SAMPLE_SELECT_RESPONSE } from './mock-data'
 import { RetrievalContextProvider } from './retrieval-context'
 
 const INITIAL_STRATEGY: StrategyName = 'lexical_floor'
 
 export function RetrievalProvider({ children }: PropsWithChildren) {
-  const [result, setResult] = useState<SelectResponse | null>(null)
+  const [result, setResult] = useState<SelectResponse | null>(SAMPLE_SELECT_RESPONSE)
   const [strategy, setStrategyState] = useState<StrategyName>(INITIAL_STRATEGY)
   const strategyRef = useRef<StrategyName>(INITIAL_STRATEGY)
 
@@ -35,7 +36,9 @@ export function RetrievalProvider({ children }: PropsWithChildren) {
     [],
   )
 
-  const runtime = useLocalRuntime(adapter)
+  const runtime = useLocalRuntime(adapter, {
+    initialMessages: INITIAL_MESSAGES,
+  })
   const value = useMemo(
     () => ({ result, strategy, setStrategy }),
     [result, strategy, setStrategy],

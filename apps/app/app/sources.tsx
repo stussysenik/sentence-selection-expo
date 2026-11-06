@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useRetrieval } from '../lib/retrieval-context'
+import { getMockSourceById } from '../lib/mock-data'
 import { colors, fonts } from '../lib/tokens'
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -17,7 +18,8 @@ export default function SourcesScreen() {
   }>()
   const { result } = useRetrieval()
   const id = first(params.id)
-  const source = result?.sources.find((item) => item.id === id)
+  const source =
+    result?.sources.find((item) => item.id === id) ?? getMockSourceById(id)
 
   const start = Number(first(params.start))
   const end = Number(first(params.end))
