@@ -7,7 +7,11 @@ import { newRequestId, requestJson, type RetryInfo } from './http'
 
 function defaultBaseUrl(): string {
   if (Platform.OS === 'web') return 'http://localhost:8787'
-  const host = Constants.expoConfig?.hostUri?.split(':')[0]
+  const host =
+    Constants.expoConfig?.hostUri?.split(':')[0] ??
+    (
+      Constants as { expoGoConfig?: { debuggerHost?: string } }
+    ).expoGoConfig?.debuggerHost?.split(':')[0]
   return `http://${host ?? 'localhost'}:8787`
 }
 

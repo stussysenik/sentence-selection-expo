@@ -90,3 +90,18 @@ Walk:
 Undo: git reset HEAD~1.
 
 State: implemented.
+
+## 2026-11-07 — Fault-tolerant client runtime and history fallback
+
+Charter: the deliverable is a crash-resilient client runtime that synchronizes startup with the API health probe, recovers threads upon reconnection, tolerates network drops without crashing assistant-ui, and falls back to local history storage.
+
+Walk:
+
+- Boot: `package.json` waits for `/health` on port 8787 before launching Expo so premature client requests never hit an unready server.
+- Bridge: `ConnectionBridge` in native and web retrieval providers triggers `aui.threads.reload()` on any transition into `online` or when a prior load failed.
+- List adapter: `ApiThreadListAdapter.list()` caches loaded threads and falls back gracefully to an empty list or cached list during network drops.
+- History: `createApiHistoryAdapter` buffers messages locally during remote outages and synchronizes when the backend is reachable.
+
+Undo: git restore apps/ package.json; remove this journal entry.
+
+State: implemented.

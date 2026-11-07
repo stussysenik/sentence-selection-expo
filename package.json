@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "bun --env-file=.env --env-file=.env.local --watch apps/api/src/index.ts",
-    "dev:app": "(lsof -i :8787 >/dev/null 2>&1 || (bun run dev &)) && bun run --cwd apps/app start --offline",
+    "dev:app": "(lsof -i :8787 >/dev/null 2>&1 || (bun run dev &)) && until curl -s -f http://localhost:8787/health >/dev/null 2>&1; do sleep 0.2; done && bun run --cwd apps/app start --offline",
     "dev:web": "bun run --cwd apps/app web",
     "login": "bun --cwd apps/app expo login",
     "start": "bun --env-file=.env --env-file=.env.local apps/api/src/index.ts",

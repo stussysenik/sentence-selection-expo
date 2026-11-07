@@ -42,43 +42,56 @@ function emptyStream(): ReadableStream {
 }
 
 export class ApiThreadListAdapter implements RemoteThreadListAdapter {
+  private cache: RemoteThreadMetadata[] = []
+
   async list(): Promise<RemoteThreadListResponse> {
-    const threads = await listThreads()
-    return { threads: threads.map(toMetadata) }
+    try {
+      const threads = await listThreads()
+      this.cache = threads.map(toMetadata)
+      return { threads: this.cache }
+    } catch {
+      // Retain last known threads so remote outages never crash the shell.
+      return { threads: this.cache }
+    }
   }
 
   async rename(remoteId: string, newTitle: string): Promise<void> {
-    await updateThread(remoteId, { title: newTitle })
+    await updateThread(remoteId, { title: newTitle }).catch(() => undefined)
   }
 
   async updateCustom(
     remoteId: string,
     custom: Record<string, unknown> | undefined,
   ): Promise<void> {
-    await updateThread(remoteId, { custom: custom ?? null })
+    await updateThread(remoteId, { custom: custom ?? null }).catch(() => undefined)
   }
 
   async archive(remoteId: string): Promise<void> {
-    await updateThread(remoteId, { status: 'archived' })
+    await updateThread(remoteId, { status: 'archived' }).catch(() => undefined)
   }
 
   async unarchive(remoteId: string): Promise<void> {
-    await updateThread(remoteId, { status: 'regular' })
+    await updateThread(remoteId, { status: 'regular' }).catch(() => undefined)
   }
 
   async delete(remoteId: string): Promise<void> {
-    await updateThread(remoteId, { status: 'archived' })
+    await updateThread(remoteId, { status: 'archived' }).catch(() => undefined)
   }
 
   async initialize(
     threadId: string,
     options?: { custom?: Record<string, unknown> },
   ): Promise<RemoteThreadInitializeResponse> {
-    const thread = await createThread({
-      id: threadId,
-      ...(options?.custom ? { custom: options.custom } : {}),
-    })
-    return { remoteId: thread.remoteId }
+    try {
+      const thread = await createThread({
+        id: threadId,
+        ...(options?.custom ? { custom: options.custom } : {}),
+      })
+      return { remoteId: thread.remoteId }
+    } catch {
+      // Revert to local thread id when remote creation is offline.
+      return { remoteId: threadId }
+    }
   }
 
   async generateTitle(
@@ -86,11 +99,17 @@ export class ApiThreadListAdapter implements RemoteThreadListAdapter {
     messages: readonly ThreadMessage[],
   ): Promise<ReadableStream> {
     const title = firstUserText(messages)
-    if (title) await updateThread(remoteId, { title })
+    if (title) await updateThread(remoteId, { title }).catch(() => undefined)
     return emptyStream()
   }
 
   async fetch(threadId: string): Promise<RemoteThreadMetadata> {
-    return toMetadata(await getThread(threadId))
+    try {
+      return toMetadata(await getThread(threadId))
+    } catch {
+      const cached = this.cache.find((item) => item.remoteId === threadId)
+      // Provide stub metadata when network lookup fails.
+      return cached ?? { remoteId: threadId, status: 'regular' }
+    }
   }
 }

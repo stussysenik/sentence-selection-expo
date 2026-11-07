@@ -100,9 +100,11 @@ function ConnectionBridge() {
   const previous = useRef(status)
 
   useEffect(() => {
-    const recovered = previous.current === 'offline' && status === 'online'
+    const becameOnline = previous.current !== 'online' && status === 'online'
+    const hasLoadError = Boolean(aui.threads.getState().loadError)
     previous.current = status
-    if (recovered) {
+    if (status === 'online' && (becameOnline || hasLoadError)) {
+      // Refresh remote threads whenever connection becomes online or after a load error.
       void aui.threads.reload().catch(() => undefined)
     }
   }, [aui, status])
