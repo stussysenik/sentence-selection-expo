@@ -26,6 +26,7 @@ export const messages = sqliteTable(
     parentId: text('parent_id'),
     content: text('content').notNull(),
     createdAt: integer('created_at').notNull(),
+    deletedAt: integer('deleted_at'),
   },
   (table) => [
     uniqueIndex('messages_thread_message_idx').on(table.threadId, table.messageId),

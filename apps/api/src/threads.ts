@@ -3,8 +3,8 @@ import { z } from 'zod'
 import type { Db } from './db/client'
 import {
   appendMessage,
+  archiveThread,
   deleteMessage,
-  deleteThread,
   ensureThread,
   getRun,
   getThread,
@@ -67,6 +67,9 @@ export function createThreadRoutes({ db }: { db: Db }): Hono {
   app.get('/threads/:id', async (c) => {
     const thread = await getThread(db, c.req.param('id'))
     if (!thread) return c.json({ error: 'not_found' }, 404)
+    if (thread.status === 'archived' && c.req.query('includeArchived') !== '1') {
+      return c.json({ error: 'not_found' }, 404)
+    }
     return c.json(thread)
   })
 
@@ -81,14 +84,19 @@ export function createThreadRoutes({ db }: { db: Db }): Hono {
   })
 
   app.delete('/threads/:id', async (c) => {
-    await deleteThread(db, c.req.param('id'))
-    return c.json({ ok: true })
+    const thread = await archiveThread(db, c.req.param('id'))
+    if (!thread) return c.json({ error: 'not_found' }, 404)
+    return c.json({ ok: true, thread })
   })
 
   app.get('/threads/:id/messages', async (c) => {
     const thread = await getThread(db, c.req.param('id'))
     if (!thread) return c.json({ error: 'not_found' }, 404)
-    return c.json(await loadMessages(db, c.req.param('id')))
+    return c.json(
+      await loadMessages(db, c.req.param('id'), {
+        includeDeleted: c.req.query('includeDeleted') === '1',
+      }),
+    )
   })
 
   app.post('/threads/:id/messages', async (c) => {

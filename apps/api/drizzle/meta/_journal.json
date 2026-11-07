@@ -8,6 +8,13 @@
       "when": 1794078523530,
       "tag": "0000_whole_nemesis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1794079970326,
+      "tag": "0001_redundant_naoko",
+      "breakpoints": true
     }
   ]
 }

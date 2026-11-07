@@ -1,7 +1,9 @@
 import Constants from 'expo-constants'
 import { Platform } from 'react-native'
+import { z } from 'zod'
 import { SelectResponseSchema, type SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
+import { newRequestId, requestJson, type RetryInfo } from './http'
 
 function defaultBaseUrl(): string {
   if (Platform.OS === 'web') return 'http://localhost:8787'
@@ -20,66 +22,24 @@ export type SelectOptions = {
   readonly strategy: StrategyName
   readonly topK: number
   readonly threadId?: string
+  readonly requestId?: string
   readonly signal: AbortSignal
+  readonly onAttempt?: (attempt: number, maxAttempts: number) => void
+  readonly onRetry?: (info: RetryInfo) => void
 }
 
-async function errorMessage(response: Response): Promise<string> {
-  const body: unknown = await response.json().catch(() => null)
-  if (body && typeof body === 'object') {
-    const error = (body as { error?: unknown }).error
-    if (typeof error === 'string') return error
-  }
-  return `Request failed (${response.status}).`
-}
+const ThreadStatusSchema = z.enum(['regular', 'archived'])
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response
-  try {
-    response = await fetch(`${API_URL}${path}`, init)
-  } catch {
-    throw new Error('API unavailable.')
-  }
-  if (!response.ok) throw new Error(await errorMessage(response))
-  if (response.status === 204) return undefined as T
-  return (await response.json()) as T
-}
+export const ThreadMetadataSchema = z.object({
+  remoteId: z.string(),
+  title: z.string().optional(),
+  status: ThreadStatusSchema,
+  custom: z.record(z.string(), z.unknown()).optional(),
+  lastMessageAt: z.string().optional(),
+})
 
-export async function select(options: SelectOptions): Promise<SelectResponse> {
-  let response: Response
-  try {
-    response = await fetch(`${API_URL}/api/select`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        query: options.query,
-        strategy: options.strategy,
-        topK: options.topK,
-        ...(options.threadId ? { threadId: options.threadId } : {}),
-      }),
-      signal: options.signal,
-    })
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') throw error
-    throw new Error('API unavailable.')
-  }
-
-  if (!response.ok) throw new Error(await errorMessage(response))
-
-  const body: unknown = await response.json()
-  const parsed = SelectResponseSchema.safeParse(body)
-  if (!parsed.success) throw new Error('Response shape is invalid.')
-  return parsed.data
-}
-
-export type ThreadStatus = 'regular' | 'archived'
-
-export type ThreadMetadata = {
-  readonly remoteId: string
-  readonly title?: string
-  readonly status: ThreadStatus
-  readonly custom?: Record<string, unknown>
-  readonly lastMessageAt?: string
-}
+export type ThreadStatus = z.infer<typeof ThreadStatusSchema>
+export type ThreadMetadata = z.infer<typeof ThreadMetadataSchema>
 
 export type ThreadPatch = {
   readonly title?: string | null
@@ -87,23 +47,60 @@ export type ThreadPatch = {
   readonly status?: ThreadStatus
 }
 
-export type StoredMessage = {
-  readonly message: Record<string, unknown>
-  readonly parentId: string | null
-  readonly runConfig?: unknown
+const StoredMessageSchema = z.object({
+  message: z.record(z.string(), z.unknown()),
+  parentId: z.string().nullable(),
+  runConfig: z.unknown().optional(),
+})
+
+export type StoredMessage = z.infer<typeof StoredMessageSchema>
+
+const MessagesSchema = z.object({
+  headId: z.string().nullable(),
+  messages: z.array(StoredMessageSchema),
+})
+
+const ListThreadsSchema = z.object({ threads: z.array(ThreadMetadataSchema) })
+
+function parse<T>(schema: z.ZodType<T>, body: unknown, label: string): T {
+  const parsed = schema.safeParse(body)
+  if (!parsed.success) throw new Error(`${label} response shape is invalid.`)
+  return parsed.data
 }
 
-function jsonInit(method: string, body: unknown): RequestInit {
+function jsonInit(method: 'POST' | 'PATCH' | 'DELETE', body?: unknown) {
   return {
     method,
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  }
+    ...(body !== undefined ? { body } : {}),
+  } as const
+}
+
+export async function select(options: SelectOptions): Promise<SelectResponse> {
+  const requestId = options.requestId ?? newRequestId()
+  const body = await requestJson<unknown>(API_URL, '/api/select', {
+    method: 'POST',
+    body: {
+      query: options.query,
+      strategy: options.strategy,
+      topK: options.topK,
+      requestId,
+      ...(options.threadId ? { threadId: options.threadId } : {}),
+    },
+    signal: options.signal,
+    timeoutMs: 180_000,
+    retries: 2,
+    ...(options.onAttempt ? { onAttempt: options.onAttempt } : {}),
+    ...(options.onRetry ? { onRetry: options.onRetry } : {}),
+  })
+  return parse(SelectResponseSchema, body, 'Selection')
 }
 
 export async function listThreads(): Promise<ThreadMetadata[]> {
-  const body = await request<{ threads: ThreadMetadata[] }>('/api/threads')
-  return body.threads
+  const body = await requestJson<unknown>(API_URL, '/api/threads', {
+    timeoutMs: 8_000,
+    retries: 2,
+  })
+  return parse(ListThreadsSchema, body, 'Thread list').threads
 }
 
 export async function createThread(input: {
@@ -111,60 +108,93 @@ export async function createThread(input: {
   title?: string
   custom?: Record<string, unknown>
 }): Promise<ThreadMetadata> {
-  return request<ThreadMetadata>('/api/threads', jsonInit('POST', input))
+  const body = await requestJson<unknown>(
+    API_URL,
+    '/api/threads',
+    jsonInit('POST', input),
+  )
+  return parse(ThreadMetadataSchema, body, 'Thread')
 }
 
 export async function getThread(id: string): Promise<ThreadMetadata> {
-  return request<ThreadMetadata>(`/api/threads/${encodeURIComponent(id)}`)
+  const body = await requestJson<unknown>(
+    API_URL,
+    `/api/threads/${encodeURIComponent(id)}`,
+    { timeoutMs: 8_000, retries: 2 },
+  )
+  return parse(ThreadMetadataSchema, body, 'Thread')
 }
 
 export async function updateThread(
   id: string,
   patch: ThreadPatch,
 ): Promise<ThreadMetadata> {
-  return request<ThreadMetadata>(
+  const body = await requestJson<unknown>(
+    API_URL,
     `/api/threads/${encodeURIComponent(id)}`,
     jsonInit('PATCH', patch),
   )
+  return parse(ThreadMetadataSchema, body, 'Thread')
 }
 
 export async function deleteThread(id: string): Promise<void> {
-  await request<{ ok: true }>(`/api/threads/${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-  })
+  await requestJson<unknown>(
+    API_URL,
+    `/api/threads/${encodeURIComponent(id)}`,
+    jsonInit('DELETE'),
+  )
 }
 
 export async function loadMessages(id: string): Promise<{
   headId: string | null
   messages: StoredMessage[]
 }> {
-  return request<{ headId: string | null; messages: StoredMessage[] }>(
+  const body = await requestJson<unknown>(
+    API_URL,
     `/api/threads/${encodeURIComponent(id)}/messages`,
+    { timeoutMs: 15_000, retries: 2 },
   )
+  return parse(MessagesSchema, body, 'Messages')
 }
 
 export async function appendMessage(
   id: string,
   item: StoredMessage,
 ): Promise<void> {
-  await request<{ ok: true }>(
+  await requestJson<unknown>(
+    API_URL,
     `/api/threads/${encodeURIComponent(id)}/messages`,
     jsonInit('POST', item),
   )
 }
 
 export async function getRun(id: string): Promise<SelectResponse> {
-  const body: unknown = await request<unknown>(
+  const body = await requestJson<unknown>(
+    API_URL,
     `/api/runs/${encodeURIComponent(id)}`,
+    { timeoutMs: 15_000, retries: 2 },
   )
-  const parsed = SelectResponseSchema.safeParse(body)
-  if (!parsed.success) throw new Error('Response shape is invalid.')
-  return parsed.data
+  return parse(SelectResponseSchema, body, 'Run')
 }
 
 export async function deleteMessage(id: string, messageId: string): Promise<void> {
-  await request<{ ok: true }>(
+  await requestJson<unknown>(
+    API_URL,
     `/api/threads/${encodeURIComponent(id)}/messages/${encodeURIComponent(messageId)}`,
-    { method: 'DELETE' },
+    jsonInit('DELETE'),
   )
+}
+
+const HealthSchema = z.object({
+  ok: z.boolean(),
+  storage: z.string().optional(),
+  database: z.string().optional(),
+})
+
+export async function health(): Promise<z.infer<typeof HealthSchema>> {
+  const body = await requestJson<unknown>(API_URL, '/health', {
+    timeoutMs: 5_000,
+    retries: 0,
+  })
+  return parse(HealthSchema, body, 'Health')
 }

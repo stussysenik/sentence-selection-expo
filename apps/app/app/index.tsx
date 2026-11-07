@@ -1,7 +1,12 @@
-import { MessagePrimitive, ThreadPrimitive } from '@assistant-ui/react-native'
+import {
+  MessagePrimitive,
+  ThreadPrimitive,
+  useAui,
+} from '@assistant-ui/react-native'
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -13,6 +18,7 @@ import { HomeHero } from '../components/home-hero'
 import { Masthead } from '../components/masthead'
 import { RetrievalDocument } from '../components/retrieval-document'
 import type { RetrievalError } from '../lib/adapter'
+import { useRetrieval } from '../lib/retrieval-context'
 import { colors, fonts } from '../lib/tokens'
 
 export default function HomeScreen() {
@@ -23,6 +29,7 @@ export default function HomeScreen() {
         style={styles.screen}
       >
         <Masthead />
+        <RunStatusBar />
 
         {/* <View flex="row" items="center" gap="2">
           <Text style={styles.mark}>S/S</Text>
@@ -108,6 +115,8 @@ function AssistantMessage() {
 }
 
 function ErrorDocument({ error }: { error: RetrievalError }) {
+  const aui = useAui()
+
   return (
     <View style={styles.error}>
       <View flex="row" justify="between" items="baseline">
@@ -115,6 +124,39 @@ function ErrorDocument({ error }: { error: RetrievalError }) {
         <Text style={styles.label}>{error.code}</Text>
       </View>
       <Text style={styles.errorText}>{error.message}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Retry the request"
+        onPress={() => aui.message.reload()}
+        style={styles.retry}
+      >
+        <Text style={styles.retryLabel}>RETRY</Text>
+      </Pressable>
+    </View>
+  )
+}
+
+function RunStatusBar() {
+  const { run } = useRetrieval()
+
+  if (
+    run.status === 'idle' ||
+    run.status === 'succeeded' ||
+    run.status === 'cancelled'
+  ) {
+    return null
+  }
+
+  const label =
+    run.status === 'retrying'
+      ? `RETRYING · ATTEMPT ${run.attempt}/${run.maxAttempts}`
+      : run.status === 'failed'
+        ? 'REQUEST FAILED'
+        : `SEARCHING · ATTEMPT ${Math.max(1, run.attempt)}/${run.maxAttempts}`
+
+  return (
+    <View style={styles.status}>
+      <Text style={styles.statusText}>{label}</Text>
     </View>
   )
 }
@@ -186,5 +228,32 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 12,
     lineHeight: 18,
+  },
+  retry: {
+    alignSelf: 'flex-start',
+    minHeight: 32,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.ink,
+    paddingHorizontal: 12,
+  },
+  retryLabel: {
+    color: colors.ink,
+    fontFamily: fonts.sans,
+    fontSize: 10,
+    letterSpacing: 1,
+  },
+  status: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+    backgroundColor: colors.wash,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+  },
+  statusText: {
+    color: colors.muted,
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    letterSpacing: 0.8,
   },
 })

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
@@ -9,12 +10,13 @@ import {
   SourceIdCollisionError,
   runSelection,
 } from '@repo/core'
-import type { RejectionLog } from '@repo/core'
+import type { RejectionLog, SelectResponse } from '@repo/core'
 import { searchAll } from './adapters'
 import type { SourceAdapter } from './adapters'
 import type { Config } from './config'
 import type { Db } from './db/client'
-import { saveRun } from './db/repo'
+import { getRun, saveRun } from './db/repo'
+import { createBackupRoutes } from './backup'
 import { createThreadRoutes } from './threads'
 import { ProviderError } from './llm'
 import type { Llm } from './llm'
@@ -57,10 +59,16 @@ function jsonError(
   return Response.json({ ...body, requestId: c.get('requestId') }, { status })
 }
 
+type InflightRun = {
+  fingerprint: string
+  promise: Promise<SelectResponse>
+}
+
 export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
   const app = new Hono<{ Variables: Variables }>()
   const now = deps.now ?? (() => Date.now())
   const newRequestId = deps.newRequestId ?? (() => randomUUID())
+  const inflight = new Map<string, InflightRun>()
 
   app.use('*', async (c, next) => {
     const requestId = newRequestId()
@@ -93,7 +101,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
     '*',
     cors({
       origin: origins,
-      allowMethods: ['GET', 'POST', 'OPTIONS'],
+      allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
       allowHeaders: ['content-type'],
       maxAge: 86_400,
     }),
@@ -111,17 +119,42 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
     }),
   )
 
-  if (deps.db) app.route('/api', createThreadRoutes({ db: deps.db }))
+  if (deps.db) {
+    app.route('/api', createThreadRoutes({ db: deps.db }))
+    app.route('/api', createBackupRoutes({ db: deps.db }))
+  }
 
-  app.get('/health', (c) =>
-    c.json({
-      ok: true,
-      provider: deps.llm.name,
-      adapters: deps.adapters.map((adapter) => adapter.name),
-      storage: deps.storage ?? 'none',
-      version: '0.1.0',
-    }),
-  )
+  app.get('/health', async (c) => {
+    let database = 'none'
+    if (deps.db) {
+      try {
+        await deps.db.run(sql`select 1`)
+        database = 'up'
+      } catch (error) {
+        database = 'down'
+        console.error(
+          JSON.stringify({
+            level: 'error',
+            msg: 'database_ping_failed',
+            error: errorMessage(error),
+          }),
+        )
+      }
+    }
+
+    const ok = database !== 'down'
+    return c.json(
+      {
+        ok,
+        provider: deps.llm.name,
+        adapters: deps.adapters.map((adapter) => adapter.name),
+        storage: deps.storage ?? 'none',
+        database,
+        version: '0.1.0',
+      },
+      ok ? 200 : 503,
+    )
+  })
 
   app.post('/api/select', async (c) => {
     const requestId = c.get('requestId')
@@ -144,25 +177,56 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
       })
     }
 
+    const input = parsed.data
+    const runId = input.requestId ?? requestId
+    const fingerprint = JSON.stringify([
+      input.query,
+      input.threadId ?? null,
+      input.strategy ?? null,
+      input.topK ?? null,
+    ])
+
     try {
-      const response = await runSelection({
-        requestId,
-        query: parsed.data.query,
-        llm: deps.llm,
-        searchSources: (prompt, signal) =>
-          searchAll(deps.adapters, { requestId, prompt, signal }),
-        strategy: parsed.data.strategy,
-        topK: parsed.data.topK,
-        signal: c.req.raw.signal,
-        now,
-        onRejection: (record) => deps.rejectionLog.append(record),
-      })
-      if (deps.db && parsed.data.threadId) {
-        await saveRun(deps.db, parsed.data.threadId, response, now())
+      if (deps.db) {
+        const stored = await getRun(deps.db, runId)
+        if (stored) return c.json(stored)
       }
-      return c.json(response)
+
+      const existing = inflight.get(runId)
+      if (existing) {
+        if (existing.fingerprint !== fingerprint) {
+          return jsonError(c, 409, { error: 'idempotency_conflict' })
+        }
+        return c.json(await existing.promise)
+      }
+
+      const promise = (async () => {
+        const response = await runSelection({
+          requestId: runId,
+          query: input.query,
+          llm: deps.llm,
+          searchSources: (prompt, signal) =>
+            searchAll(deps.adapters, { requestId: runId, prompt, signal }),
+          strategy: input.strategy,
+          topK: input.topK,
+          signal: c.req.raw.signal,
+          now,
+          onRejection: (record) => deps.rejectionLog.append(record),
+        })
+        if (deps.db && input.threadId) {
+          await saveRun(deps.db, input.threadId, response, now())
+        }
+        return response
+      })()
+
+      inflight.set(runId, { fingerprint, promise })
+      try {
+        return c.json(await promise)
+      } finally {
+        inflight.delete(runId)
+      }
     } catch (error) {
-      return handleRouteError(c, requestId, error)
+      return handleRouteError(c, runId, error)
     }
   })
 

@@ -6,13 +6,7 @@ import type {
   ThreadMessage,
 } from '@assistant-ui/core'
 import type { ThreadMetadata } from './api'
-import {
-  createThread,
-  deleteThread,
-  getThread,
-  listThreads,
-  updateThread,
-} from './api'
+import { createThread, getThread, listThreads, updateThread } from './api'
 
 function toMetadata(thread: ThreadMetadata): RemoteThreadMetadata {
   return {
@@ -73,7 +67,7 @@ export class ApiThreadListAdapter implements RemoteThreadListAdapter {
   }
 
   async delete(remoteId: string): Promise<void> {
-    await deleteThread(remoteId)
+    await updateThread(remoteId, { status: 'archived' })
   }
 
   async initialize(

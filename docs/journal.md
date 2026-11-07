@@ -59,3 +59,20 @@ Deferred: native device visual review; web keeps a single conversation surface, 
 Undo: delete the new entry here; revert the commit; drop the three tables or delete the Turso database; remove `TURSO_*` from `.env.local` to fall back to the local file.
 
 State: implemented; device review pending.
+
+
+## 2026-11-07 — Resilient runtime, backup, and soft-delete persistence
+
+Charter: the deliverable is a crash-resilient query feedback loop with exponential retries, XState machines, soft-delete preservation of threads, and JSON export/import.
+
+Walk:
+
+- Transport: `http.ts` provides exponential backoff with full jitter, retry-after support, request correlation IDs, and abort signal forwarding.
+- Machines: `run-machine.ts` orchestrates query states (idle, querying, consolidating, success, failure) with retry counters; `connection.tsx` monitors API health with backoff.
+- Persistence: threads and messages switch to soft-delete semantics (`status: 'archived'`, `deletedAt` timestamp) to protect history from accidental destruction.
+- Backup: `/api/backup/export` and `/api/backup/import` provide portable JSON snapshots with idempotency.
+- Verification: 34 vitest cases pass; TypeScript, ESLint, and Prettier pass.
+
+Undo: git reset HEAD~1.
+
+State: implemented.

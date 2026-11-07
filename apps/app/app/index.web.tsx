@@ -3,6 +3,7 @@ import {
   ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAui,
 } from '@assistant-ui/react'
 import type { SelectResponse } from '@repo/core/contracts'
 import { EmptyDocument } from '../components/empty-document.web'
@@ -12,7 +13,7 @@ import type { RetrievalError } from '../lib/adapter'
 import { useRetrieval } from '../lib/retrieval-context'
 
 export default function HomeScreen() {
-  const { result } = useRetrieval()
+  const { result, run } = useRetrieval()
 
   return (
     <div className="thread">
@@ -28,6 +29,18 @@ export default function HomeScreen() {
           <span>{result ? result.meta.provider : 'Idle'}</span>
         </div>
       </header>
+
+      {run.status !== 'idle' &&
+      run.status !== 'succeeded' &&
+      run.status !== 'cancelled' ? (
+        <div className="run-status">
+          {run.status === 'retrying'
+            ? `Retrying · attempt ${run.attempt}/${run.maxAttempts}`
+            : run.status === 'failed'
+              ? 'Request failed'
+              : `Searching · attempt ${Math.max(1, run.attempt)}/${run.maxAttempts}`}
+        </div>
+      ) : null}
 
       <ThreadPrimitive.Root className="thread-root">
         <ThreadPrimitive.Viewport className="viewport" turnAnchor="bottom">
@@ -85,6 +98,8 @@ function AssistantMessage() {
 }
 
 function ErrorDocument({ error }: { error: RetrievalError }) {
+  const aui = useAui()
+
   return (
     <section className="error" aria-label="Request error">
       <div className="results-header">
@@ -92,6 +107,9 @@ function ErrorDocument({ error }: { error: RetrievalError }) {
         <span className="label">{error.code}</span>
       </div>
       <p className="error-message">{error.message}</p>
+      <button className="retry" type="button" onClick={() => aui.message.reload()}>
+        Retry
+      </button>
     </section>
   )
 }

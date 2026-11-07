@@ -109,6 +109,18 @@ a:hover {
   font-family: var(--mono);
 }
 
+.run-status {
+  flex: 0 0 auto;
+  padding: 6px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--wash);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .viewport {
   flex: 1 1 auto;
   min-height: 0;
@@ -178,6 +190,29 @@ a:hover {
 
 .fact dd {
   margin: 0;
+}
+
+.consolidated {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--wash);
+}
+
+.consolidated-text {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.consolidated-citation {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.consolidated-citation:hover {
+  color: var(--ink);
 }
 
 .result-list {
@@ -367,6 +402,25 @@ a:hover {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
+}
+
+.retry {
+  margin-top: 12px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .composer {

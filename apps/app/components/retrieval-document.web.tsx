@@ -1,4 +1,5 @@
 import { Link } from 'expo-router'
+import { consolidateSelections } from '@repo/core'
 import type { SelectResponse } from '@repo/core/contracts'
 import { formatHost, padIndex } from '../lib/format'
 
@@ -7,6 +8,8 @@ type RetrievalDocumentProps = {
 }
 
 export function RetrievalDocument({ response }: RetrievalDocumentProps) {
+  const consolidated = consolidateSelections(response)
+
   return (
     <section className="results" aria-label="Retrieval results">
       <header className="results-header">
@@ -30,6 +33,34 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
           </div>
         </dl>
       </header>
+
+      {consolidated.segments.length > 0 ? (
+        <section className="consolidated" aria-label="Consolidated answer">
+          <span className="label">Consolidated</span>
+          <p className="consolidated-text">
+            {consolidated.segments.map((segment, index) => (
+              <span key={segment.id}>
+                {segment.text}{' '}
+                <Link
+                  className="consolidated-citation"
+                  href={{
+                    pathname: '/sources',
+                    params: {
+                      id: segment.sourceId,
+                      runId: response.requestId,
+                      start: String(segment.start),
+                      end: String(segment.end),
+                    },
+                  }}
+                >
+                  [{segment.citation}]
+                </Link>
+                {index < consolidated.segments.length - 1 ? ' ' : ''}
+              </span>
+            ))}
+          </p>
+        </section>
+      ) : null}
 
       <ol className="result-list">
         {response.results.map((result, index) => (

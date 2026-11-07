@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { consolidateSelections } from '@repo/core'
 import type { SelectResponse } from '@repo/core/contracts'
 import { formatHost } from '../lib/format'
 import { colors, fonts } from '../lib/tokens'
@@ -11,10 +12,22 @@ type RetrievalDocumentProps = {
 
 export function RetrievalDocument({ response }: RetrievalDocumentProps) {
   const router = useRouter()
+  const consolidated = consolidateSelections(response)
   const selections = response.results.filter(
     (item): item is Extract<typeof item, { status: 'selected' }> =>
       item.status === 'selected',
   )
+
+  const openSource = (sourceId: string, start: number, end: number) =>
+    router.push({
+      pathname: '/sources',
+      params: {
+        id: sourceId,
+        runId: response.requestId,
+        start: String(start),
+        end: String(end),
+      },
+    })
 
   return (
     <View style={styles.container}>
@@ -26,6 +39,30 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
         </Text>
       </View>
 
+      {consolidated.segments.length > 0 ? (
+        <View style={styles.consolidated}>
+          <Text style={styles.label}>CONSOLIDATED</Text>
+          <Text style={styles.consolidatedText}>
+            {consolidated.segments.map((segment, index) => (
+              <Text key={segment.id}>
+                {segment.text}{' '}
+                <Text
+                  accessibilityRole="link"
+                  accessibilityLabel={`Citation ${segment.citation}: ${segment.sourceTitle}`}
+                  onPress={() =>
+                    openSource(segment.sourceId, segment.start, segment.end)
+                  }
+                  style={styles.consolidatedCitation}
+                >
+                  [{segment.citation}]
+                </Text>
+                {index < consolidated.segments.length - 1 ? ' ' : ''}
+              </Text>
+            ))}
+          </Text>
+        </View>
+      ) : null}
+
       {selections.map((result) => (
         <View key={result.selection.id} style={styles.card}>
           <Text style={styles.quoteText}>{result.selection.text}</Text>
@@ -34,15 +71,11 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
             accessibilityLabel={`Citation ${result.selection.citation}: ${result.selection.sourceTitle}`}
             hitSlop={8}
             onPress={() =>
-              router.push({
-                pathname: '/sources',
-                params: {
-                  id: result.selection.sourceId,
-                  runId: response.requestId,
-                  start: String(result.selection.start),
-                  end: String(result.selection.end),
-                },
-              })
+              openSource(
+                result.selection.sourceId,
+                result.selection.start,
+                result.selection.end,
+              )
             }
             style={styles.citationRow}
           >
@@ -88,6 +121,22 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
+  },
+  consolidated: {
+    gap: 6,
+    backgroundColor: colors.wash,
+    padding: 12,
+  },
+  consolidatedText: {
+    color: colors.ink,
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    lineHeight: 23,
+  },
+  consolidatedCitation: {
+    color: colors.muted,
+    fontFamily: fonts.mono,
+    fontSize: 11,
   },
   card: {
     gap: 12,

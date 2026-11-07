@@ -19,8 +19,10 @@ import {
 import type { SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
 import { createRetrievalAdapter } from './adapter'
+import { ApiConnectionProvider, useApiConnection } from './connection'
 import { createApiHistoryAdapter } from './history-adapter'
 import { RetrievalContextProvider, useRetrieval } from './retrieval-context'
+import { initialRunView, type RunViewState } from './run-machine'
 import { ApiThreadListAdapter } from './thread-list-adapter'
 
 const INITIAL_STRATEGY: StrategyName = 'lexical_floor'
@@ -37,6 +39,7 @@ function useSessionThreadRuntime() {
 
 export function RetrievalProvider({ children }: PropsWithChildren) {
   const [result, setResult] = useState<SelectResponse | null>(null)
+  const [run, setRun] = useState<RunViewState>(initialRunView)
   const resultThreadIdRef = useRef<string | undefined>(undefined)
   const [strategy, setStrategyState] = useState<StrategyName>(INITIAL_STRATEGY)
   const strategyRef = useRef<StrategyName>(INITIAL_STRATEGY)
@@ -54,6 +57,7 @@ export function RetrievalProvider({ children }: PropsWithChildren) {
           resultThreadIdRef.current = threadId
           setResult(next)
         },
+        onRunState: setRun,
       }),
     [],
   )
@@ -71,20 +75,39 @@ export function RetrievalProvider({ children }: PropsWithChildren) {
   })
 
   const value = useMemo(
-    () => ({ result, strategy, setStrategy }),
-    [result, strategy, setStrategy],
+    () => ({ result, strategy, setStrategy, run }),
+    [result, strategy, setStrategy, run],
   )
 
   return (
     <ChatModelAdapterContext.Provider value={adapter}>
-      <AssistantRuntimeProvider runtime={runtime}>
-        <RetrievalContextProvider value={value}>
-          <RetrievalMetaBridge resultThreadIdRef={resultThreadIdRef} />
-          {children}
-        </RetrievalContextProvider>
-      </AssistantRuntimeProvider>
+      <ApiConnectionProvider>
+        <AssistantRuntimeProvider runtime={runtime}>
+          <RetrievalContextProvider value={value}>
+            <ConnectionBridge />
+            <RetrievalMetaBridge resultThreadIdRef={resultThreadIdRef} />
+            {children}
+          </RetrievalContextProvider>
+        </AssistantRuntimeProvider>
+      </ApiConnectionProvider>
     </ChatModelAdapterContext.Provider>
   )
+}
+
+function ConnectionBridge() {
+  const { status } = useApiConnection()
+  const aui = useAui()
+  const previous = useRef(status)
+
+  useEffect(() => {
+    const recovered = previous.current === 'offline' && status === 'online'
+    previous.current = status
+    if (recovered) {
+      void aui.threads.reload().catch(() => undefined)
+    }
+  }, [aui, status])
+
+  return null
 }
 
 function useThreadAdapters() {
