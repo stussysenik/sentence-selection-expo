@@ -13,6 +13,7 @@ import {
   parseSelection,
   parseSentenceId,
   runSelection,
+  sourceIdFromUrl,
   splitSentences,
   terms,
 } from './index'
@@ -131,6 +132,18 @@ describe('indexer', () => {
       )
       expect(parseSentenceId(sentence.id)?.sourceId).toBe('sky')
     }
+  })
+
+  test('keeps meaningful queries distinct and drops tracking params', () => {
+    expect(sourceIdFromUrl('https://example.com/page?id=1')).not.toBe(
+      sourceIdFromUrl('https://example.com/page?id=2'),
+    )
+    expect(sourceIdFromUrl('https://example.com/page?utm_source=x')).toBe(
+      'example-com-page',
+    )
+    expect(sourceIdFromUrl('https://www.usa.gov/renew#top?hss_channel=tw')).toBe(
+      sourceIdFromUrl('https://www.usa.gov/renew'),
+    )
   })
 
   test('deduplicates canonical URLs and throws on id collisions', () => {

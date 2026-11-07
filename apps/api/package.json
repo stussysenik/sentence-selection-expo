@@ -6,16 +6,20 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
-    "benchmark": "bun src/benchmark-cli.ts"
+    "benchmark": "bun src/benchmark-cli.ts",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
+    "@libsql/client": "^0.18.0",
     "@repo/core": "workspace:*",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.16",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
+    "drizzle-kit": "^0.31.11",
     "vitest": "^5.1.0"
   }
 }

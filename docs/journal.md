@@ -32,3 +32,30 @@ Deferred: web parity; persistence; source detail still resolves against the late
 Undo: revert the implementation; delete `app/threads.tsx`, `components/masthead.tsx`, `components/home-hero.tsx`, `components/bottom-composer-dock.tsx`, and `docs/`.
 
 State: implemented; native visual review pending.
+
+## 2026-11-07 — Live providers and Turso persistence
+
+Charter: the first deliverable is a working full stack — real keys, real retrieval, Turso-backed threads — verifiable by curl before any UI claim.
+
+Walk:
+
+- LLM: `LLM_PROVIDER` picks `groq`, `nvidia`, or `openai`; `auto` prefers `LLM_API_KEY`, then `GROQ_API_KEY`, then `NVIDIA_NIM_API_KEY`, and falls back to the mock. Groq runs `openai/gpt-oss-20b`; NIM runs `meta/llama-3.3-70b-instruct`. The one-ID contract and gates are untouched.
+- Env: the root scripts load `.env` and `.env.local` before changing directory, because Bun reads dotenv from the cwd, not from the workspace root.
+- Storage: Drizzle SQLite schema in `apps/api/src/db`, three tables — `threads`, `messages`, `runs` — with the full `SelectResponse` on each run. libSQL talks to Turso when `TURSO_DATABASE_URL` is set, else a local file. Migrations run at startup.
+- API: `/api/threads` CRUD, message upsert/load, `/api/threads/:id/runs`, `/api/runs/:requestId`. `POST /api/select` accepts an optional `threadId` and persists the run.
+- App: assistant-ui's remote thread list now runs on `ApiThreadListAdapter`; history runs on `createApiHistoryAdapter`. Thread ids flow into `select` through `unstable_threadId`. The fake web seed messages and the mock fallback are gone, so errors render as errors.
+- Source detail: citations carry `runId`, so an old thread's source reopens from the stored run instead of the latest result.
+- Identity: `sourceIdFromUrl` now hashes a meaningful query and ignores known tracking params. Live Exa returned the same page with `hss_channel`, which used to fail the run with `source_index_invalid`.
+
+Verification:
+
+- `bun run test` — 33 passed. `bun run typecheck`, `bun run lint`, `bun run format:check` pass.
+- Live `/api/select` through Groq + Exa + Tavily: 2/2 and 5/5 selected, 19 and 30 sources, 0 rejected.
+- Turso round trip: run rows, thread titles, custom metadata, message upsert/load, and `/api/runs/:id` all read back.
+- Test rows deleted; the database is empty and ready for the app.
+
+Deferred: native device visual review; web keeps a single conversation surface, though it now persists to the same API.
+
+Undo: delete the new entry here; revert the commit; drop the three tables or delete the Turso database; remove `TURSO_*` from `.env.local` to fall back to the local file.
+
+State: implemented; device review pending.

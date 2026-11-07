@@ -6,6 +6,7 @@ export const StrategyNameSchema = z.enum(['none', 'lexical_floor', 'top_k_lexica
 export const SelectRequestSchema = z
   .object({
     query: z.string().trim().min(1).max(2000),
+    threadId: z.string().trim().min(1).max(200).optional(),
     strategy: StrategyNameSchema.optional(),
     topK: z.number().int().min(1).max(50).optional(),
   })

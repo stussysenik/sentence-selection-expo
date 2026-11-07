@@ -5,6 +5,16 @@ export const SOURCE_ADAPTER_NAMES = ['mock', 'paste', 'exa', 'tavily'] as const
 
 export type SourceAdapterName = (typeof SOURCE_ADAPTER_NAMES)[number]
 
+export const LLM_PROVIDER_NAMES = [
+  'auto',
+  'mock',
+  'groq',
+  'nvidia',
+  'openai',
+] as const
+
+export type LlmProviderName = (typeof LLM_PROVIDER_NAMES)[number]
+
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   CORS_ORIGIN: z.string().default('*'),
@@ -20,19 +30,25 @@ const EnvSchema = z.object({
   CORPUS_DIR: z.string().optional(),
   PASTE_DIR: z.string().optional(),
   REJECTION_LOG_PATH: z.string().default('rejections.jsonl'),
-  LLM_BASE_URL: z.string().default('https://api.openai.com/v1'),
+  LLM_PROVIDER: z.enum(LLM_PROVIDER_NAMES).default('auto'),
+  LLM_BASE_URL: z.string().optional(),
   LLM_API_KEY: z.string().optional(),
-  LLM_MODEL: z.string().default('gpt-4o-mini'),
+  LLM_MODEL: z.string().optional(),
   LLM_JSON_MODE: z
     .enum(['true', 'false'])
     .default('true')
     .transform((value) => value === 'true'),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(45_000),
   MOCK_LLM_MODE: z.enum(MOCK_MODES).default('good'),
+  GROQ_API_KEY: z.string().optional(),
+  NVIDIA_NIM_API_KEY: z.string().optional(),
   EXA_API_KEY: z.string().optional(),
   EXA_RESULTS: z.coerce.number().int().min(1).max(10).default(5),
   TAVILY_API_KEY: z.string().optional(),
   TAVILY_RESULTS: z.coerce.number().int().min(1).max(10).default(5),
+  TURSO_DATABASE_URL: z.string().optional(),
+  TURSO_AUTH_TOKEN: z.string().optional(),
+  DB_FILE: z.string().default('data/sentence-selection.db'),
 })
 
 export type Config = z.infer<typeof EnvSchema> & {

@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link, useLocalSearchParams } from 'expo-router'
+import type { SelectResponse } from '@repo/core/contracts'
+import { getRun } from '../lib/api'
 import { useRetrieval } from '../lib/retrieval-context'
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -8,12 +11,30 @@ function first(value: string | string[] | undefined): string | undefined {
 export default function SourcesScreen() {
   const params = useLocalSearchParams<{
     id?: string
+    runId?: string
     start?: string
     end?: string
   }>()
   const { result } = useRetrieval()
+  const [stored, setStored] = useState<SelectResponse | null>(null)
   const id = first(params.id)
-  const source = result?.sources.find((item) => item.id === id)
+  const runId = first(params.runId)
+
+  useEffect(() => {
+    if (!runId) return
+    let cancelled = false
+    getRun(runId)
+      .then((run) => {
+        if (!cancelled) setStored(run)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [runId])
+
+  const response = result?.requestId === runId ? result : stored
+  const source = response?.sources.find((item) => item.id === id)
 
   const start = Number(first(params.start))
   const end = Number(first(params.end))

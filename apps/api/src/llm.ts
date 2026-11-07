@@ -19,15 +19,58 @@ export type Llm = {
   name: string
 }
 
+type ProviderPreset = {
+  baseUrl: string
+  model: string
+  key: (config: Config) => string | undefined
+}
+
+const PRESETS = {
+  groq: {
+    baseUrl: 'https://api.groq.com/openai/v1',
+    model: 'openai/gpt-oss-20b',
+    key: (config) => config.GROQ_API_KEY,
+  },
+  nvidia: {
+    baseUrl: 'https://integrate.api.nvidia.com/v1',
+    model: 'meta/llama-3.3-70b-instruct',
+    key: (config) => config.NVIDIA_NIM_API_KEY,
+  },
+  openai: {
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o-mini',
+    key: (_config) => undefined,
+  },
+} satisfies Record<string, ProviderPreset>
+
+type RealProviderName = keyof typeof PRESETS
+
+function pickProvider(config: Config): RealProviderName | 'mock' {
+  if (config.LLM_PROVIDER !== 'auto') return config.LLM_PROVIDER
+  if (config.LLM_API_KEY) return 'openai'
+  if (config.GROQ_API_KEY) return 'groq'
+  if (config.NVIDIA_NIM_API_KEY) return 'nvidia'
+  return 'mock'
+}
+
 export function createLlm(config: Config): Llm {
-  if (!config.LLM_API_KEY) {
+  const provider = pickProvider(config)
+
+  if (provider === 'mock') {
     return {
       complete: createMockComplete(config.MOCK_LLM_MODE),
       name: mockProviderName(config.MOCK_LLM_MODE),
     }
   }
 
-  const baseUrl = config.LLM_BASE_URL.replace(/\/+$/, '')
+  const preset = PRESETS[provider]
+  const apiKey = config.LLM_API_KEY ?? preset.key(config)
+  if (!apiKey) {
+    throw new Error(`LLM_PROVIDER=${provider} but its API key is empty`)
+  }
+
+  const baseUrl = (config.LLM_BASE_URL ?? preset.baseUrl).replace(/\/+$/, '')
+  const model = config.LLM_MODEL ?? preset.model
   const complete: Complete = async (input) => {
     const timeout = AbortSignal.timeout(config.LLM_TIMEOUT_MS)
     const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout
@@ -38,10 +81,10 @@ export function createLlm(config: Config): Llm {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          authorization: `Bearer ${config.LLM_API_KEY}`,
+          authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: config.LLM_MODEL,
+          model,
           temperature: 0,
           ...(config.LLM_JSON_MODE
             ? { response_format: { type: 'json_object' } }
@@ -74,5 +117,5 @@ export function createLlm(config: Config): Llm {
     return content
   }
 
-  return { complete, name: config.LLM_MODEL }
+  return { complete, name: `${provider}:${model}` }
 }

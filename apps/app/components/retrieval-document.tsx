@@ -38,6 +38,7 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
                 pathname: '/sources',
                 params: {
                   id: result.selection.sourceId,
+                  runId: response.requestId,
                   start: String(result.selection.start),
                   end: String(result.selection.end),
                 },

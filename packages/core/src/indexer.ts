@@ -7,11 +7,16 @@ const SENTENCE_ID = /^([a-z0-9][a-z0-9-]*)_s_(\d+)$/
 const TRACKING_PARAMS = new Set([
   'fbclid',
   'gclid',
+  'hss_channel',
+  'igshid',
   'mc_cid',
   'mc_eid',
+  'msclkid',
   'ref',
   'ref_src',
   'source',
+  'srsltid',
+  'twclid',
 ])
 
 export class InvalidSourceIdError extends Error {
@@ -78,19 +83,31 @@ export function canonicalizeUrl(raw: string): string {
   }
 }
 
+function shortHash(value: string): string {
+  let hash = 2166136261
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 0).toString(36)
+}
+
 export function sourceIdFromUrl(raw: string, fallback = 'source'): string {
   let host = ''
   let path = ''
+  let query = ''
 
   try {
-    const url = new URL(raw)
+    const url = new URL(canonicalizeUrl(raw))
     host = url.hostname.replace(/^www\./i, '')
     path = url.pathname.replace(/\.[a-z0-9]+$/i, '')
+    const search = url.searchParams.toString()
+    if (search) query = `-${shortHash(search)}`
   } catch {
     host = fallback
   }
 
-  const base = `${host}${path ? `-${path}` : ''}`
+  const base = `${host}${path ? `-${path}` : ''}${query}`
   const slug = base
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

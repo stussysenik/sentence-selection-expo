@@ -10,7 +10,6 @@ import {
 } from 'react'
 import {
   AssistantRuntimeProvider,
-  InMemoryThreadListAdapter,
   useAui,
   useAuiState,
   useLocalRuntime,
@@ -20,7 +19,9 @@ import {
 import type { SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
 import { createRetrievalAdapter } from './adapter'
+import { createApiHistoryAdapter } from './history-adapter'
 import { RetrievalContextProvider, useRetrieval } from './retrieval-context'
+import { ApiThreadListAdapter } from './thread-list-adapter'
 
 const INITIAL_STRATEGY: StrategyName = 'lexical_floor'
 
@@ -57,7 +58,13 @@ export function RetrievalProvider({ children }: PropsWithChildren) {
     [],
   )
 
-  const threadListAdapter = useMemo(() => new InMemoryThreadListAdapter(), [])
+  const threadListAdapter = useMemo(
+    () =>
+      Object.assign(new ApiThreadListAdapter(), {
+        unstable_useAdapters: useThreadAdapters,
+      }),
+    [],
+  )
   const runtime = useRemoteThreadListRuntime({
     runtimeHook: useSessionThreadRuntime,
     adapter: threadListAdapter,
@@ -77,6 +84,14 @@ export function RetrievalProvider({ children }: PropsWithChildren) {
         </RetrievalContextProvider>
       </AssistantRuntimeProvider>
     </ChatModelAdapterContext.Provider>
+  )
+}
+
+function useThreadAdapters() {
+  const remoteId = useAuiState((state) => state.threadListItem?.remoteId)
+  return useMemo(
+    () => (remoteId ? { history: createApiHistoryAdapter(remoteId) } : undefined),
+    [remoteId],
   )
 }
 

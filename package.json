@@ -8,12 +8,13 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "bun run --cwd apps/api dev",
+    "dev": "bun --env-file=.env --env-file=.env.local --watch apps/api/src/index.ts",
     "dev:app": "bun run --cwd apps/app start --offline",
     "dev:web": "bun run --cwd apps/app web",
     "login": "bun --cwd apps/app expo login",
-    "start": "bun run --cwd apps/api start",
-    "benchmark": "bun run --cwd apps/api benchmark",
+    "start": "bun --env-file=.env --env-file=.env.local apps/api/src/index.ts",
+    "benchmark": "bun --env-file=.env --env-file=.env.local apps/api/src/benchmark-cli.ts",
+    "db:generate": "bun run --cwd apps/api db:generate",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "bun run typecheck:core && bun run typecheck:api && bun run typecheck:app",

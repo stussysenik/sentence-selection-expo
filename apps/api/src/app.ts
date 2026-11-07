@@ -13,6 +13,9 @@ import type { RejectionLog } from '@repo/core'
 import { searchAll } from './adapters'
 import type { SourceAdapter } from './adapters'
 import type { Config } from './config'
+import type { Db } from './db/client'
+import { saveRun } from './db/repo'
+import { createThreadRoutes } from './threads'
 import { ProviderError } from './llm'
 import type { Llm } from './llm'
 import { SourceProviderError } from './adapters/types'
@@ -28,6 +31,8 @@ export type AppDeps = {
   llm: Llm
   adapters: SourceAdapter[]
   rejectionLog: RejectionLog
+  db?: Db
+  storage?: string
   now?: () => number
   newRequestId?: () => string
 }
@@ -106,11 +111,14 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
     }),
   )
 
+  if (deps.db) app.route('/api', createThreadRoutes({ db: deps.db }))
+
   app.get('/health', (c) =>
     c.json({
       ok: true,
       provider: deps.llm.name,
       adapters: deps.adapters.map((adapter) => adapter.name),
+      storage: deps.storage ?? 'none',
       version: '0.1.0',
     }),
   )
@@ -149,6 +157,9 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
         now,
         onRejection: (record) => deps.rejectionLog.append(record),
       })
+      if (deps.db && parsed.data.threadId) {
+        await saveRun(deps.db, parsed.data.threadId, response, now())
+      }
       return c.json(response)
     } catch (error) {
       return handleRouteError(c, requestId, error)

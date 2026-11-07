@@ -7,7 +7,8 @@ The model never writes prose. It only returns `{"selected":"<id>"}`.
 ## Stack
 
 - Bun workspaces, TypeScript 5.9, zod
-- Hono API, OpenAI-compatible chat completions
+- Hono API, OpenAI-compatible chat completions (Groq, NVIDIA NIM, OpenAI)
+- Drizzle ORM on libSQL, Turso for hosted storage
 - Expo SDK 54, Expo Router, React 19, React Native 0.81
 - assistant-ui web and native runtimes
 - Vitest, ESLint, Prettier
@@ -21,7 +22,7 @@ bun install
 bun run dev
 ```
 
-The API listens on `http://localhost:8787`. Without an LLM key it uses a deterministic mock provider and the bundled corpus, so the full flow works offline.
+Copy `.env.example` to `.env.local` and fill the keys you have. The API listens on `http://localhost:8787`. `LLM_PROVIDER=auto` uses `GROQ_API_KEY`, then `NVIDIA_NIM_API_KEY`; without a key it uses a deterministic mock provider. `SOURCE_ADAPTERS=exa,tavily` turns on live retrieval. `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` switch storage from the local libSQL file to Turso; migrations run at startup.
 
 Start the web app in a second terminal:
 
@@ -54,6 +55,7 @@ The output is `apps/app/dist`. Expo uses `web.output: "single"`, so the host mus
 | `bun run dev:app`      | Expo native dev server               |
 | `bun run start`        | API without watch mode               |
 | `bun run benchmark`    | Strategy matrix over the mock corpus |
+| `bun run db:generate`  | Generate a Drizzle migration         |
 | `bun run test`         | Vitest suite                         |
 | `bun run typecheck`    | Core, API, and app typechecks        |
 | `bun run lint`         | ESLint, zero warnings                |
@@ -65,10 +67,10 @@ The output is `apps/app/dist`. Expo uses `web.output: "single"`, so the host mus
 ```
 packages/core   Domain types, contracts, decomposition, indexing,
                 ranking, strategies, gates, pipeline, benchmark
-apps/api        Hono routes, LLM provider, source adapters,
-                corpus loader, rejection log, benchmark CLI
-apps/app        Expo web and native UI, assistant-ui adapter,
-                API client, retrieval context
+apps/api        Hono routes, LLM provider, source adapters, Drizzle
+                schema and repository, rejection log, benchmark CLI
+apps/app        Expo web and native UI, assistant-ui thread-list and
+                history adapters, API client, retrieval context
 ```
 
 Request flow:
@@ -81,6 +83,7 @@ Request flow:
 6. The LLM returns one candidate ID per prompt.
 7. Gates validate parse, shape, membership, uniqueness, and grounding.
 8. Selected sentences become results; rejected prompts keep a public gate code. Full rejection records go to `rejections.jsonl`.
+9. With a `threadId`, the run and its response are stored in Drizzle; the app's thread list and message history load from the same tables.
 
 Candidate selection:
 
@@ -162,31 +165,52 @@ Response shape:
 }
 ```
 
-`start` and `end` index the normalized source text. A rejected result replaces `selection` with `rejection: { gate, message }`.
+`start` and `end` index the normalized source text. A rejected result replaces `selection` with `rejection: { gate, message }`. Pass an optional `threadId` to persist the run and let the app reload it.
+
+Thread endpoints:
+
+| Method   | Path                               | Effect                          |
+| -------- | ---------------------------------- | ------------------------------- |
+| `GET`    | `/api/threads`                     | List threads, newest first      |
+| `POST`   | `/api/threads`                     | Create a thread by id           |
+| `GET`    | `/api/threads/:id`                 | Read one thread                 |
+| `PATCH`  | `/api/threads/:id`                 | Rename, recolor, or archive     |
+| `DELETE` | `/api/threads/:id`                 | Delete the thread and its rows  |
+| `GET`    | `/api/threads/:id/messages`        | Load the message repository     |
+| `POST`   | `/api/threads/:id/messages`        | Upsert one message              |
+| `DELETE` | `/api/threads/:id/messages/:msgId` | Delete one message              |
+| `GET`    | `/api/threads/:id/runs`            | Stored selections for a thread  |
+| `GET`    | `/api/runs/:requestId`             | One stored run with its sources |
 
 ## Configuration
 
 Copy `.env.example` to `.env`.
 
-| Variable              | Default            | Purpose                                        |
-| --------------------- | ------------------ | ---------------------------------------------- |
-| `PORT`                | `8787`             | API port                                       |
-| `CORS_ORIGIN`         | `*`                | Allowed origins, comma separated               |
-| `SOURCE_ADAPTERS`     | `mock`             | `mock`, `paste`, `exa`, `tavily`               |
-| `CORPUS_DIR`          | bundled corpus     | Mock and paste corpus directory                |
-| `PASTE_DIR`           | unset              | Corpus directory for the paste adapter         |
-| `REJECTION_LOG_PATH`  | `rejections.jsonl` | JSONL rejection log                            |
-| `LLM_BASE_URL`        | OpenAI             | OpenAI-compatible base URL                     |
-| `LLM_API_KEY`         | unset              | Enables the real provider; unset uses the mock |
-| `LLM_MODEL`           | `gpt-4o-mini`      | Model name                                     |
-| `LLM_JSON_MODE`       | `true`             | Request `response_format: json_object`         |
-| `LLM_TIMEOUT_MS`      | `45000`            | Provider timeout                               |
-| `MOCK_LLM_MODE`       | `good`             | `good`, `prose`, `out_of_set`, `ungrounded`    |
-| `EXA_API_KEY`         | unset              | Required when Exa is enabled                   |
-| `EXA_RESULTS`         | `5`                | Exa results per prompt                         |
-| `TAVILY_API_KEY`      | unset              | Required when Tavily is enabled                |
-| `TAVILY_RESULTS`      | `5`                | Tavily results per prompt                      |
-| `EXPO_PUBLIC_API_URL` | platform default   | App API base URL                               |
+| Variable              | Default            | Purpose                                     |
+| --------------------- | ------------------ | ------------------------------------------- |
+| `PORT`                | `8787`             | API port                                    |
+| `CORS_ORIGIN`         | `*`                | Allowed origins, comma separated            |
+| `SOURCE_ADAPTERS`     | `mock`             | `mock`, `paste`, `exa`, `tavily`            |
+| `CORPUS_DIR`          | bundled corpus     | Mock and paste corpus directory             |
+| `PASTE_DIR`           | unset              | Corpus directory for the paste adapter      |
+| `REJECTION_LOG_PATH`  | `rejections.jsonl` | JSONL rejection log                         |
+| `LLM_PROVIDER`        | `auto`             | `auto`, `mock`, `groq`, `nvidia`, `openai`  |
+| `LLM_BASE_URL`        | provider preset    | OpenAI-compatible base URL                  |
+| `LLM_API_KEY`         | unset              | Generic key; `auto` prefers it              |
+| `LLM_MODEL`           | provider preset    | Model name                                  |
+| `GROQ_API_KEY`        | unset              | Groq key used by `auto` after `LLM_API_KEY` |
+| `NVIDIA_NIM_API_KEY`  | unset              | NVIDIA NIM key used by `auto` last          |
+| `LLM_JSON_MODE`       | `true`             | Request `response_format: json_object`      |
+| `LLM_TIMEOUT_MS`      | `45000`            | Provider timeout                            |
+| `MOCK_LLM_MODE`       | `good`             | `good`, `prose`, `out_of_set`, `ungrounded` |
+| `EXA_API_KEY`         | unset              | Required when Exa is enabled                |
+| `EXA_RESULTS`         | `5`                | Exa results per prompt                      |
+| `TAVILY_API_KEY`      | unset              | Required when Tavily is enabled             |
+| `TAVILY_RESULTS`      | `5`                | Tavily results per prompt                   |
+| `EXPO_PUBLIC_API_URL` | platform default   | App API base URL                            |
+| `TURSO_DATABASE_URL`  | unset              | `libsql://` URL; unset uses the local file  |
+| `TURSO_AUTH_TOKEN`    | unset              | Turso database token                        |
+| `DB_FILE`             | `data/…​.db`       | Local libSQL file when Turso is unset       |
 
 Corpus files use frontmatter:
 
@@ -218,7 +242,7 @@ The interface is monochrome: black, white, one muted grey, and hairlines. Source
 
 ## Limits
 
-- App results live in memory. A source page opened after reload has no result and shows `Not loaded`.
+- Threads, messages, and runs persist in Turso (or the local file); citations reopen by run id after reload.
 - The API has no authentication or rate limiting.
 - The mock provider is deterministic and lexical. Real selection quality depends on the configured model.
 - Every prompt searches every adapter; there is no cross-request cache.

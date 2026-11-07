@@ -51,6 +51,7 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
                         pathname: '/sources',
                         params: {
                           id: result.selection.sourceId,
+                          runId: response.requestId,
                           start: String(result.selection.start),
                           end: String(result.selection.end),
                         },
@@ -82,7 +83,10 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
             <li key={source.id}>
               <Link
                 className="source-row"
-                href={{ pathname: '/sources', params: { id: source.id } }}
+                href={{
+                  pathname: '/sources',
+                  params: { id: source.id, runId: response.requestId },
+                }}
               >
                 <span>{source.title}</span>
                 <span className="source-host">{formatHost(source.url)}</span>
