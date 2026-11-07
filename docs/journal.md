@@ -60,7 +60,6 @@ Undo: delete the new entry here; revert the commit; drop the three tables or del
 
 State: implemented; device review pending.
 
-
 ## 2026-11-07 — Resilient runtime, backup, and soft-delete persistence
 
 Charter: the deliverable is a crash-resilient query feedback loop with exponential retries, XState machines, soft-delete preservation of threads, and JSON export/import.
@@ -72,6 +71,21 @@ Walk:
 - Persistence: threads and messages switch to soft-delete semantics (`status: 'archived'`, `deletedAt` timestamp) to protect history from accidental destruction.
 - Backup: `/api/backup/export` and `/api/backup/import` provide portable JSON snapshots with idempotency.
 - Verification: 34 vitest cases pass; TypeScript, ESLint, and Prettier pass.
+
+Undo: git reset HEAD~1.
+
+State: implemented.
+
+## 2026-11-07 — Multi-source URL canonicalization and app startup
+
+Charter: the deliverable is collision-free multi-source retrieval across search providers and an automatic daemon launch for `dev:app`.
+
+Walk:
+
+- Indexer: `sourceIdFromUrl` allocates a 60-character budget with path hashing on long URLs so query hashes remain intact and distinct URLs never collide.
+- Pipeline: `runSelection` canonicalizes URLs during prompt fan-out so trailing slash and tracking parameter differences between search engines do not fail the run.
+- Scripts: `package.json` updates `dev:app` to verify port 8787 and start the API daemon in the background if it is not already running.
+- Verification: live multi-source retrieval through Groq, Exa, and Tavily selects 5 verified sentences across distinct medical domains with zero rejections and full Turso persistence.
 
 Undo: git reset HEAD~1.
 

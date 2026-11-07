@@ -54,6 +54,7 @@ export function normalizeSource(source: Source): Source {
   assertSourceId(source.id)
   return {
     ...source,
+    url: canonicalizeUrl(source.url),
     title: source.title.replace(/\s+/g, ' ').trim() || source.id,
     text: normalizeText(source.text).trim(),
   }
@@ -107,16 +108,25 @@ export function sourceIdFromUrl(raw: string, fallback = 'source'): string {
     host = fallback
   }
 
-  const base = `${host}${path ? `-${path}` : ''}${query}`
-  const slug = base
+  const cleanHost = host
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
+  const cleanPath = path
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  const prefix = [cleanHost, cleanPath].filter(Boolean).join('-')
 
-  return (
-    slug || fallback.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'source'
-  )
+  const budget = Math.max(10, 60 - query.length)
+  let truncatedPrefix = prefix
+  if (prefix.length > budget) {
+    const pathHash = `-${shortHash(prefix)}`
+    truncatedPrefix = `${prefix.slice(0, budget - pathHash.length).replace(/-+$/, '')}${pathHash}`
+  }
+
+  const slug = `${truncatedPrefix || fallback.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'source'}${query}`
+  return slug
 }
 
 export function indexSource(source: Source): IndexedSource {

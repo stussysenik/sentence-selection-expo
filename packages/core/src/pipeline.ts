@@ -1,5 +1,5 @@
 import { decompose } from './decompose'
-import { indexSources, SourceIdCollisionError } from './indexer'
+import { canonicalizeUrl, indexSources, SourceIdCollisionError } from './indexer'
 import { chooseCandidates, normalizeStrategy } from './strategies'
 import { selectOne } from './select'
 import { compareText } from './text'
@@ -60,15 +60,12 @@ export async function runSelection(
     const indexed = indexSources(returned)
 
     for (const item of indexed) {
+      const canonical = canonicalizeUrl(item.source.url)
       const existingUrl = sourceUrlById.get(item.source.id)
-      if (existingUrl !== undefined && existingUrl !== item.source.url) {
-        throw new SourceIdCollisionError(
-          item.source.id,
-          existingUrl,
-          item.source.url,
-        )
+      if (existingUrl !== undefined && existingUrl !== canonical) {
+        throw new SourceIdCollisionError(item.source.id, existingUrl, canonical)
       }
-      sourceUrlById.set(item.source.id, item.source.url)
+      sourceUrlById.set(item.source.id, canonical)
       if (!sourceById.has(item.source.id))
         sourceById.set(item.source.id, item.source)
     }

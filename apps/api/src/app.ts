@@ -121,7 +121,9 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
 
   if (deps.db) {
     app.route('/api', createThreadRoutes({ db: deps.db }))
-    app.route('/api', createBackupRoutes({ db: deps.db }))
+    const backup = createBackupRoutes({ db: deps.db })
+    app.route('/api', backup)
+    app.route('/api/backup', backup)
   }
 
   app.get('/health', async (c) => {
