@@ -1,9 +1,5 @@
-import {
-  ComposerPrimitive,
-  useAuiState,
-} from '@assistant-ui/react-native'
+import { ComposerPrimitive, useAuiState } from '@assistant-ui/react-native'
 import { StyleSheet, Text, View } from 'react-native'
-import { StrategyControl } from './strategy-control'
 import { colors, fonts } from '../lib/tokens'
 
 export function TopComposerDock() {
@@ -22,15 +18,13 @@ export function TopComposerDock() {
           submitMode="none"
         />
         <View style={styles.footer}>
-          <StrategyControl />
+          {/* <StrategyControl /> */}
           <ComposerPrimitive.Send
             accessibilityLabel="Send search query"
             accessibilityRole="button"
             style={[styles.sendButton, !canSend && styles.sendDisabled]}
           >
-            <Text style={[styles.arrow, !canSend && styles.arrowDisabled]}>
-              ↑
-            </Text>
+            <Text style={[styles.arrow, !canSend && styles.arrowDisabled]}>↑</Text>
           </ComposerPrimitive.Send>
         </View>
       </View>

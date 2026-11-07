@@ -1,61 +1,76 @@
+import { MessagePrimitive, ThreadPrimitive } from '@assistant-ui/react-native'
 import {
-  MessagePrimitive,
-  ThreadPrimitive,
-} from '@assistant-ui/react-native'
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { StyleSheet, Text, View } from 'react-native'
 import type { SelectResponse } from '@repo/core/contracts'
-import { EmptyDocument } from '../components/empty-document'
+import { BottomComposerDock } from '../components/bottom-composer-dock'
+import { HomeHero } from '../components/home-hero'
+import { Masthead } from '../components/masthead'
 import { RetrievalDocument } from '../components/retrieval-document'
-import { TopComposerDock } from '../components/top-composer-dock'
 import type { RetrievalError } from '../lib/adapter'
-import { useRetrieval } from '../lib/retrieval-context'
 import { colors, fonts } from '../lib/tokens'
 
 export default function HomeScreen() {
-  const { result } = useRetrieval()
-
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ThreadPrimitive.Root style={styles.screen}>
-        <View
-          flex="row"
-          justify="between"
-          items="center"
-          p="4"
-          style={styles.masthead}
-        >
-          <View flex="row" items="center" gap="2">
-            <Text style={styles.mark}>S/S</Text>
-            <Text style={styles.brand}>SENTENCE SELECTION</Text>
-          </View>
-          <View flex="row" gap="3">
-            <Text style={styles.meta}>
-              {result ? `${result.meta.selected}/${result.results.length}` : '0/0'}
-            </Text>
-            <Text style={styles.meta}>
-              {result ? result.meta.provider.toUpperCase() : 'IDLE'}
-            </Text>
-          </View>
-        </View>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.screen}
+      >
+        <Masthead />
 
-        <TopComposerDock />
+        {/* <View flex="row" items="center" gap="2">
+          <Text style={styles.mark}>S/S</Text>
+          <Text style={styles.brand}>SENTENCE SELECTION</Text>
+        </View> */}
+        {/* <View flex="row" gap="3">
+          <Text style={styles.meta}>
+            {result ? `${result.meta.selected}/${result.results.length}` : '0/0'}
+          </Text>
+          <Text style={styles.meta}>
+            {result ? result.meta.provider.toUpperCase() : 'IDLE'}
+          </Text>
+        </View> */}
 
-        <ThreadPrimitive.MessagesFlatList
-          style={styles.list}
-          contentContainerStyle={styles.listContent}
-          autoScroll
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={<EmptyDocument />}
-        >
-          {({ message }) => {
-            if (message.role === 'user') return <UserMessage />
-            if (message.role === 'assistant') return <AssistantMessage />
-            return null
-          }}
-        </ThreadPrimitive.MessagesFlatList>
-      </ThreadPrimitive.Root>
+        <ThreadPrimitive.Root style={styles.thread}>
+          {/* <ThreadPrimitive.MessagesFlatList
+            style={styles.list}
+            contentContainerStyle={styles.listContent}
+            autoScroll
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={<EmptyDocument />}
+          >
+            {({ message }) => {
+              if (message.role === 'user') return <UserMessage />
+              if (message.role === 'assistant') return <AssistantMessage />
+              return null
+            }}
+          </ThreadPrimitive.MessagesFlatList> */}
+
+          <ThreadPrimitive.MessagesFlatList
+            style={styles.list}
+            contentContainerStyle={styles.listContent}
+            autoScroll
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={<HomeHero />}
+          >
+            {({ message }) => {
+              if (message.role === 'user') return <UserMessage />
+              if (message.role === 'assistant') return <AssistantMessage />
+              return null
+            }}
+          </ThreadPrimitive.MessagesFlatList>
+
+          <BottomComposerDock />
+        </ThreadPrimitive.Root>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
@@ -107,6 +122,7 @@ function ErrorDocument({ error }: { error: RetrievalError }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
   screen: { flex: 1, backgroundColor: colors.paper },
+  thread: { flex: 1 },
   masthead: {
     height: 48,
     borderBottomWidth: StyleSheet.hairlineWidth,

@@ -40,10 +40,10 @@ export default function SourcesScreen() {
         p="4"
         style={styles.masthead}
       >
-        <View flex="row" items="center" gap="2">
+        {/* <View flex="row" items="center" gap="2">
           <Text style={styles.mark}>S/S</Text>
           <Text style={styles.brand}>SOURCE</Text>
-        </View>
+        </View> */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back"

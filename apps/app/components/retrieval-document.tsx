@@ -18,7 +18,13 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
 
   return (
     <View style={styles.container}>
-      <SourcesCarousel sources={response.sources} />
+      <View style={styles.header}>
+        <Text style={styles.label}>RESULTS</Text>
+        <Text style={styles.facts}>
+          {response.meta.selected}/{response.results.length} SELECTED ·{' '}
+          {response.meta.rejected} REJECTED
+        </Text>
+      </View>
 
       {selections.map((result) => (
         <View key={result.selection.id} style={styles.card}>
@@ -26,6 +32,7 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={`Citation ${result.selection.citation}: ${result.selection.sourceTitle}`}
+            hitSlop={8}
             onPress={() =>
               router.push({
                 pathname: '/sources',
@@ -39,9 +46,7 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
             style={styles.citationRow}
           >
             <View style={styles.citationBadge}>
-              <Text style={styles.citationNumber}>
-                {result.selection.citation}
-              </Text>
+              <Text style={styles.citationNumber}>{result.selection.citation}</Text>
             </View>
             <Text numberOfLines={1} style={styles.sourceTitle}>
               {result.selection.sourceTitle}
@@ -52,12 +57,37 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
           </Pressable>
         </View>
       ))}
+
+      <SourcesCarousel sources={response.sources} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: { gap: 14 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderColor: colors.ink,
+  },
+  label: {
+    color: colors.muted,
+    fontFamily: fonts.sans,
+    fontSize: 11,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  facts: {
+    color: colors.muted,
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
   card: {
     gap: 12,
     borderLeftWidth: 2,
@@ -75,7 +105,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 44,
+    minHeight: 24,
   },
   citationBadge: {
     width: 22,

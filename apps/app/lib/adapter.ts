@@ -18,7 +18,7 @@ export type RetrievalError = {
 
 export type RetrievalAdapterOptions = {
   readonly getStrategy: () => StrategyName
-  readonly onResult: (result: SelectResponse) => void
+  readonly onResult: (result: SelectResponse, threadId?: string) => void
 }
 
 function isAbortError(error: unknown): boolean {
@@ -56,6 +56,7 @@ export function createRetrievalAdapter({
     async *run({
       messages,
       abortSignal,
+      unstable_threadId,
     }): AsyncGenerator<ChatModelRunResult, void> {
       const query = lastUserText(messages)
 
@@ -79,7 +80,7 @@ export function createRetrievalAdapter({
           topK: 10,
           signal: abortSignal,
         })
-        onResult(result)
+        onResult(result, unstable_threadId)
         yield {
           content: [{ type: 'data', name: RETRIEVAL_PART, data: result }],
         }
@@ -87,7 +88,7 @@ export function createRetrievalAdapter({
         if (isAbortError(error)) throw error
         // offline fallback keeps interaction responsive without live api credentials
         const mockResult = getMockSelectResponse(query, getStrategy())
-        onResult(mockResult)
+        onResult(mockResult, unstable_threadId)
         yield {
           content: [{ type: 'data', name: RETRIEVAL_PART, data: mockResult }],
         }
