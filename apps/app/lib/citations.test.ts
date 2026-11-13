@@ -89,7 +89,9 @@ describe('referenceList', () => {
       sourceId: segment.sourceId,
     }))
     const list = referenceList(response)
-    expect(list.cited.map(({ citation, sourceId }) => ({ citation, sourceId }))).toEqual(citations)
+    expect(
+      list.cited.map(({ citation, sourceId }) => ({ citation, sourceId })),
+    ).toEqual(citations)
   })
 
   test('uncited sources keep their original order and carry no citation', () => {
@@ -102,10 +104,15 @@ describe('referenceList', () => {
       ...response,
       results: response.results.map((result) =>
         result.status === 'selected'
-          ? { ...result, selection: { ...result.selection, sourceId: 'zeta', citation: 1 } }
+          ? {
+              ...result,
+              selection: { ...result.selection, sourceId: 'zeta', citation: 1 },
+            }
           : result,
       ),
-      sources: response.sources.filter((source) => source.id === 'zeta' || source.id === 'alpha'),
+      sources: response.sources.filter(
+        (source) => source.id === 'zeta' || source.id === 'alpha',
+      ),
     })
     const list = referenceList(twice)
     expect(list.cited).toHaveLength(1)

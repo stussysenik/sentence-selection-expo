@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import type { SelectResponse } from '@repo/core/contracts'
 import { getRun } from '../lib/api'
 import { useRetrieval } from '../lib/retrieval-context'
@@ -94,7 +101,9 @@ export default function SourcesScreen() {
           <Text style={styles.title}>{source.title}</Text>
           <Text style={styles.url}>{source.url}</Text>
           {hasRange ? (
-            <Text style={styles.offset}>OFFSET {start}–{end}</Text>
+            <Text style={styles.offset}>
+              OFFSET {start}–{end}
+            </Text>
           ) : null}
           <View style={styles.rule} />
           <Text style={styles.sourceText}>

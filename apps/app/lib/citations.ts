@@ -31,8 +31,9 @@ export function referenceList(response: SelectResponse): ReferenceList {
       sourceId,
       source: sourceById.get(sourceId),
     }))
-    .filter((entry): entry is Omit<CitedReference, 'source'> & { source: Source } =>
-      entry.source !== undefined,
+    .filter(
+      (entry): entry is Omit<CitedReference, 'source'> & { source: Source } =>
+        entry.source !== undefined,
     )
     .sort((a, b) => a.citation - b.citation)
 

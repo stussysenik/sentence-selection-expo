@@ -56,10 +56,7 @@ export function ToastProvider({ children }: PropsWithChildren) {
     return () => clearTimeout(timer)
   }, [visible])
 
-  const dismiss = useCallback(
-    () => setQueue((current) => current.slice(1)),
-    [],
-  )
+  const dismiss = useCallback(() => setQueue((current) => current.slice(1)), [])
 
   const isError = visible?.tone === 'error'
 
@@ -72,8 +69,15 @@ export function ToastProvider({ children }: PropsWithChildren) {
           style={styles.anchor}
           accessibilityLiveRegion={isError ? 'assertive' : 'polite'}
         >
-          <View style={[styles.toast, isError ? styles.toastError : styles.toastSuccess]}>
-            <Text style={[styles.icon, isError ? styles.iconError : styles.iconSuccess]}>
+          <View
+            style={[
+              styles.toast,
+              isError ? styles.toastError : styles.toastSuccess,
+            ]}
+          >
+            <Text
+              style={[styles.icon, isError ? styles.iconError : styles.iconSuccess]}
+            >
               {isError ? '!' : '✓'}
             </Text>
             <View style={styles.body}>
@@ -93,7 +97,9 @@ export function ToastProvider({ children }: PropsWithChildren) {
                 }}
                 style={styles.action}
               >
-                <Text style={styles.actionLabel}>{visible.actionLabel.toUpperCase()}</Text>
+                <Text style={styles.actionLabel}>
+                  {visible.actionLabel.toUpperCase()}
+                </Text>
               </Pressable>
             ) : null}
             <Pressable
@@ -148,6 +154,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: 0.8,
   },
-  close: { minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
+  close: {
+    minWidth: 32,
+    minHeight: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   closeLabel: { color: colors.muted, fontSize: 18, lineHeight: 20 },
 })

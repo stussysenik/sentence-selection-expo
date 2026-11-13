@@ -20,62 +20,64 @@ type ReferencesListProps = {
   readonly uncited: readonly ReferenceRow[]
 }
 
-export function ReferencesList(
-  { expanded, onToggle, showAll, onToggleShowAll, activeCitation, cited, uncited }: ReferencesListProps,
-) {
-    return (
-      <View style={styles.rail}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          accessibilityLabel={`References, ${cited.length} cited`}
-          onPress={onToggle}
-          style={styles.toggleRow}
-        >
-          <Text style={styles.label}>REFERENCES</Text>
-          <Text style={styles.toggleCount}>{cited.length} CITED</Text>
-          <Text style={styles.caret}>{expanded ? '▾' : '▸'}</Text>
-        </Pressable>
+export function ReferencesList({
+  expanded,
+  onToggle,
+  showAll,
+  onToggleShowAll,
+  activeCitation,
+  cited,
+  uncited,
+}: ReferencesListProps) {
+  return (
+    <View style={styles.rail}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={`References, ${cited.length} cited`}
+        onPress={onToggle}
+        style={styles.toggleRow}
+      >
+        <Text style={styles.label}>REFERENCES</Text>
+        <Text style={styles.toggleCount}>{cited.length} CITED</Text>
+        <Text style={styles.caret}>{expanded ? '▾' : '▸'}</Text>
+      </Pressable>
 
-        {expanded ? (
-          <View>
-            {cited.map((row) => (
-              <ReferenceRowView
-                key={row.key}
-                row={row}
-                active={row.citation === activeCitation}
-              />
-            ))}
-            {showAll
-              ? uncited.map((row) => (
-                  <ReferenceRowView key={row.key} row={row} active={false} />
-                ))
-              : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                showAll ? 'Show cited only' : `View ${uncited.length} more retrieved`
-              }
-              onPress={onToggleShowAll}
-              style={styles.more}
-            >
-              <Text style={styles.moreLabel}>
-                {showAll ? 'SHOW CITED ONLY' : `VIEW ${uncited.length} MORE RETRIEVED`}
-              </Text>
-            </Pressable>
-          </View>
-        ) : null}
-      </View>
-    )
+      {expanded ? (
+        <View>
+          {cited.map((row) => (
+            <ReferenceRowView
+              key={row.key}
+              row={row}
+              active={row.citation === activeCitation}
+            />
+          ))}
+          {showAll
+            ? uncited.map((row) => (
+                <ReferenceRowView key={row.key} row={row} active={false} />
+              ))
+            : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              showAll ? 'Show cited only' : `View ${uncited.length} more retrieved`
+            }
+            onPress={onToggleShowAll}
+            style={styles.more}
+          >
+            <Text style={styles.moreLabel}>
+              {showAll
+                ? 'SHOW CITED ONLY'
+                : `VIEW ${uncited.length} MORE RETRIEVED`}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  )
 }
 
-function ReferenceRowView({
-  row,
-  active,
-}: {
-  row: ReferenceRow
-  active: boolean
-}) {
+function ReferenceRowView({ row, active }: { row: ReferenceRow; active: boolean }) {
   return (
     <Pressable
       accessibilityRole="link"
@@ -162,7 +164,12 @@ const styles = StyleSheet.create({
   indexTextActive: { color: colors.paper },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
   title: { color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: '500' },
-  host: { color: colors.muted, fontFamily: fonts.mono, fontSize: 10, lineHeight: 14 },
+  host: {
+    color: colors.muted,
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    lineHeight: 14,
+  },
   arrow: { color: colors.muted, fontSize: 12, lineHeight: 16 },
   more: { height: 40, justifyContent: 'center', paddingHorizontal: 2 },
   moreLabel: {
@@ -171,5 +178,5 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 0.6,
     textDecorationLine: 'underline',
-    },
+  },
 })

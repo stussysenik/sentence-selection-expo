@@ -28,7 +28,9 @@ import { colors, fonts } from '../lib/tokens'
 
 export default function HomeScreen() {
   const { run, result } = useRetrieval()
-  const listRef = useRef<ComponentRef<typeof ThreadPrimitive.MessagesFlatList> | null>(null)
+  const listRef = useRef<ComponentRef<
+    typeof ThreadPrimitive.MessagesFlatList
+  > | null>(null)
   const previousStatus = useRef(run.status)
 
   useEffect(() => {
@@ -159,7 +161,9 @@ function QueryRow({ text }: { text: string }) {
 function AssistantMessage({
   listRef,
 }: {
-  listRef: React.RefObject<ComponentRef<typeof ThreadPrimitive.MessagesFlatList> | null>
+  listRef: React.RefObject<ComponentRef<
+    typeof ThreadPrimitive.MessagesFlatList
+  > | null>
 }) {
   return (
     <MessagePrimitive.Root style={styles.assistantMessage}>

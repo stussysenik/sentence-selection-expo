@@ -25,10 +25,7 @@ const CONTENTS_ENTRIES: readonly ContentsEntry[] = [
   { id: 'references', label: 'References' },
 ]
 
-export function RetrievalDocument({
-  response,
-  listRef,
-}: RetrievalDocumentProps) {
+export function RetrievalDocument({ response, listRef }: RetrievalDocumentProps) {
   const router = useRouter()
   const consolidated = consolidateSelections(response)
   const references = referenceList(response)
@@ -36,11 +33,7 @@ export function RetrievalDocument({
   const [showAll, setShowAll] = useState(false)
   const [activeCitation, setActiveCitation] = useState<number | null>(null)
 
-  const openSource = (
-    sourceId: string,
-    start?: number,
-    end?: number,
-  ) =>
+  const openSource = (sourceId: string, start?: number, end?: number) =>
     router.push({
       pathname: '/sources',
       params: {
@@ -87,8 +80,7 @@ export function RetrievalDocument({
     source: { id: string; title: string; url: string },
     citation: number | null,
   ): ReferenceRow => {
-    const offset =
-      citation === null ? undefined : offsetByCitation.get(citation)
+    const offset = citation === null ? undefined : offsetByCitation.get(citation)
     return {
       key: source.id,
       citation,
@@ -109,20 +101,20 @@ export function RetrievalDocument({
         <Text style={styles.label}>ANSWER</Text>
         {consolidated.segments.length > 0 ? (
           <Text style={styles.answer}>
-          {consolidated.segments.map((segment, index) => (
-            <Text key={segment.id}>
-              {segment.text}{' '}
-              <Text
-                accessibilityRole="link"
-                accessibilityLabel={`Citation ${segment.citation} of ${references.cited.length}, ${segment.sourceTitle}. Jump to reference`}
-                onPress={() => focusReference(segment.citation)}
-                style={styles.chip}
-              >
-                {segment.citation}
+            {consolidated.segments.map((segment, index) => (
+              <Text key={segment.id}>
+                {segment.text.replace(/\s+/g, ' ')}{' '}
+                <Text
+                  accessibilityRole="link"
+                  accessibilityLabel={`Citation ${segment.citation} of ${references.cited.length}, ${segment.sourceTitle}. Jump to reference`}
+                  onPress={() => focusReference(segment.citation)}
+                  style={styles.chip}
+                >
+                  {segment.citation}
+                </Text>
+                {index < consolidated.segments.length - 1 ? ' ' : ''}
               </Text>
-              {index < consolidated.segments.length - 1 ? ' ' : ''}
-            </Text>
-          ))}
+            ))}
           </Text>
         ) : (
           <Text style={styles.answerEmpty}>

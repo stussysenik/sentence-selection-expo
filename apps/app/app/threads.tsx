@@ -79,7 +79,9 @@ export default function ThreadsScreen() {
             <View style={styles.errorActions}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={switchError ? 'Retry opening the thread' : 'Retry loading threads'}
+                accessibilityLabel={
+                  switchError ? 'Retry opening the thread' : 'Retry loading threads'
+                }
                 onPress={() => {
                   if (switchError) retryOpen()
                   else void aui.threads.reload()
@@ -174,7 +176,9 @@ function ThreadRow({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: current, busy }}
-      accessibilityLabel={busy ? `Opening ${query ?? item.title ?? 'thread'}` : undefined}
+      accessibilityLabel={
+        busy ? `Opening ${query ?? item.title ?? 'thread'}` : undefined
+      }
       onPress={onPress}
       style={styles.row}
     >
