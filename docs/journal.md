@@ -179,3 +179,13 @@ Verification: `bun run test` 49/49; lint and typecheck clean; after restart, `/h
 Undo: revert `scripts/free-port.sh`, the three `package.json` scripts, this entry; restore `EXPO_PUBLIC_API_URL` in `apps/app/.env.local` only if running web/simulator against this machine.
 
 State: implemented; scanning the QR with Expo Go is the owner's final check.
+
+## 2026-11-13 — Answer reading layer: contents, copy, numbering, feedback
+
+Charter: the first deliverable is a reproduced citation-numbering mismatch — in-answer chips count in selection order (`pipeline.ts` assigns `citation` by first-selected source), the `sources` array is id-sorted (`compareText`), and the carousel numbers rows `index + 1` — recorded with evidence, plus an updated 430pt mock on Carbon tokens that renders the Wikipedia reading layer (Contents disclosure, copyable query, references numbered to match the footnotes).
+
+Scope: reproduction evidence, an OpenSpec amendment to `adopt-carbon-interface`, and the throwaway mock. Zero production code; the mock gates implementation. Toasts and haptics enter the spec as tasks; UI verification stays the screenshot matrix and the review device.
+
+State: in progress.
+
+Undo: remove this entry; revert the openspec amendment and the mock folder; no production files change.
