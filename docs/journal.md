@@ -199,3 +199,9 @@ Evidence (deterministic, synthetic `runSelection` with two prompts; script kept 
 - `SourcesCarousel` badges are `index + 1` over that array: badge 1 → alpha-sky ≠ footnote [1]. Its `accessibilityLabel` likewise names the row, never the footnote.
 
 Chips and any citation-ordered rail agree with each other; only the flat list disagrees — matching the screenshots. Adjacent finding (read, not device-reproduced): the carousel pushes `/sources` without `runId`, so the screen resolves no response and no range — `Not loaded` is by construction, not a network fault.
+
+## 2026-11-13 — Reading layer mock delivered, awaiting review
+
+Deliverable from the charter above: `docs/mocks/2026-11-13-answer-reading-layer/` — two 430pt frames on Carbon White roles. A: flat answer + folded Contents (3 entries: Query, Answer, References) + copy button + toast. B: sectioned by decomposed prompts (2 sections) with Contents expanded (4 entries) + offsets printed under reference rows. Text, order, chips, and offsets byte-identical between frames; content is the README example run, illustrative.
+
+Undo: delete `docs/mocks/2026-11-13-answer-reading-layer/`; the OpenSpec amendment stays valid either way.
