@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- Empty History (saved runs) — throwaway proposal on the repo's real tokens.
+     Production moves only after the owner's yes. No new tokens, no fonts. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empty History — proposal</title>
+<style>
+  :root {
+    --ink: #000000;
+    --paper: #FFFFFF;
+    --muted: #6B6B6B;
+    --line: #D8D8D8;
+    --wash: #F2F2F2;
+    --blue: #0F62FE;
+    --error: #DA1E28;
+    --sans: -apple-system, system-ui, 'Segoe UI', sans-serif;
+    --mono: Menlo, ui-monospace, monospace;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: #E9E9E9;
+    display: flex; justify-content: center; padding: 28px 16px 48px;
+    font-family: var(--sans);
+  }
+
+  .frame {
+    width: 390px; height: 844px; background: var(--paper);
+    display: flex; flex-direction: column;
+    border: 1px solid var(--line);
+  }
+
+  /* masthead — 48pt, hairline, back chevron, no brand (spec) */
+  .masthead {
+    height: 48px; display: flex; align-items: center;
+    padding: 0 16px; border-bottom: 1px solid var(--line);
+  }
+  .back { width: 24px; height: 24px; display: flex; align-items: center; }
+
+  /* content — left-set editorial column, optically centered in the free space */
+  .content {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 0 20px 72px; justify-content: center;
+  }
+
+  .glyph { align-self: flex-start; margin-bottom: 20px; }
+  .glyph .row-line { stroke: var(--line); }
+  .glyph .doc { stroke: var(--ink); stroke-width: 1.25; fill: none; }
+  .glyph .dash {
+    stroke: var(--blue); stroke-width: 3.5; stroke-linecap: round;
+    stroke-dasharray: 46; stroke-dashoffset: 46;
+    animation: sweep 520ms var(--ease-out) 220ms forwards;
+  }
+  @keyframes sweep { to { stroke-dashoffset: 0; } }
+
+  .kicker {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 1.6px;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .headline {
+    margin-top: 10px; font-size: 24px; line-height: 29px;
+    font-weight: 600; letter-spacing: -0.2px; color: var(--ink);
+  }
+  .sub {
+    margin-top: 8px; font-size: 14px; line-height: 21px; color: var(--muted);
+    max-width: 34ch;
+  }
+
+  /* ghost row — teaches the payoff, honestly labeled, never tappable */
+  .preview-label {
+    margin-top: 28px; font-family: var(--mono); font-size: 10px;
+    letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase;
+  }
+  .ghost {
+    margin-top: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 12px 0; background: transparent;
+  }
+  .ghost-title {
+    font-size: 14px; line-height: 20px; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .ghost-meta {
+    margin-top: 4px; font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase;
+  }
+  .preview-note {
+    margin-top: 6px; font-size: 11px; line-height: 15px; color: var(--muted);
+  }
+
+  /* fixed bottom action — unchanged invariant from the History spec; the ONE action */
+  .bottom-bar {
+    padding: 12px 16px 28px; border-top: 1px solid var(--line);
+  }
+  .cta {
+    height: 48px; border: 0; border-radius: 2px; width: 100%;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--sans); font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cta:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .cta:active { opacity: 0.85; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glyph .dash { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="frame" role="main" aria-label="History — empty">
+
+  <div class="masthead">
+    <div class="back" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M12.5 4.5 L6.5 10 L12.5 15.5" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- the one accent: a 64pt-wide sentence line with its kept sentence in Blue 60 -->
+    <svg class="glyph" width="104" height="92" viewBox="0 0 72 64" aria-hidden="true">
+      <path class="doc" d="M6 2 H46 L62 18 V62 H6 Z"/>
+      <path class="doc" d="M46 2 V18 H62" stroke-width="1.25"/>
+      <line class="row-line" x1="16" y1="30" x2="56" y2="30" stroke-width="1.25"/>
+      <line x1="16" y1="42" x2="32" y2="42" stroke="#D8D8D8" stroke-width="1.25"/>
+      <line class="dash" x1="36" y1="42" x2="56" y2="42"/>
+    </svg>
+
+    <div class="kicker">Saved runs</div>
+    <h1 class="headline">Nothing kept yet.</h1>
+    <p class="sub">Kept sentences collect here — each one with its source, exact offsets, and the moment you kept it.</p>
+
+    <div class="preview-label">PREVIEW</div>
+    <div class="ghost" aria-hidden="true">
+      <div class="ghost-title">What vitamin does pomegranate include the most?</div>
+      <div class="ghost-meta">2 selected · 1 source</div>
+    </div>
+    <div class="preview-note">This is what a saved run looks like.</div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="cta">New thread</button>
+  </div>
+</div>
+
+</body>
+</html>
