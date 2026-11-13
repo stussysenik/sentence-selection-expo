@@ -8,11 +8,11 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "bun --env-file=.env --env-file=.env.local --watch apps/api/src/index.ts",
-    "dev:app": "(lsof -i :8787 >/dev/null 2>&1 || (bun run dev &)) && until curl -s -f http://localhost:8787/health >/dev/null 2>&1; do sleep 0.2; done && bun run --cwd apps/app start --offline",
+    "dev": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local --watch apps/api/src/index.ts",
+    "dev:app": "sh scripts/free-port.sh 8787 apps/api && (bun run dev >/dev/null 2>&1 &) && until curl -s -f http://localhost:8787/health >/dev/null 2>&1; do sleep 0.2; done && sh scripts/free-port.sh 8082 apps/app && bun run --cwd apps/app start --lan --port 8082",
     "dev:web": "bun run --cwd apps/app web",
     "login": "bun --cwd apps/app expo login",
-    "start": "bun --env-file=.env --env-file=.env.local apps/api/src/index.ts",
+    "start": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local apps/api/src/index.ts",
     "benchmark": "bun --env-file=.env --env-file=.env.local apps/api/src/benchmark-cli.ts",
     "db:generate": "bun run --cwd apps/api db:generate",
     "test": "vitest run",

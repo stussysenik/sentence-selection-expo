@@ -162,3 +162,20 @@ Verification: `bun run test` 49/49; typecheck, lint, prettier pass; live `/api/s
 Undo: revert the llm/config/repo/threads edits and the two test files; restore `LLM_PROVIDER=groq`; re-archive nothing (deletes are soft — `archived` rows remain in Turso); drop the journal entry.
 
 State: implemented and verified live; Groq/NIM remain configured but dead from this network.
+
+## 2026-11-13 — Port hygiene in the setup, Expo Go on the phone
+
+Charter: the deliverable is a deterministic start — nothing stale holds a port, nothing foreign is touched — verified by Expo Go loading the app over LAN.
+
+Walk:
+
+- `scripts/free-port.sh <port> <command-substring>`: stops only listeners whose command contains the project pattern, refuses any other process holding the port, waits up to 5s for the port to clear. Root `dev`, `start`, and `dev:app` now free 8787 (`apps/api`) first; `dev:app` also frees 8082 (`apps/app`).
+- 8081 is poker-trainer's Metro; sentence-selection Metro runs on 8082. The stale no-env API from 3+ days ago squatting on 3001 was killed.
+- Three reasons the phone path was dead: the API's LLM (fixed separately), and Expo flag cops — `--offline` and `--lan` are mutually exclusive, so the script exited before Expo started — and `apps/app/.env.local` pinned `EXPO_PUBLIC_API_URL=http://localhost:8787`, which on a phone resolves to the phone itself. That line is now unset; native derives the API host from Expo's `hostUri` (the Mac's LAN IP).
+- Expo (cwd `apps/app`) reads only `apps/app/.env.local`; the root `.env.local` `EXPO_PUBLIC_API_URL` is vestigial for native.
+
+Verification: `bun run test` 49/49; lint and typecheck clean; after restart, `/health` on 8787 reports `gemini:gemini-3.5-flash-lite` with exa,tavily and Turso up; Metro listens on 8082; `curl http://192.168.31.215:8787/health` and `http://192.168.31.215:8082/manifest` (expo-platform ios) both answer from the LAN address; poker-trainer on 8081 untouched.
+
+Undo: revert `scripts/free-port.sh`, the three `package.json` scripts, this entry; restore `EXPO_PUBLIC_API_URL` in `apps/app/.env.local` only if running web/simulator against this machine.
+
+State: implemented; scanning the QR with Expo Go is the owner's final check.
