@@ -261,3 +261,22 @@ Mock: `docs/mocks/2026-11-13-nested-patterns/mock.html`, screenshot `shot.png`.
 State: awaiting the owner's pick per row (P-*, A/B/C, M-*).
 
 Undo: delete `docs/mocks/2026-11-13-nested-patterns/` and this entry; no production files changed.
+
+## 2026-11-13 — Nested flow: interactive breakdown
+
+Charter: the deliverable is one openable, clickable artifact of the composed nested answer — the S-1 supermarket scenario ("Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?") — covering ask → decompose → answer → compose → take-away, with all three §02 directions switchable in place.
+
+Walk:
+
+- Five steps on a left rail; the phone in the middle; per-step notes and the gate line on the right; a black gates log narrates every action as it happens (decompose → retrieve → gates → re-select → export).
+- The answer screen carries the A|B|C direction switch (same sentences, three rhetorics — verified rendering of all three with zero console errors). Discard is one tap with undo; BLUF and router verdicts derive from the kept set and re-derive on every keep/discard. Re-select swaps a sentence to its same-prompt retrieved candidate. Contested renders as a seam with keep-both/pick-A/pick-B. The berries-and-heart gap fills via a qualified sentence or survives as a gap — routes 1–3 pinned either way.
+- Take-away renders as a composed brief from the kept set (sentences + citations + the open gap); the sheet exports Markdown/PDF/Share; nothing is generated for display.
+- Deep links for review screenshots: `#step=2|3|4|5&dir=A|B|C`.
+- Found and fixed during review: `state.reselecting` was never initialized (crashed render at init; deep-links silently dead). Fixed; step 1/3/5 verified headless.
+- Honest limits: no network, no LLM; the working screen is a staged animation of a real run shape; alternate candidates and the gap-fill sentence are illustrative; values USDA-illustrative. Production, API, and prompts untouched.
+
+Mock: `docs/mocks/2026-11-13-nested-flow/mock.html`, screenshot `shot.png` (step 1).
+
+State: awaiting the owner's direction pick (A / B / C) and commit decision.
+
+Undo: delete `docs/mocks/2026-11-13-nested-flow/` and this entry; no production files changed.
