@@ -31,28 +31,88 @@ const localHistory = new Map<
   }
 >()
 
+export class HistoryLoadError extends Error {
+  readonly code = 'HISTORY_UNAVAILABLE'
+
+  constructor(message: string, cause?: unknown) {
+    super(message)
+    this.name = 'HistoryLoadError'
+    this.cause = cause
+  }
+}
+
+type StoredItem = {
+  message: Record<string, unknown>
+  parentId: string | null
+  runConfig?: unknown
+}
+
+function toItem(item: StoredItem): ExportedMessageRepositoryItem {
+  return {
+    parentId: item.parentId,
+    message: reviveMessage(item.message),
+    ...(item.runConfig !== undefined
+      ? { runConfig: item.runConfig as RunConfig }
+      : {}),
+  }
+}
+
+function messageOrder(
+  remote: ExportedMessageRepositoryItem[],
+  local: ExportedMessageRepositoryItem[],
+): ExportedMessageRepositoryItem[] {
+  const localById = new Map(local.map((item) => [item.message.id, item]))
+  const merged = remote.map((item) => localById.get(item.message.id) ?? item)
+  const remoteIds = new Set(remote.map((item) => item.message.id))
+  for (const item of local) {
+    if (!remoteIds.has(item.message.id)) merged.push(item)
+  }
+  return merged
+}
+
+function withOrphansReRooted(
+  messages: ExportedMessageRepositoryItem[],
+): ExportedMessageRepositoryItem[] {
+  const ids = new Set(messages.map((item) => item.message.id))
+  return messages.map((item) =>
+    item.parentId !== null && !ids.has(item.parentId)
+      ? { ...item, parentId: null }
+      : item,
+  )
+}
+
 export function createApiHistoryAdapter(threadId: string): ThreadHistoryAdapter {
   return {
     scopeId: threadId,
     async load(): Promise<ExportedMessageRepository> {
+      let stored: { headId: string | null; messages: StoredItem[] }
       try {
-        const stored = await loadMessages(threadId)
-        const remoteRepository = {
-          headId: stored.headId,
-          messages: stored.messages.map((item) => ({
-            parentId: item.parentId,
-            message: reviveMessage(item.message),
-            ...(item.runConfig !== undefined
-              ? { runConfig: item.runConfig as RunConfig }
-              : {}),
-          })),
+        stored = await loadMessages(threadId)
+      } catch (error) {
+        const local = localHistory.get(threadId)
+        if (local && local.messages.length > 0) {
+          return {
+            headId: local.headId,
+            messages: withOrphansReRooted(local.messages),
+          }
         }
-        localHistory.set(threadId, remoteRepository)
-        return remoteRepository
-      } catch {
-        // Fall back to memory so query threads survive API disconnection.
-        return localHistory.get(threadId) ?? { headId: null, messages: [] }
+        throw new HistoryLoadError(
+          'The past thread could not be loaded. Try again.',
+          error,
+        )
       }
+      const remoteItems = stored.messages.map(toItem)
+      const local = localHistory.get(threadId)
+      const merged = withOrphansReRooted(
+        messageOrder(remoteItems, local?.messages ?? []),
+      )
+      const headId =
+        stored.headId && merged.some((item) => item.message.id === stored.headId)
+          ? stored.headId
+          : (merged.at(-1)?.message.id ?? null)
+      const repository = { headId, messages: merged }
+      localHistory.set(threadId, repository)
+      return repository
     },
     async append(item) {
       const current = localHistory.get(threadId) ?? { headId: null, messages: [] }

@@ -122,3 +122,25 @@ Mock: `docs/mocks/2026-11-13-answer-surface/mock.html`, screenshot `shot.png`.
 State: approved as the target; production untouched.
 
 Undo: delete the mock folder and this entry; no production code changed.
+
+## 2026-11-13 — Carbon implementation: runtime reliability first
+
+Charter: the first deliverable is a reproduced, root-caused fix for the two runtime failures — queries that never finish in the Radon IDE simulator and past threads that do not open — each guarded by a test that fails before the fix.
+
+Scope: runtime first; Carbon tokens and surface only after both failures reach a terminal state and are tested.
+
+State: in progress.
+
+Undo: remove this entry; no production code changed yet.
+
+## 2026-11-13 — Runtime reliability phase: complete
+
+Charter deliverable: a reproduced, root-caused fix for both runtime failures, each guarded by a failing-first test. Delivered.
+
+Root cause: past threads did not open because the stored export held one assistant message (`SaWdZ8w`) with a missing parent; the user message was never persisted (best-effort adapter append, swallowed failure), and the local runtime drops orphaned messages on import. Queries never finished because the app's 5s health timeout was shorter than a cold Turso ping (6.4–7.6s) and `select()` allowed ~9.5 minutes of retry with no overall cap or cancel. `api.groq.com` now returns HTTP 403 from this network; every real select fails `llm_unavailable`, so success-path verification ran against a temporary `mock:good` API on port 8788; `.env.local` was restored byte-for-byte after verification.
+
+Fix landed: `requestJson` overall `budgetMs`; `select()` 120s budget; health/list/getThread timeouts to 15s; truthful transport error codes without the resolved URL; history `load()` re-roots orphans, merges the optimistic local history over a lagging remote export, and throws `HistoryLoadError` instead of an empty repository.
+
+Verification: `bun run test` 46/46 (8 red before the fix); on the review device the inert thread `__LOCALID_phavoe7cbjq` now opens and renders its stored answer; mock good-mode query completes once per send with no duplicate answer on reopen. Temporary instrumentation was removed; the app runs on a plain Metro on port 8082; the mock API and reproduction server are stopped; Radon IDE's own Metro had already exited.
+
+Undo: revert the lib files and the four lib test files, drop the `apps/app` include from `vitest.config.ts`, remove the Root Cause section from `openspec/changes/adopt-carbon-interface/design.md` and the six ticks in `tasks.md`, and delete this entry.

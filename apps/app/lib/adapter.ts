@@ -7,7 +7,7 @@ import type {
 import type { SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
 import { select } from './api'
-import { isAbortError, newRequestId } from './http'
+import { HttpError, isAbortError, newRequestId } from './http'
 import { runMachine, runView, type RunViewState } from './run-machine'
 
 export const RETRIEVAL_PART = 'retrieval'
@@ -24,8 +24,22 @@ export type RetrievalAdapterOptions = {
   readonly onRunState?: (state: RunViewState) => void
 }
 
+const URL_PATTERN = /https?:\/\/[^\s]+/g
+
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Request failed.'
+  if (!(error instanceof Error)) return 'Search could not finish. Try again.'
+  const cleaned = error.message
+    .replace(URL_PATTERN, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+  return cleaned.length > 0 ? cleaned : 'Search could not finish. Try again.'
+}
+
+function errorCode(error: unknown): string {
+  if (error instanceof HttpError && error.code) {
+    return error.code.toUpperCase()
+  }
+  return 'REQUEST_FAILED'
 }
 
 function lastUserText(messages: readonly ThreadMessage[]): string | null {
@@ -108,7 +122,7 @@ export function createRetrievalAdapter({
             {
               type: 'data',
               name: RETRIEVAL_ERROR_PART,
-              data: { code: 'REQUEST_FAILED', message },
+              data: { code: errorCode(error), message },
             },
           ],
         }

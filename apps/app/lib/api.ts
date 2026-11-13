@@ -91,8 +91,9 @@ export async function select(options: SelectOptions): Promise<SelectResponse> {
       ...(options.threadId ? { threadId: options.threadId } : {}),
     },
     signal: options.signal,
-    timeoutMs: 180_000,
+    timeoutMs: 120_000,
     retries: 2,
+    budgetMs: 120_000,
     ...(options.onAttempt ? { onAttempt: options.onAttempt } : {}),
     ...(options.onRetry ? { onRetry: options.onRetry } : {}),
   })
@@ -101,7 +102,7 @@ export async function select(options: SelectOptions): Promise<SelectResponse> {
 
 export async function listThreads(): Promise<ThreadMetadata[]> {
   const body = await requestJson<unknown>(API_URL, '/api/threads', {
-    timeoutMs: 8_000,
+    timeoutMs: 15_000,
     retries: 2,
   })
   return parse(ListThreadsSchema, body, 'Thread list').threads
@@ -124,7 +125,7 @@ export async function getThread(id: string): Promise<ThreadMetadata> {
   const body = await requestJson<unknown>(
     API_URL,
     `/api/threads/${encodeURIComponent(id)}`,
-    { timeoutMs: 8_000, retries: 2 },
+    { timeoutMs: 15_000, retries: 2 },
   )
   return parse(ThreadMetadataSchema, body, 'Thread')
 }
@@ -197,7 +198,7 @@ const HealthSchema = z.object({
 
 export async function health(): Promise<z.infer<typeof HealthSchema>> {
   const body = await requestJson<unknown>(API_URL, '/health', {
-    timeoutMs: 5_000,
+    timeoutMs: 15_000,
     retries: 0,
   })
   return parse(HealthSchema, body, 'Health')

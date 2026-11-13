@@ -14,6 +14,7 @@ export type HttpOptions = {
   readonly signal?: AbortSignal
   readonly timeoutMs?: number
   readonly retries?: number
+  readonly budgetMs?: number
   readonly onAttempt?: (attempt: number, maxAttempts: number) => void
   readonly onRetry?: (info: RetryInfo) => void
   readonly random?: () => number
@@ -170,10 +171,24 @@ export async function requestJson<T>(
   const maxAttempts = Math.max(1, (options.retries ?? 2) + 1)
   const random = options.random ?? Math.random
   const wait = options.sleep ?? sleep
+  const budgetStarted = Date.now()
+  const remainingMs = () =>
+    options.budgetMs === undefined
+      ? Number.POSITIVE_INFINITY
+      : Math.max(0, options.budgetMs - (Date.now() - budgetStarted))
+  const budgetExhausted = () =>
+    new HttpError('The request took too long. Try again.', {
+      code: 'timeout',
+      retryable: true,
+    })
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    if (remainingMs() <= 0) throw budgetExhausted()
     options.onAttempt?.(attempt, maxAttempts)
-    const limit = deadline(options.signal, options.timeoutMs ?? 20_000)
+    const limit = deadline(
+      options.signal,
+      Math.min(options.timeoutMs ?? 20_000, remainingMs()),
+    )
 
     try {
       const response = await fetch(url, {
@@ -187,6 +202,8 @@ export async function requestJson<T>(
         const failure = await errorFromResponse(response)
         if (!failure.retryable) throw failure
         if (attempt >= maxAttempts) throw failure
+        const waitLeft = remainingMs()
+        if (waitLeft <= 0) throw budgetExhausted()
         const delayMs = failure.retryAfterMs ?? retryDelay(attempt, random)
         options.onRetry?.({
           attempt,
@@ -195,7 +212,7 @@ export async function requestJson<T>(
           status: response.status,
           error: failure,
         })
-        await wait(delayMs, options.signal)
+        await wait(Math.min(delayMs, waitLeft), options.signal)
         continue
       }
 
@@ -216,15 +233,17 @@ export async function requestJson<T>(
 
       const timedOut = isAbortError(error) || limit.timedOut()
       const failure = timedOut
-        ? new HttpError(
-            `API timed out at ${baseUrl}. The request is still running on the server; retrying is safe.`,
-            { code: 'timeout', retryable: true },
-          )
+        ? new HttpError('The request timed out. Try again.', {
+            code: 'timeout',
+            retryable: true,
+          })
         : new HttpError(
-            `API unavailable at ${baseUrl}. Start it with \`bun run dev\` and check EXPO_PUBLIC_API_URL.`,
+            'The request could not reach the service. Check your connection and try again.',
             { code: 'network', retryable: true },
           )
       if (attempt >= maxAttempts) throw failure
+      const waitLeft = remainingMs()
+      if (waitLeft <= 0) throw budgetExhausted()
       const delayMs = retryDelay(attempt, random)
       options.onRetry?.({
         attempt,
@@ -232,7 +251,7 @@ export async function requestJson<T>(
         delayMs,
         error,
       })
-      await wait(delayMs, options.signal)
+      await wait(Math.min(delayMs, waitLeft), options.signal)
     } finally {
       limit.cleanup()
     }
