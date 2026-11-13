@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { SelectResponse } from '@repo/core/contracts'
 import { getRun } from '../lib/api'
 import { useRetrieval } from '../lib/retrieval-context'
@@ -20,22 +20,37 @@ export default function SourcesScreen() {
     end?: string
   }>()
   const { result } = useRetrieval()
-  const [stored, setStored] = useState<SelectResponse | null>(null)
   const id = first(params.id)
   const runId = first(params.runId)
+  const [stored, setStored] = useState<SelectResponse | null>(null)
+  const [loading, setLoading] = useState(() => Boolean(runId))
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [retryTick, setRetryTick] = useState(0)
 
   useEffect(() => {
-    if (!runId) return
+    if (!runId) {
+      setLoading(false)
+      setLoadFailed(false)
+      return
+    }
     let cancelled = false
+    setLoading(true)
+    setLoadFailed(false)
     getRun(runId)
       .then((run) => {
-        if (!cancelled) setStored(run)
+        if (cancelled) return
+        setStored(run)
+        setLoading(false)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (cancelled) return
+        setLoadFailed(true)
+        setLoading(false)
+      })
     return () => {
       cancelled = true
     }
-  }, [runId])
+  }, [runId, retryTick])
 
   const response = result?.requestId === runId ? result : stored
   const source = response?.sources.find((item) => item.id === id)
@@ -78,6 +93,9 @@ export default function SourcesScreen() {
           <Text style={styles.label}>{source.provider ?? 'SOURCE'}</Text>
           <Text style={styles.title}>{source.title}</Text>
           <Text style={styles.url}>{source.url}</Text>
+          {hasRange ? (
+            <Text style={styles.offset}>OFFSET {start}–{end}</Text>
+          ) : null}
           <View style={styles.rule} />
           <Text style={styles.sourceText}>
             {hasRange ? (
@@ -93,10 +111,28 @@ export default function SourcesScreen() {
             )}
           </Text>
         </ScrollView>
+      ) : loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="small" color={colors.ink} />
+          <Text style={styles.label}>LOADING SOURCE</Text>
+        </View>
       ) : (
-        <View style={styles.empty}>
+        <View style={styles.loadError}>
           <Text style={styles.label}>SOURCE</Text>
-          <Text style={styles.emptyValue}>Not loaded</Text>
+          <Text style={styles.errorTitle}>Couldn&apos;t load source</Text>
+          <Text style={styles.errorText}>
+            {loadFailed
+              ? 'The saved run could not be read back. Check the connection, then retry.'
+              : 'This source is not available in the current run.'}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Retry loading the source"
+            onPress={() => setRetryTick((tick) => tick + 1)}
+            style={styles.retry}
+          >
+            <Text style={styles.retryLabel}>RETRY</Text>
+          </Pressable>
         </View>
       )}
     </SafeAreaView>
@@ -155,6 +191,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   rule: { height: 1, marginVertical: 16, backgroundColor: colors.ink },
+  offset: {
+    marginTop: 8,
+    color: colors.muted,
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    letterSpacing: 0.6,
+  },
   sourceText: {
     color: colors.ink,
     fontFamily: fonts.mono,
@@ -162,10 +205,36 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   highlight: { backgroundColor: colors.ink, color: colors.paper },
-  empty: { padding: 16, gap: 8 },
-  emptyValue: {
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  loadError: {
+    padding: 16,
+    gap: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.error,
+    marginTop: 16,
+    marginHorizontal: 16,
+  },
+  errorTitle: {
     color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 14,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '600',
+  },
+  errorText: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  retry: {
+    alignSelf: 'flex-start',
+    minHeight: 48,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.ink,
+    paddingHorizontal: 16,
+    marginTop: 4,
+  },
+  retryLabel: {
+    color: colors.ink,
+    fontFamily: fonts.sans,
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 1,
   },
 })
