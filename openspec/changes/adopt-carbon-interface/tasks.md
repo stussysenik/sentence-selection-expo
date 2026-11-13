@@ -95,3 +95,15 @@
 - [ ] 9.6 Verify the web build still uses its own CSS and does not inherit the native Carbon tokens
 - [ ] 9.7 Run the code-review gate: spec compliance, code quality, then domain integrity (`consolidateSelections` text and offsets unchanged)
 - [ ] 9.8 Append the implementation record to `docs/journal.md`; commit the change in reviewable steps
+
+## 10. Reading Layer (amendment 2026-11-13)
+
+- [ ] 10.1 Add a failing test: citation chips, rail indices, and reference labels disagree on a selection-order≠id-order run; the test goes green only when all three read one `sourceId → citation` map
+- [ ] 10.2 Replace `SourcesCarousel` with the cited-first References list; rows carry the run identity (`runId`); no positional `index + 1` badges
+- [ ] 10.3 Add the `Contents` disclosure: folded 48pt row with chevron and entry count; entries for Query, each answer section, and References; jump scrolls and announces the target
+- [ ] 10.4 Add the query copy button: 16pt icon, 48pt target, verbatim clipboard write, polite `Copied` announcement and toast
+- [ ] 10.5 Apply the reading ramp on wide viewports: body-02 16/24, 65–75ch measure centered above 600pt; keep the native 16pt gutter below
+- [ ] 10.6 Add the toast primitive: Carbon inline-notification anatomy, top under the masthead, one visible at a time with a queue, 4s polite default, persistent assertive errors with action, no API URL; Reduce Motion respected
+- [ ] 10.7 Add haptics via `expo-haptics`: light on send, soft notification on completion, warning on error, light on copy; no haptics for ambient events
+- [ ] 10.8 Extend the 9.1 screenshot matrix: Contents folded/expanded, reference numbering matching footnotes, copy toast visible, References list replacing the carousel; same 430pt width as the mock
+- [ ] 10.9 UI test decision recorded in the review: screenshot matrix is the gate for this change; Maestro smoke test for send→answer→references lands only if the owner approves it at review

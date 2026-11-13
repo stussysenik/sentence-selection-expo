@@ -439,3 +439,11 @@ Verified: `bun run test` — 46 tests pass (8 were red before the fix, exactly o
 Discarded hypotheses: the simulator cannot reach the API (it can — list, health, threads, and messages all returned 200 from the app); the history database is empty (it is not — the assistant row exists; the chain is broken); the tap is swallowed (it is not — `mainThreadId` switched to the target before and after the fix; only the imported messages were absent).
 
 Note: `api.groq.com` returns HTTP 403 `Access denied. Please check your network settings.` from this network (direct minimal probe with the dev key). Every real `/api/select` currently fails `llm_unavailable`. Success-path verification ran against a temporary `mock:good` API on port 8788; `.env.local` was used only to redirect `EXPO_PUBLIC_API_URL` to that instance during verification and restored byte-for-byte afterwards. The component test-harness question is resolved: pure logic tests in vitest for `apps/app/lib`; UI states remain on the manual pass (Carbon tasks 5.10/9.x). The meta-line shape question stays open for the answer-surface pass (task 4.4).
+
+## Amendment 2026-11-13 — reading layer
+
+Numbering mismatch, reproduced 2026-11-13 with a deterministic synthetic run (two prompts; script kept out of the repo): `pipeline.ts` assigns `citation` in selection order; the `sources` array is id-sorted via `compareText`; `SourcesCarousel` labels rows `index + 1` over that array. Footnotes `[1]` → zeta-sky, `[2]` → zeta-volcano while the screen badges 1..4 name alpha-sky, alpha-volcano, zeta-sky, zeta-volcano — the reader matches the wrong source to every footnote.
+
+Adjacent, read (not device-reproduced): the carousel pushes `/sources` without `runId`, so `sources.tsx` resolves no response and no range — the `Not loaded` terminal state is by construction, not a network failure. Rows must carry the run identity; absence of a range renders the full text, never `Not loaded`.
+
+Fix direction: one `sourceId → citation` map shared by chips, rail, and references; the flat positional list is replaced by the cited-first references list already specified in the conversation-surface capability; scroll anchors, a 65–75ch measure above 600pt, a copyable query, toasts, and haptics land as Phase 10 tasks.

@@ -89,3 +89,7 @@ This change adopts the approved Carbon interface and makes every state truthful.
 - Backend performance, provider selection, and model changes.
 - New retrieval features or changes to `consolidateSelections`.
 - Native tablet split view; only responsive gutters and maximum content width.
+
+## Amendment — 2026-11-13 — the reading layer
+
+Adds the Wikipedia reading layer on top of the answer surface: a folded `Contents` disclosure for query/sections/references, a verbatim copy button on the query, references numbered to match the footnotes (one `sourceId → citation` map; positional `index + 1` badges removed), toast notifications for copy/archive/delete/failure, and subtle haptics for send/completion/error. The carousel's positional numbering and its `/sources` navigation without a run identity are root-caused in the amendment note in `design.md`. Phase 10 in `tasks.md` tracks the work; `specs/reading-layer/spec.md` carries the contract. Zero production code ships before the owner reviews the updated mock at `docs/mocks/2026-11-13-answer-reading-layer/`.
