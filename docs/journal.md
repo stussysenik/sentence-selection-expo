@@ -189,3 +189,13 @@ Scope: reproduction evidence, an OpenSpec amendment to `adopt-carbon-interface`,
 State: in progress.
 
 Undo: remove this entry; revert the openspec amendment and the mock folder; no production files change.
+
+## 2026-11-13 — Reading layer: numbering mismatch reproduced
+
+Evidence (deterministic, synthetic `runSelection` with two prompts; script kept out of the repo):
+
+- Footnotes (`citation`, assigned in selection order): [1] → zeta-sky, [2] → zeta-volcano.
+- `sources` array (id-sorted): row 1 = alpha-sky, row 2 = alpha-volcano, row 3 = zeta-sky, row 4 = zeta-volcano.
+- `SourcesCarousel` badges are `index + 1` over that array: badge 1 → alpha-sky ≠ footnote [1]. Its `accessibilityLabel` likewise names the row, never the footnote.
+
+Chips and any citation-ordered rail agree with each other; only the flat list disagrees — matching the screenshots. Adjacent finding (read, not device-reproduced): the carousel pushes `/sources` without `runId`, so the screen resolves no response and no range — `Not loaded` is by construction, not a network fault.
