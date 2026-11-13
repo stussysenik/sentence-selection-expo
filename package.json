@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local --watch apps/api/src/index.ts",
-    "dev:app": "sh scripts/free-port.sh 8787 apps/api && (bun run dev >/dev/null 2>&1 &) && until curl -s -f http://localhost:8787/health >/dev/null 2>&1; do sleep 0.2; done && sh scripts/free-port.sh 8082 apps/app && bun run --cwd apps/app start --lan --port 8082",
+    "dev:app": "sh scripts/dev-app.sh",
     "dev:web": "bun run --cwd apps/app web",
     "login": "bun --cwd apps/app expo login",
     "start": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local apps/api/src/index.ts",
