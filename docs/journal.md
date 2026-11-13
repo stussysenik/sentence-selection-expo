@@ -205,3 +205,20 @@ Chips and any citation-ordered rail agree with each other; only the flat list di
 Deliverable from the charter above: `docs/mocks/2026-11-13-answer-reading-layer/` — two 430pt frames on Carbon White roles. A: flat answer + folded Contents (3 entries: Query, Answer, References) + copy button + toast. B: sectioned by decomposed prompts (2 sections) with Contents expanded (4 entries) + offsets printed under reference rows. Text, order, chips, and offsets byte-identical between frames; content is the README example run, illustrative.
 
 Undo: delete `docs/mocks/2026-11-13-answer-reading-layer/`; the OpenSpec amendment stays valid either way.
+
+## 2026-11-13 — Reading layer implemented (panel A target)
+
+Delivered (commits `c76a38e..b51edb3`): one `sourceId → citation` map (`apps/app/lib/citations.ts`, failing test first per 10.1); `SourcesCarousel` deleted; native answer-first document (ANSWER block at 16/24, Contents disclosure, references cited-first in citation order with exact-offset rows); copyable query with toast and haptic; run-state haptics (send/completion/error) and announcements; source screen loads via `runId` or fails truthfully (loading spinner; inline error with Retry; `OFFSET start–end` meta; `Not loaded` removed); threads screen awaits the switch — success navigates back, failure stays on the list with a 16pt busy row, inline error, Retry; skeleton rows; list error/empty states; consolidated display whitespace collapsed (content not rewritten).
+
+Verified: `bunx vitest run` 53/53; lint zero warnings; typecheck clean; prettier clean on touched files.
+
+Not verified — needs the review device: every screen on the phone; Contents jumps are approximate by design constraint (assistant-ui's children render-prop exposes no item index; query/answer scroll to thread top, references to thread end via `scrollToEnd`; precise anchors need `scrollToIndex` + `getItemLayout`); announcements ride `announceForAccessibility` (VoiceOver behavior unverified); haptics unverified on hardware; no live run end-to-end this session (API on 8787 is not running).
+
+Deliberate notes:
+- Web retrieval document untouched (no positional badges there; it owns a separate CSS).
+- `format:check` has pre-existing failures outside this change (openspec specs, earlier mocks, `apps/api/src/threads.test.ts`) — left untouched.
+- Markdown in selected sentences is not stripped — that would rewrite content; the gates decide, not the renderer. Only display whitespace collapsed; no offsets, citations, or text changed.
+- Carbon token/shell phases 2–9 untouched; the reading layer uses current ink/paper/muted/line/wash plus Blue 60 / Red 60 accents until Phase 2 lands.
+- 10.9 recorded: the screenshot matrix stays the UI gate; Maestro not approved and not added.
+
+Undo: revert commits `c76a38e..b51edb3`; restore `sources-carousel.tsx` from `b51edb3~1`; delete `citations.ts`, `citations.test.ts`, `contents.tsx`, `references-list.tsx`, `ui/toast.tsx`, `lib/haptics.ts`.
