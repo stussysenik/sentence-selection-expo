@@ -31,10 +31,10 @@ export function Masthead({ leading = 'menu' }: MastheadProps) {
         )}
       </Pressable>
 
-      <View pointerEvents="none" style={styles.brand}>
+      {/* <View pointerEvents="none" style={styles.brand}>
         <Text style={styles.mark}>S/S</Text>
         <Text style={styles.name}>SENTENCE SELECTION</Text>
-      </View>
+      </View> */}
 
       <View style={styles.spacer} />
     </View>

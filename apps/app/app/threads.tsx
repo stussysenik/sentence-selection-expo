@@ -31,7 +31,7 @@ export default function ThreadsScreen() {
       <Masthead leading="back" />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>PAST THREADS</Text>
-        <Text style={styles.subtitle}>SAVED THREADS</Text>
+        {/* <Text style={styles.subtitle}>SAVED THREADS</Text> */}
 
         {items.length === 0 ? (
           <View style={styles.empty}>

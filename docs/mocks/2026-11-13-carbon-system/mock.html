@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1500">
+<title>Answer surface — IBM Carbon</title>
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+
+  :root{
+    --white:#ffffff;
+    --gray10:#f4f4f4;
+    --gray20:#e0e0e0;
+    --gray30:#c6c6c6;
+    --gray50:#8d8d8d;
+    --gray60:#6f6f6f;
+    --gray70:#525252;
+    --gray100:#161616;
+    --blue60:#0f62fe;
+    --blue70:#0043ce;
+    --green50:#24a148;
+    --yellow30:#f1c21b;
+    --red60:#da1e28;
+    --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--gray10);color:var(--gray100);font-family:var(--sans)}
+  body{width:1500px;min-height:1490px}
+  .canvas{padding:44px 48px 44px}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;border-bottom:1px solid var(--gray20);padding-bottom:16px}
+  .kicker{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60)}
+  h1{margin:8px 0 0;font-size:32px;line-height:40px;font-weight:400;letter-spacing:0}
+  .run{font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.32px;color:var(--gray60);text-align:right}
+  .sub{margin:14px 0 0;font-size:14px;line-height:20px;letter-spacing:.16px;color:var(--gray70);max-width:820px}
+
+  .row{display:flex;gap:32px;margin-top:28px;align-items:flex-start}
+  .col{width:446px}
+  .frame-label{display:flex;align-items:center;gap:8px;margin:0 0 10px 8px;font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray70)}
+  .frame-label i{display:block;width:8px;height:8px;background:var(--gray100)}
+
+  .device{width:446px;height:948px;background:#0b0b0b;border-radius:52px;padding:8px;box-shadow:0 2px 4px rgba(0,0,0,.14),0 22px 48px rgba(0,0,0,.18)}
+  .screen{position:relative;width:430px;height:932px;background:var(--white);border-radius:45px;overflow:hidden}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:112px;height:26px;background:#0b0b0b;border-radius:15px;z-index:5}
+  .status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}
+  .time{font-size:15px;font-weight:600;letter-spacing:.2px}
+  .sys{display:flex;align-items:center;gap:6px}
+  .signal{display:flex;align-items:flex-end;gap:1.5px;height:10px}
+  .signal i{display:block;width:3px;background:#000;border-radius:.5px}
+  .signal i:nth-child(1){height:3px}.signal i:nth-child(2){height:5px}.signal i:nth-child(3){height:7px}.signal i:nth-child(4){height:9px}
+  .battery{position:relative;width:20px;height:10px;border:1px solid rgba(0,0,0,.85);border-radius:2.5px;margin-left:1px}
+  .battery::before{content:"";position:absolute;left:1px;top:1px;width:14px;height:6px;background:#000;border-radius:1px}
+  .battery::after{content:"";position:absolute;right:-3px;top:2.5px;width:2px;height:5px;background:rgba(0,0,0,.55);border-radius:1px}
+
+  .app{height:calc(100% - 44px);display:flex;flex-direction:column}
+  .masthead{height:48px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--gray20);background:var(--white)}
+  .hamburger{display:flex;flex-direction:column;justify-content:center;gap:4px;width:16px}
+  .hamburger i{display:block;height:1.5px;background:var(--gray100)}
+  .thread{flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:24px}
+
+  .label{font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60)}
+  .query-block{border-bottom:1px solid var(--gray20);padding-bottom:16px}
+  .query{margin:4px 0 0;font-size:20px;line-height:28px;font-weight:400;letter-spacing:0;color:var(--gray100)}
+  .answer-block{display:flex;flex-direction:column;gap:8px}
+  .answer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .verified{display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray70)}
+  .verified svg{color:var(--green50)}
+  .answer{margin:0;font-size:16px;line-height:22px;letter-spacing:0;color:var(--gray100);text-wrap:pretty}
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;margin:0 2px;border:1px solid var(--blue60);border-radius:0;background:var(--white);color:var(--blue60);font-family:var(--mono);font-size:11px;line-height:1;font-weight:500;vertical-align:2px}
+  .chip.active{background:var(--blue60);color:var(--white)}
+  .answer-meta{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60)}
+
+  .rail{margin-top:4px;border-top:1px solid var(--gray20)}
+  .rail-toggle{width:100%;height:48px;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:1px solid var(--gray20);padding:0;font-family:var(--sans);text-align:left;cursor:pointer;color:var(--gray100)}
+  .rail-toggle .rail-name{font-size:14px;line-height:18px;font-weight:500;letter-spacing:.16px}
+  .rail-count{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60)}
+  .rail-toggle .chev{margin-left:auto;color:var(--gray60)}
+  .rail-row{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--gray20);padding:8px 0}
+  .rail-row.active{background:var(--gray10);box-shadow:inset 3px 0 0 var(--blue60);padding-left:13px}
+  .index{width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--gray30);background:var(--white);font-family:var(--mono);font-size:12px;line-height:16px;color:var(--gray70)}
+  .rail-row.active .index{background:var(--blue60);border-color:var(--blue60);color:var(--white)}
+  .rail-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .rail-text b{font-size:14px;line-height:18px;font-weight:500;letter-spacing:.16px;color:var(--gray100);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .rail-text span{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arrow{flex:none;color:var(--blue60)}
+  .more{width:100%;height:48px;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font-family:var(--sans);font-size:14px;line-height:18px;letter-spacing:.16px;color:var(--blue60);cursor:pointer;text-align:left}
+
+  .dock{padding:12px 16px 20px;border-top:1px solid var(--gray20);background:var(--white)}
+  .field{min-height:96px;background:var(--gray10);border-bottom:1px solid var(--gray50);padding:12px 12px 8px 16px;display:flex;align-items:flex-end;gap:12px}
+  .placeholder{flex:1;font-size:16px;line-height:22px;letter-spacing:0;color:var(--gray60);padding-bottom:14px}
+  .send{width:48px;height:48px;flex:none;background:var(--gray30);color:var(--gray50);display:flex;align-items:center;justify-content:center}
+  .home{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;opacity:.85;z-index:4}
+
+  .caption{margin:14px 0 0 8px;width:430px;font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray70)}
+  .caption b{font-weight:600;color:var(--gray100)}
+
+  .system{width:400px;background:var(--white);border:1px solid var(--gray20);padding:20px}
+  .system-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--gray20)}
+  .system-head h2{margin:0;font-size:20px;line-height:28px;font-weight:400}
+  .system-head .theme{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60);text-align:right}
+  .section{padding-top:14px;margin-top:14px;border-top:1px solid var(--gray20)}
+  .section:first-of-type{border-top:0;margin-top:0;padding-top:14px}
+  .section h3{margin:0 0 10px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.32px;color:var(--gray100)}
+  .type-row{display:flex;align-items:baseline;gap:10px;min-height:46px}
+  .type-key{width:58px;flex:none;font-family:var(--mono);font-size:10px;line-height:14px;letter-spacing:.2px;color:var(--gray60)}
+  .specimen-20{font-size:20px;line-height:28px;font-weight:400}
+  .specimen-16{font-size:16px;line-height:22px}
+  .specimen-14{font-size:14px;line-height:18px;font-weight:500;letter-spacing:.16px}
+  .specimen-12{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px}
+  .scale{display:flex;flex-direction:column;gap:6px}
+  .scale-row{display:flex;align-items:center;gap:8px}
+  .scale-key{width:20px;text-align:right;font-family:var(--mono);font-size:10px;line-height:14px;color:var(--gray60)}
+  .scale-bar{height:12px;background:var(--gray30)}
+  .note{margin:8px 0 0;font-size:11px;line-height:15px;letter-spacing:.2px;color:var(--gray70)}
+  .swatches{display:flex;flex-direction:column;gap:6px}
+  .swatch{display:flex;align-items:center;gap:8px}
+  .swatch i{width:20px;height:20px;flex:none;border:1px solid transparent}
+  .swatch .name{width:78px;font-size:11px;line-height:14px;font-weight:500}
+  .swatch .hex{width:58px;font-family:var(--mono);font-size:10px;line-height:14px;color:var(--gray60)}
+  .swatch .role{font-size:11px;line-height:14px;color:var(--gray60)}
+  .swatch .light{border-color:var(--gray30)}
+  .radius{display:flex;align-items:center;gap:12px}
+  .radius-box{width:32px;height:32px;border:1px solid var(--gray30);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--gray70)}
+  .why{display:flex;flex-direction:column;gap:8px}
+  .why p{margin:0;font-size:11px;line-height:15px;letter-spacing:.16px;color:var(--gray70)}
+  .why b{color:var(--gray100);font-weight:600}
+  .why .src{font-family:var(--mono);font-size:9px;line-height:11px;color:var(--gray60);white-space:nowrap}
+  .refs{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--gray20);font-family:var(--mono);font-size:9px;line-height:14px;letter-spacing:.2px;color:var(--gray60)}
+
+  .footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--gray20);display:flex;justify-content:space-between;gap:24px;font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60)}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="top">
+    <div>
+      <div class="kicker">Prototype 02 · IBM Carbon</div>
+      <h1>The answer surface in Carbon</h1>
+    </div>
+    <div class="run">Live run · Groq + Exa + Tavily<br>3/3 selected · 26 sources · 15.0s</div>
+  </div>
+  <p class="sub">Same run, same determinism. Carbon's type scale, 8px grid, and semantic color: blue for action, green for verification, nothing else. Sources fold; the answer stays the page.</p>
+
+  <div class="row">
+    <!-- CARBON · FOLDED -->
+    <div class="col">
+      <div class="frame-label"><i></i>01 · folded</div>
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="status">
+            <div class="time">2:33</div>
+            <div class="sys">
+              <div class="signal"><i></i><i></i><i></i><i></i></div>
+              <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><path d="M1 4.4C4.6 1.1 11.4 1.1 15 4.4M3.6 7.1c2.4-2.2 6.4-2.2 8.8 0M6.4 9.7c.9-.8 2.3-.8 3.2 0" stroke="#000" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="10.3" r=".8" fill="#000"/></svg>
+              <div class="battery"></div>
+            </div>
+          </div>
+          <div class="app">
+            <div class="masthead"><div class="hamburger"><i></i><i></i><i></i></div></div>
+            <div class="thread">
+              <div class="query-block">
+                <div class="label">Query</div>
+                <p class="query">What is the best Christmas cookie to bake?</p>
+              </div>
+
+              <div class="answer-block">
+                <div class="answer-head">
+                  <span class="label">Answer</span>
+                  <span class="verified">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                    3 selected
+                  </span>
+                </div>
+                <p class="answer">In this ultimate guide to the best Christmas cookies, I’m sharing everything you need for holiday cookie success—including my most trusted cookie-baking tips, recommended tools, a free printable shopping list, and 75+ top-rated Christmas cookie recipes from my website.<span class="chip">1</span> The secret lies in the balance of texture, flavor, and ease of preparation.<span class="chip">2</span> Shortbread cookies come in all flavors – cinnamon, lavender, brown sugar, chocolate hazelnut – and are often gifted in assorted tins around the holidays.<span class="chip">3</span></p>
+                <span class="answer-meta">3 sentences · 3 cited · 26 retrieved · 0 rejected</span>
+
+                <div class="rail">
+                  <button class="rail-toggle">
+                    <span class="rail-name">Sources</span>
+                    <span class="rail-count">3 cited</span>
+                    <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="dock">
+              <div class="field">
+                <div class="placeholder">What do you want to know?</div>
+                <div class="send">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 16V4M4.5 9.5L10 4l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="home"></div>
+        </div>
+      </div>
+      <p class="caption"><b>Folded.</b> One answer, three inline citations, one 48px disclosure row. Blue is the only action accent; the green check is the only verification accent.</p>
+    </div>
+
+    <!-- CARBON · TAPPED -->
+    <div class="col">
+      <div class="frame-label"><i></i>02 · tapped</div>
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="status">
+            <div class="time">2:33</div>
+            <div class="sys">
+              <div class="signal"><i></i><i></i><i></i><i></i></div>
+              <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><path d="M1 4.4C4.6 1.1 11.4 1.1 15 4.4M3.6 7.1c2.4-2.2 6.4-2.2 8.8 0M6.4 9.7c.9-.8 2.3-.8 3.2 0" stroke="#000" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="10.3" r=".8" fill="#000"/></svg>
+              <div class="battery"></div>
+            </div>
+          </div>
+          <div class="app">
+            <div class="masthead"><div class="hamburger"><i></i><i></i><i></i></div></div>
+            <div class="thread">
+              <div class="query-block">
+                <div class="label">Query</div>
+                <p class="query">What is the best Christmas cookie to bake?</p>
+              </div>
+
+              <div class="answer-block">
+                <div class="answer-head">
+                  <span class="label">Answer</span>
+                  <span class="verified">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                    3 selected
+                  </span>
+                </div>
+                <p class="answer">In this ultimate guide to the best Christmas cookies, I’m sharing everything you need for holiday cookie success—including my most trusted cookie-baking tips, recommended tools, a free printable shopping list, and 75+ top-rated Christmas cookie recipes from my website.<span class="chip active">1</span> The secret lies in the balance of texture, flavor, and ease of preparation.<span class="chip">2</span> Shortbread cookies come in all flavors – cinnamon, lavender, brown sugar, chocolate hazelnut – and are often gifted in assorted tins around the holidays.<span class="chip">3</span></p>
+                <span class="answer-meta">3 sentences · 3 cited · 26 retrieved · 0 rejected</span>
+
+                <div class="rail">
+                  <button class="rail-toggle">
+                    <span class="rail-name">Sources</span>
+                    <span class="rail-count">3 cited</span>
+                    <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 10l4.5-4.5L12.5 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                  </button>
+                  <div class="rail-row active">
+                    <span class="index">1</span>
+                    <div class="rail-text"><b>My Best Christmas Cookies: 75+ Recipes &amp; Free Printable</b><span>sallysbakingaddiction.com</span></div>
+                    <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                  </div>
+                  <div class="rail-row">
+                    <span class="index">2</span>
+                    <div class="rail-text"><b>How To Make The Best Christmas Sugar Cookie recipe</b><span>fancyforkrecipes.com</span></div>
+                    <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                  </div>
+                  <div class="rail-row">
+                    <span class="index">3</span>
+                    <div class="rail-text"><b>19 Christmas Cookies to Bring the Family Hustling Home</b><span>christmashq.com</span></div>
+                    <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                  </div>
+                  <button class="more">
+                    View 23 more sources
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="dock">
+              <div class="field">
+                <div class="placeholder">What do you want to know?</div>
+                <div class="send">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 16V4M4.5 9.5L10 4l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="home"></div>
+        </div>
+      </div>
+      <p class="caption"><b>Tapped.</b> The chip fills blue; the rail opens in place; the cited row gets a 3px blue rule. The row still opens the exact source offset.</p>
+    </div>
+
+    <!-- SYSTEM -->
+    <aside class="system">
+      <div class="system-head">
+        <h2>System</h2>
+        <div class="theme">White theme<br>Carbon v11</div>
+      </div>
+
+      <div class="section">
+        <h3>Type · IBM Plex</h3>
+        <div class="type-row"><span class="type-key">20 / 28</span><span class="specimen-20">Best Christmas cookie</span></div>
+        <div class="type-row"><span class="type-key">16 / 22</span><span class="specimen-16">The secret lies in balance.</span></div>
+        <div class="type-row"><span class="type-key">14 / 18</span><span class="specimen-14">Sources · 3 cited</span></div>
+        <div class="type-row"><span class="type-key">12 / 16</span><span class="specimen-12">3 cited · 26 retrieved</span></div>
+      </div>
+
+      <div class="section">
+        <h3>Spacing · 8px grid</h3>
+        <div class="scale">
+          <div class="scale-row"><span class="scale-key">4</span><div class="scale-bar" style="width:4px"></div></div>
+          <div class="scale-row"><span class="scale-key">8</span><div class="scale-bar" style="width:8px"></div></div>
+          <div class="scale-row"><span class="scale-key">16</span><div class="scale-bar" style="width:16px"></div></div>
+          <div class="scale-row"><span class="scale-key">24</span><div class="scale-bar" style="width:24px"></div></div>
+          <div class="scale-row"><span class="scale-key">48</span><div class="scale-bar" style="width:48px"></div></div>
+        </div>
+        <p class="note">16px page margin · 24px between groups · 8px inside.</p>
+      </div>
+
+      <div class="section">
+        <h3>Color · white theme</h3>
+        <div class="swatches">
+          <div class="swatch"><i style="background:#161616"></i><span class="name">Gray 100</span><span class="hex">#161616</span><span class="role">Text</span></div>
+          <div class="swatch"><i style="background:#525252"></i><span class="name">Gray 70</span><span class="hex">#525252</span><span class="role">Secondary</span></div>
+          <div class="swatch"><i class="light" style="background:#e0e0e0"></i><span class="name">Gray 20</span><span class="hex">#E0E0E0</span><span class="role">Border</span></div>
+          <div class="swatch"><i class="light" style="background:#f4f4f4"></i><span class="name">Gray 10</span><span class="hex">#F4F4F4</span><span class="role">Layer</span></div>
+          <div class="swatch"><i style="background:#0f62fe"></i><span class="name">Blue 60</span><span class="hex">#0F62FE</span><span class="role">Action</span></div>
+          <div class="swatch"><i style="background:#24a148"></i><span class="name">Green 50</span><span class="hex">#24A148</span><span class="role">Verified</span></div>
+          <div class="swatch"><i style="background:#f1c21b"></i><span class="name">Yellow 30</span><span class="hex">#F1C21B</span><span class="role">Progress</span></div>
+          <div class="swatch"><i style="background:#da1e28"></i><span class="name">Red 60</span><span class="hex">#DA1E28</span><span class="role">Error</span></div>
+        </div>
+        <p class="note">90% neutral · 10% blue · one green mark. Color is wayfinding, not decoration.</p>
+      </div>
+
+      <div class="section">
+        <h3>Radius · 0</h3>
+        <div class="radius"><div class="radius-box">0</div><p class="note" style="margin:0">Carbon's square language. Only the device chrome is round; the app is a page.</p></div>
+      </div>
+
+      <div class="section">
+        <h3>Why these choices</h3>
+        <div class="why">
+          <p><b>Serial position</b> — answer first, counts last. <span class="src">Laws of UX</span></p>
+          <p><b>Hick's law</b> — one primary action; sources folded. <span class="src">Laws of UX</span></p>
+          <p><b>Fitts's law</b> — 48px rows and send; 44px chip target. <span class="src">Apple HIG</span></p>
+          <p><b>Von Restorff</b> — blue for action, green for verified. <span class="src">IxDF</span></p>
+          <p><b>Progressive disclosure</b> — 3 cited first; 23 behind one tap. <span class="src">patterns.dev</span></p>
+          <p><b>Value before machinery</b> — no pipeline chrome after the answer. <span class="src">Growth.design</span></p>
+        </div>
+        <p class="refs">Also: Checklist Design (accordion, inline citation) · Apple safe areas · IxDF hierarchy and contrast. Placeholder at Gray 60, not 40% black, to hold AA.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="footer">
+    <span>Type: IBM Plex Sans / Mono · Grid: 8px · Radius: 0 · Theme: White</span>
+    <span>Prototype 01: docs/mocks/2026-11-13-answer-surface</span>
+  </div>
+</div>
+</body>
+</html>
