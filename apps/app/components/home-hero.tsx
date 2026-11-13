@@ -4,9 +4,9 @@ import { colors, fonts } from '../lib/tokens'
 export function HomeHero() {
   return (
     <View style={styles.hero}>
-      <View style={styles.markBox}>
+      {/* <View style={styles.markBox}>
         <Text style={styles.mark}>S/S</Text>
-      </View>
+      </View> */}
       <Text style={styles.title}>DETERMINISTIC SELECTION</Text>
       {/* <Text style={styles.copy}>
         The model returns one sentence ID. The app renders that sentence with its
