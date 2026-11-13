@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1540">
+<title>The composed answer — headline, router, evidence, gaps</title>
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+
+  :root{
+    --white:#ffffff;
+    --gray10:#f4f4f4;
+    --gray20:#e0e0e0;
+    --gray30:#c6c6c6;
+    --gray50:#8d8d8d;
+    --gray60:#6f6f6f;
+    --gray70:#525252;
+    --gray100:#161616;
+    --blue60:#0f62fe;
+    --blue70:#0043ce;
+    --blue20:#d0e2ff;
+    --green60:#24a148;
+    --yellow30:#f1c21b;
+    --red60:#da1e28;
+    --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#dedcd6;color:var(--gray100);font-family:var(--sans)}
+  body{width:1540px}
+  .canvas{padding:40px 44px 40px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:var(--gray60)}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;border-bottom:1px solid #b9b6af;padding-bottom:16px}
+  h1.page{margin:8px 0 0;font-size:30px;line-height:38px;font-weight:400;letter-spacing:0}
+  .run{font-family:var(--mono);font-size:11px;line-height:17px;letter-spacing:.32px;color:#4a4843;text-align:right}
+  .sub{margin:14px 0 0;font-size:13px;line-height:20px;letter-spacing:.16px;color:#3f3d39;max-width:900px}
+  .sub code{font-family:var(--mono);font-size:11px;background:rgba(0,0,0,.06);padding:1px 4px;border-radius:2px}
+
+  .row{display:flex;gap:30px;margin-top:26px;align-items:flex-start}
+  .col{width:446px}
+  .frame-label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#2b2925;margin:0 0 10px 4px}
+  .frame-label i{display:block;width:8px;height:8px;background:var(--gray100)}
+
+  .device{width:446px;height:1002px;background:#0b0b0b;border-radius:52px;padding:8px;box-shadow:0 2px 4px rgba(0,0,0,.14),0 22px 48px rgba(0,0,0,.18)}
+  .screen{position:relative;width:430px;height:986px;background:var(--white);border-radius:45px;overflow:hidden}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:112px;height:26px;background:#0b0b0b;border-radius:15px;z-index:5}
+  .status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}
+  .time{font-size:15px;font-weight:600;letter-spacing:.2px}
+  .sys{display:flex;align-items:center;gap:6px}
+  .signal{display:flex;align-items:flex-end;gap:1.5px;height:10px}
+  .signal i{display:block;width:3px;background:#000;border-radius:.5px}
+  .signal i:nth-child(1){height:3px}.signal i:nth-child(2){height:5px}.signal i:nth-child(3){height:7px}.signal i:nth-child(4){height:9px}
+  .battery{position:relative;width:20px;height:10px;border:1px solid rgba(0,0,0,.85);border-radius:2.5px;margin-left:1px}
+  .battery::before{content:"";position:absolute;left:1px;top:1px;width:14px;height:6px;background:#000;border-radius:1px}
+  .battery::after{content:"";position:absolute;right:-3px;top:2.5px;width:2px;height:5px;background:rgba(0,0,0,.55);border-radius:1px}
+
+  .home{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--gray100);opacity:.85;z-index:4}
+
+  .app{height:calc(100% - 44px);display:flex;flex-direction:column}
+  .masthead{height:48px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--gray20);background:var(--white)}
+  .hamburger{display:flex;flex-direction:column;justify-content:center;gap:4px;width:16px}
+  .hamburger i{display:block;height:1.5px;background:var(--gray100)}
+  .thread{flex:1;min-height:0;overflow:hidden;padding:12px 16px 10px;display:flex;flex-direction:column;gap:9px}
+
+  .label{font-family:var(--mono);font-size:10px;line-height:14px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gray60);font-weight:400}
+  .query-row{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--gray20);padding-bottom:10px}
+  .query{margin:0;font-size:15px;line-height:21px;flex:1;letter-spacing:.16px}
+  .icon-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:none;border:0;border-radius:4px;color:var(--gray100);cursor:pointer;flex:none}
+
+  /* ---------- headline (BLUF) ---------- */
+  .bluf{display:flex;flex-direction:column;gap:5px;background:var(--gray10);padding:12px 12px 10px;border-left:3px solid var(--gray100)}
+  .bluf-kicker{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .bluf-headline{margin:0;font-size:21px;line-height:27px;font-weight:600;letter-spacing:-.1px}
+  .bluf-support{margin:0;font-size:12px;line-height:17px;color:var(--gray70);letter-spacing:.16px}
+  .provenance{font-family:var(--mono);font-size:8.5px;line-height:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray50)}
+
+  /* ---------- decision router ---------- */
+  .router{border:1px solid var(--gray30);display:flex;flex-direction:column}
+  .router-head{display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;padding:0 10px;border-bottom:1px solid var(--gray20);background:var(--gray10)}
+  .router-count{font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--gray70)}
+  .route{display:flex;align-items:center;gap:10px;padding:6px 10px;border-top:1px solid var(--gray20)}
+  .route:first-of-type{border-top:0}
+  .route-id{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--gray60);width:18px;flex:none}
+  .route-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .route-q{margin:0;font-size:11px;line-height:15px;letter-spacing:.16px;color:var(--gray70)}
+  .route-verdict{margin:0;font-size:11.5px;line-height:15px;font-weight:600;letter-spacing:.16px;color:var(--gray100)}
+  .route-verdict .u{color:var(--red60);font-weight:600}
+  .route-state{flex:none;width:18px;height:18px}
+  .router-foot{padding:5px 10px;border-top:1px solid var(--gray20);font-family:var(--mono);font-size:8.5px;line-height:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray50)}
+
+  /* ---------- evidence ---------- */
+  .evidence{display:flex;flex-direction:column;gap:5px}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--gray100);padding-bottom:4px}
+  .claim{margin:0;font-size:13.5px;line-height:19px;letter-spacing:.16px}
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;margin:0 2px;border:1px solid var(--blue60);background:var(--white);color:var(--blue60);font-family:var(--mono);font-size:9px;font-weight:500;vertical-align:1px}
+  .offset{font-family:var(--mono);font-size:9px;line-height:13px;letter-spacing:.4px;color:var(--gray50)}
+
+  .field{display:flex;flex-direction:column;gap:3px}
+  .bar-row{display:flex;align-items:center;gap:8px;height:19px}
+  .bar-name{width:46px;flex:none;font-size:11px;line-height:15px;font-weight:500;letter-spacing:.2px}
+  .bar-track{flex:1;height:9px;background:var(--gray20);position:relative}
+  .bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--gray50)}
+  .bar-row.winner .bar-fill{background:var(--blue60)}
+  .bar-row.winner .bar-name{color:var(--blue70)}
+  .bar-val{width:96px;flex:none;text-align:right;font-family:var(--mono);font-size:9px;line-height:13px;letter-spacing:.2px;color:var(--gray70)}
+  .bar-row.winner .bar-val{color:var(--gray100);font-weight:500}
+  .zero{font-family:var(--mono);font-size:8.5px;line-height:12px;letter-spacing:.3px;color:var(--gray50);padding-top:2px;border-top:1px dotted var(--gray20)}
+  .warrant{margin:0;font-size:11px;line-height:15px;letter-spacing:.16px;color:var(--gray60)}
+  .warrant b{color:var(--gray100);font-weight:600}
+
+  /* ---------- gap slot ---------- */
+  .gap{border:1.5px dashed var(--gray30);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+  .gap-text{margin:0;font-size:11.5px;line-height:16px;letter-spacing:.16px;color:var(--gray70)}
+  .gap-text b{color:var(--gray100);font-weight:600}
+  .btn-primary{align-self:flex-start;height:32px;padding:0 14px;background:var(--blue60);color:#fff;border:0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16px;cursor:pointer}
+  .btn-primary:hover{background:var(--blue70)}
+  .gap-note{font-family:var(--mono);font-size:8.5px;line-height:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray50)}
+
+  /* ---------- disclosures ---------- */
+  .disclosure{border-top:1px solid var(--gray20);padding-top:6px}
+  .disclosure-row{display:flex;align-items:center;gap:8px;height:24px;text-decoration:none}
+  .caret{margin-left:auto;color:var(--gray50);font-size:11px}
+  .count{font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--gray60)}
+
+  /* ---------- composer dock ---------- */
+  .dock{flex:none;padding:8px 16px 12px;border-top:1px solid var(--gray20);background:var(--white)}
+  .composer{border:1px solid var(--gray30);border-radius:14px;background:var(--gray10);padding:10px 12px}
+  .placeholder{min-height:26px;font-size:15px;line-height:21px;color:var(--gray50)}
+  .composer-footer{display:flex;justify-content:flex-end;padding-top:2px}
+  .send{width:36px;height:36px;border-radius:50%;background:var(--gray100);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;line-height:20px}
+
+  /* ---------- compose mode ---------- */
+  .compose-strip{display:flex;align-items:center;gap:8px;height:30px;background:var(--blue20);border-left:3px solid var(--blue60);padding:0 10px;font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--blue70)}
+  .done-link{margin-left:auto;background:none;border:0;color:var(--blue70);font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;padding:0}
+  .router-mini{display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 10px;border:1px solid var(--gray20);background:var(--gray10);font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--gray70)}
+  .controls{display:flex;align-items:center;gap:6px}
+  .ctl{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--gray30);background:var(--white);font-family:var(--mono);font-size:8.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray70);cursor:pointer}
+  .ctl:hover{border-color:var(--blue60);color:var(--blue70)}
+  .sentence{border:1px solid var(--blue60);padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+  .sentence-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sentence-text{margin:0;font-size:13px;line-height:18px;letter-spacing:.16px}
+  .alts{border:1px solid var(--gray20);border-top:0;display:flex;flex-direction:column;background:var(--white)}
+  .alts-label{padding:6px 10px 4px;font-family:var(--mono);font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:var(--gray50)}
+  .alt{display:flex;align-items:flex-start;gap:10px;padding:7px 10px;border-top:1px solid var(--gray20)}
+  .alt-radio{flex:none;width:15px;height:15px;border:1.5px solid var(--gray50);border-radius:50%;margin-top:2px;position:relative}
+  .alt.kept .alt-radio{border-color:var(--blue60)}
+  .alt.kept .alt-radio::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--blue60)}
+  .alt-body{flex:1;min-width:0}
+  .alt-sentence{margin:0;font-family:var(--mono);font-size:9px;line-height:14px;letter-spacing:0;color:var(--gray100)}
+  .alt-meta{display:block;margin-top:3px;font-family:var(--mono);font-size:8px;line-height:11px;letter-spacing:.4px;color:var(--gray50);text-transform:uppercase}
+  .alt-tag{flex:none;align-self:center;font-family:var(--mono);font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:var(--blue70);border:1px solid var(--blue60);padding:3px 6px}
+  .alts-note{padding:6px 10px;border-top:1px solid var(--gray20);font-family:var(--mono);font-size:8px;line-height:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray50)}
+  .pinned{font-family:var(--mono);font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:var(--gray50)}
+  .compose-dock{flex:none;padding:10px 16px 14px;border-top:1px solid var(--gray20);display:flex;align-items:center;gap:12px;background:var(--white)}
+  .compose-status{font-family:var(--mono);font-size:9px;line-height:14px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray70);flex:1}
+  .btn-ghost{height:32px;padding:0 12px;background:none;border:1px solid var(--gray30);color:var(--gray70);font-family:var(--sans);font-size:12px;cursor:pointer}
+
+  /* ---------- filling state ---------- */
+  .filling{border:1.5px dashed var(--blue60);padding:8px 10px;display:flex;flex-direction:column;gap:7px;background:#f5f9ff}
+  .filling-top{display:flex;align-items:center;gap:10px}
+  .fill-bar{height:3px;background:var(--gray20);position:relative;overflow:hidden}
+  .fill-bar i{position:absolute;left:0;top:0;bottom:0;width:34%;background:var(--blue60)}
+  .filling-note{font-family:var(--mono);font-size:8.5px;line-height:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray60)}
+  .cancel{margin-left:auto;background:none;border:0;color:var(--blue70);font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;padding:0}
+
+  /* ---------- captions + theory ---------- */
+  .caption{margin:12px 4px 0;font-size:12px;line-height:18px;color:#3f3d39;max-width:446px;letter-spacing:.16px}
+
+  /* dense tuning — frame A only, content must fit above the dock */
+  .dense{gap:6px;padding-top:9px;padding-bottom:8px}
+  .dense .query{font-size:14px;line-height:19px}
+  .dense .query-row{padding-bottom:8px}
+  .dense .bluf{padding:9px 12px 8px;gap:4px}
+  .dense .bluf-support{font-size:11px;line-height:15px}
+  .dense .provenance{font-size:8px}
+  .dense .route{padding:5px 10px}
+  .dense .route-q{font-size:10px;line-height:13.5px}
+  .dense .route-verdict{font-size:11px;line-height:13.5px}
+  .dense .router-foot{padding:4px 10px}
+  .dense .bar-row{height:15px}
+  .dense .zero{font-size:7.5px;line-height:11px}
+  .dense .gap{padding:6px 10px;gap:5px}
+  .dense .gap-text{font-size:10.5px;line-height:14px}
+  .dense .claim{font-size:12px;line-height:16px}
+  .dense .disclosure-row{height:22px}
+  .dense .bluf-headline{font-size:18px;line-height:22px}
+  .caption b{font-weight:600;color:#1e1c19}
+  .caption code{font-family:var(--mono);font-size:10.5px;background:rgba(0,0,0,.06);padding:1px 4px;border-radius:2px}
+
+  .theory{margin-top:30px;border-top:1px solid #b9b6af;padding-top:18px}
+  .theory-head{display:flex;align-items:baseline;justify-content:space-between;gap:30px;margin-bottom:12px}
+  .theory-title{font-size:16px;line-height:22px;font-weight:600;letter-spacing:.16px}
+  .theory-sub{font-size:12px;line-height:18px;color:#3f3d39;max-width:640px;letter-spacing:.16px}
+  .theory-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#b9b6af;border:1px solid #b9b6af}
+  .cell{background:#efede8;padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px}
+  .cell-layer{font-family:var(--mono);font-size:9px;letter-spacing:1.1px;text-transform:uppercase;color:#6f6f6f}
+  .cell-name{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.16px}
+  .cell-src{font-size:10px;line-height:14px;color:#525252;letter-spacing:.16px}
+  .cell-so{font-size:10px;line-height:14px;color:#3f3d39;letter-spacing:.16px;border-top:1px dotted #c6c6c6;padding-top:5px}
+
+  .footer{margin-top:26px;padding-top:14px;border-top:1px solid #b9b6af;font-family:var(--mono);font-size:10px;line-height:16px;letter-spacing:.4px;color:#4a4843;display:flex;justify-content:space-between;gap:24px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="top">
+    <div>
+      <div class="kicker">Sentence Selection · UI mock · 2026-11-13</div>
+      <h1 class="page">The composed answer — headline, router, evidence, gaps</h1>
+    </div>
+    <div class="run">Grounding · the 2026-11-13 on-device run<br>query: what vitamin does pomegranate include the most</div>
+  </div>
+  <p class="sub">Same run as the two screenshots (USDA per-fruit table), restructured, never rewritten. Reading order is fixed: <b>bottom line → router → grounds → gaps → backing</b>. The router is the completeness guarantee — every route of the decomposed prompt is either answered or marked missing, so the document comprehensively covers the question by construction, not by hope. Open for review: headline derivation path (A shown — deterministic template over the selection; B rejected — an LLM headline step with its own gate); whether alternates are kept from retrieval or re-fetched on tap; whether the router replaces <code>Contents</code> (this mock) or nests under it; warrant placement beside the field vs inside the disclosure; gap copy.</p>
+
+  <div class="row">
+
+    <!-- ============ FRAME A — READING VIEW ============ -->
+    <div class="col">
+      <div class="frame-label"><i></i>A · Reading view (default)</div>
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="status">
+            <div class="time">8:16</div>
+            <div class="sys">
+              <div class="signal"><i></i><i></i><i></i><i></i></div>
+              <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><path d="M1 4.4C4.6 1.1 11.4 1.1 15 4.4M3.6 7.1c2.4-2.2 6.4-2.2 8.8 0M6.4 9.7c.9-.8 2.3-.8 3.2 0" stroke="#000" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="10.3" r=".8" fill="#000"/></svg>
+              <div class="battery"></div>
+            </div>
+          </div>
+          <div class="app">
+            <div class="masthead"><div class="hamburger"><i></i><i></i><i></i></div></div>
+            <div class="thread dense">
+
+              <div class="query-row">
+                <div style="flex:1;min-width:0">
+                  <span class="label">Query</span>
+                  <p class="query" style="margin-top:2px">What vitamin does pomegranate include the most?</p>
+                </div>
+                <button class="icon-btn" aria-label="Copy query">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1" stroke="#161616" stroke-width="1.4"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2H3.5A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="#161616" stroke-width="1.4"/></svg>
+                </button>
+              </div>
+
+              <!-- headline -->
+              <div class="bluf">
+                <div class="bluf-kicker"><span class="label" style="color:var(--gray70)">Bottom line</span><span class="provenance">Derived, not generated</span></div>
+                <h2 class="bluf-headline">Vitamin C leads — 25.5 mg · 28% DV.</h2>
+                <p class="bluf-support">Folate next at 95 mcg (24% DV); all else ≤14%. One fruit = 250 g.</p>
+              </div>
+
+              <!-- decision router -->
+              <div class="router" role="navigation" aria-label="Decision router">
+                <div class="router-head"><span class="label" style="color:var(--gray70)">Decision router</span><span class="router-count">3 of 4 routes answered</span></div>
+
+                <button class="route" style="text-align:left;background:none;border:0;cursor:pointer;width:100%" aria-label="Route 1, answered. Jump to evidence.">
+                  <span class="route-id">R1</span>
+                  <span class="route-body">
+                    <span class="route-q">Per fruit (250 g) — which vitamin tops?</span>
+                    <span class="route-verdict">Vitamin C · 28% DV · 25.5 mg</span>
+                  </span>
+                  <svg class="route-state" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.2" fill="#24a148"/><path d="M5.2 9.4 8 12l4.8-5.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+
+                <button class="route" style="text-align:left;background:none;border-top:1px solid var(--gray20);cursor:pointer;width:100%" aria-label="Route 2, answered. Jump to evidence.">
+                  <span class="route-id">R2</span>
+                  <span class="route-body">
+                    <span class="route-q">Absolute amount instead of %DV — winner changes?</span>
+                    <span class="route-verdict">No — C still leads, 25.5 mg.</span>
+                  </span>
+                  <svg class="route-state" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.2" fill="#24a148"/><path d="M5.2 9.4 8 12l4.8-5.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+
+                <button class="route" style="text-align:left;background:none;border-top:1px solid var(--gray20);cursor:pointer;width:100%" aria-label="Route 3, answered. Jump to the full field.">
+                  <span class="route-id">R3</span>
+                  <span class="route-body">
+                    <span class="route-q">The full field — what else is in the fruit?</span>
+                    <span class="route-verdict">C 28 · Folate 24 · B1 14 · B6 11 · B2 10 · Niacin 5</span>
+                  </span>
+                  <svg class="route-state" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.2" fill="#24a148"/><path d="M5.2 9.4 8 12l4.8-5.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+
+                <button class="route" style="text-align:left;background:none;border-top:1px solid var(--gray20);cursor:pointer;width:100%" aria-label="Route 4, not answered. Jump to the gap.">
+                  <span class="route-id">R4</span>
+                  <span class="route-body">
+                    <span class="route-q">Where does pomegranate sit among fruits?</span>
+                    <span class="route-verdict"><span class="u">Not answered</span> — 2 candidates failed the gates</span>
+                  </span>
+                  <svg class="route-state" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.6 17 16H1z" fill="#f1c21b"/><rect x="8.35" y="6.4" width="1.3" height="4.2" fill="#161616"/><rect x="8.35" y="12" width="1.3" height="1.3" fill="#161616"/></svg>
+                </button>
+                <div class="router-foot">Every route of the prompt — answered or marked missing</div>
+              </div>
+
+              <!-- evidence: winner -->
+              <div class="evidence">
+                <div class="section-head"><span class="label" style="color:var(--gray100)">Evidence · R1 + R2</span><span class="offset">1 cited</span></div>
+                <p class="claim">Vitamin C (ascorbic acid) — 25.5 mg · 28% DV, per one fruit (250 g).<span class="chip">1</span></p>
+                <span class="offset">NUTRITIONVALUE.ORG · TABLE CELL · OFFSET 1,204–1,389</span>
+              </div>
+
+              <!-- evidence: full field -->
+              <div class="evidence">
+                <div class="section-head"><span class="label" style="color:var(--gray100)">Evidence · R3 — full field</span><span class="offset">same table · parsed</span></div>
+                <div class="field">
+                  <div class="bar-row winner"><span class="bar-name">C</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-val">25.5 mg · 28%</span></div>
+                  <div class="bar-row"><span class="bar-name">Folate</span><span class="bar-track"><span class="bar-fill" style="width:86%"></span></span><span class="bar-val">95 mcg · 24%</span></div>
+                  <div class="bar-row"><span class="bar-name">B1</span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="bar-val">0.168 mg · 14%</span></div>
+                  <div class="bar-row"><span class="bar-name">B6</span><span class="bar-track"><span class="bar-fill" style="width:39%"></span></span><span class="bar-val">0.188 mg · 11%</span></div>
+                  <div class="bar-row"><span class="bar-name">B2</span><span class="bar-track"><span class="bar-fill" style="width:36%"></span></span><span class="bar-val">0.133 mg · 10%</span></div>
+                  <div class="bar-row"><span class="bar-name">Niacin</span><span class="bar-track"><span class="bar-fill" style="width:18%"></span></span><span class="bar-val">0.733 mg · 5%</span></div>
+                  <div class="zero">0 · VITAMIN A / α + β-CAROTENE / LUTEIN+ZEAXANTHIN / LYCOPENE / RETINOL / B12</div>
+                </div>
+                <p class="warrant"><b>Why %DV</b> — the like-for-like yardstick; mg/mcg aren’t.</p>
+              </div>
+
+              <!-- gap -->
+              <div class="gap">
+                <span class="label" style="color:var(--red60)">Gap · Route 4</span>
+                <p class="gap-text"><b>No sentence survived the gates</b> — 2 candidates rejected on relevance. Verdict withheld, not invented.</p>
+                <button class="btn-primary">Fill route 4</button>
+                <span class="gap-note">Runs prompt 4 only · routes 1–3 untouched · ~4 s</span>
+              </div>
+
+              <!-- disclosures -->
+              <div class="disclosure">
+                <a class="disclosure-row" href="#"><span class="label" style="color:var(--gray70)">Composed-by</span><span class="count">2 selected · 0 rejected · 16 retrieved</span><span class="caret">▸</span></a>
+                <a class="disclosure-row" href="#"><span class="label" style="color:var(--gray70)">References</span><span class="count">1 cited</span><span class="caret">▸</span></a>
+              </div>
+
+            </div>
+            <div class="dock">
+              <div class="composer">
+                <div class="placeholder">What do you want to know?</div>
+                <div class="composer-footer"><div class="send">↑</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="home"></div>
+        </div>
+      </div>
+      <p class="caption"><b>A — Reading view.</b> The target. Fixed reading order: bottom line → router (the map) → grounds → gap → backing. Cut from the on-device run: the “superfood because antioxidants” sentence (no claim), the 208-calorie line (answers a different question), the raw <code>|||</code> / php-anchor dump (replaced by the field, one row per vitamin), and the <code>Contents</code> block — the router does its navigation job with real information scent. R2’s grounds are R1’s source — cited once, never restated.</p>
+    </div>
+
+    <!-- ============ FRAME B — COMPOSE ============ -->
+    <div class="col">
+      <div class="frame-label"><i></i>B · Compose — sentence-level control</div>
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="status">
+            <div class="time">8:17</div>
+            <div class="sys">
+              <div class="signal"><i></i><i></i><i></i><i></i></div>
+              <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><path d="M1 4.4C4.6 1.1 11.4 1.1 15 4.4M3.6 7.1c2.4-2.2 6.4-2.2 8.8 0M6.4 9.7c.9-.8 2.3-.8 3.2 0" stroke="#000" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="10.3" r=".8" fill="#000"/></svg>
+              <div class="battery"></div>
+            </div>
+          </div>
+          <div class="app">
+            <div class="masthead"><div class="hamburger"><i></i><i></i><i></i></div></div>
+            <div class="compose-strip">Composing — sentence-level control<button class="done-link">Done</button></div>
+            <div class="thread">
+
+              <div class="bluf" style="padding:9px 12px">
+                <div class="bluf-kicker"><span class="label" style="color:var(--gray70)">Bottom line</span><span class="provenance">Re-derives on swap</span></div>
+                <h2 class="bluf-headline" style="font-size:18px;line-height:23px">Vitamin C leads — 25.5 mg per fruit (28% DV).</h2>
+              </div>
+
+              <div class="router-mini"><span>Router · 3 of 4 · re-derives on swap</span><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" stroke="#525252" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+              <div class="evidence">
+                <div class="section-head"><span class="label" style="color:var(--gray100)">Evidence · R1 + R2</span>
+                  <span class="controls">
+                    <button class="ctl" aria-label="Re-select this sentence"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.6 8A5.6 5.6 0 1 1 12 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13.7 1.8v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Re-select</button>
+                  </span>
+                </div>
+
+                <div class="sentence">
+                  <div class="sentence-meta"><span class="label" style="color:var(--blue70)">Sentence 1 of 4 · kept</span><span class="pinned">nutritionvalue.org</span></div>
+                  <p class="sentence-text">Vitamin C (ascorbic acid) — 25.5 mg · 28% DV, per one fruit (250 g).<span class="chip">1</span></p>
+                </div>
+                <div class="alts">
+                  <div class="alts-label">Alternates — same prompt, retrieved, not kept</div>
+                  <div class="alt kept">
+                    <span class="alt-radio" aria-hidden="true"></span>
+                    <span class="alt-body"><span class="alt-sentence">Vitamin C (#) [Ascorbic acid] | 25.5 mg | [28 %]</span><span class="alt-meta">Offset 1,204–1,389 · 28% DV · gates pass</span></span>
+                    <span class="alt-tag">Kept</span>
+                  </div>
+                  <div class="alt">
+                    <span class="alt-radio" aria-hidden="true"></span>
+                    <span class="alt-body"><span class="alt-sentence">Folate, DFE (#) [Vitamin B9] | 95 mcg | [24 %]</span><span class="alt-meta">Offset 1,376–1,548 · 24% DV · gates pass</span></span>
+                    <span class="alt-tag" style="color:var(--gray70);border-color:var(--gray30)">Swap in</span>
+                  </div>
+                  <div class="alt">
+                    <span class="alt-radio" aria-hidden="true"></span>
+                    <span class="alt-body"><span class="alt-sentence">Thiamin (#) [Vitamin B1] | 0.168 mg | [14 %]</span><span class="alt-meta">Offset 1,033–1,102 · 14% DV · gates pass</span></span>
+                    <span class="alt-tag" style="color:var(--gray70);border-color:var(--gray30)">Swap in</span>
+                  </div>
+                  <div class="alts-note">Swap re-derives headline + router from the kept set — never the whole answer</div>
+                </div>
+              </div>
+
+              <div class="evidence">
+                <div class="section-head"><span class="label" style="color:var(--gray100)">Evidence · R3 — full field</span><span class="controls"><button class="ctl" aria-label="Re-select the table sentence this field parses from"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.6 8A5.6 5.6 0 1 1 12 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13.7 1.8v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Re-select</button></span></div>
+                <p class="claim" style="font-size:12px;line-height:17px;color:var(--gray70)">Bars are parsed from the kept table sentence — this block is sentence-addressable like any other.</p>
+              </div>
+
+              <div class="gap" style="border-color:var(--gray30)">
+                <span class="label" style="color:var(--gray60)">Gap · Route 4</span>
+                <p class="gap-text" style="font-size:11px">Still missing — fill it here or after you are done composing.</p>
+              </div>
+
+            </div>
+            <div class="compose-dock">
+              <span class="compose-status">Composing<br>1 gap · 4 sentences</span>
+              <button class="btn-ghost">Done</button>
+              <button class="btn-primary">Fill route 4</button>
+            </div>
+          </div>
+          <div class="home"></div>
+        </div>
+      </div>
+      <p class="caption"><b>B — Compose.</b> Every rendered block binds to exactly one selected sentence ID — the bars bind to the kept table sentence and re-render when it is re-selected. Alternates are the same prompt’s retrieved candidates, shown with offset and DV, never re-generated for display. Swapping re-derives the headline and the router verdicts from the kept set; the rest of the document is untouched, and a swap never touches route 4’s gap.</p>
+    </div>
+
+    <!-- ============ FRAME C — FILLING ============ -->
+    <div class="col">
+      <div class="frame-label"><i></i>C · Filling route 4 — the no-regen contract</div>
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="status">
+            <div class="time">8:18</div>
+            <div class="sys">
+              <div class="signal"><i></i><i></i><i></i><i></i></div>
+              <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><path d="M1 4.4C4.6 1.1 11.4 1.1 15 4.4M3.6 7.1c2.4-2.2 6.4-2.2 8.8 0M6.4 9.7c.9-.8 2.3-.8 3.2 0" stroke="#000" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="10.3" r=".8" fill="#000"/></svg>
+              <div class="battery"></div>
+            </div>
+          </div>
+          <div class="app">
+            <div class="masthead"><div class="hamburger"><i></i><i></i><i></i></div></div>
+            <div class="thread">
+
+              <div class="bluf" style="padding:9px 12px">
+                <div class="bluf-kicker"><span class="label" style="color:var(--gray70)">Bottom line</span><span class="provenance">Unchanged · pinned</span></div>
+                <h2 class="bluf-headline" style="font-size:18px;line-height:23px">Vitamin C leads — 25.5 mg per fruit (28% DV).</h2>
+              </div>
+
+              <div class="router" role="navigation" aria-label="Decision router" style="opacity:.92">
+                <div class="router-head"><span class="label" style="color:var(--gray70)">Decision router</span><span class="router-count">3 of 4 answered</span></div>
+                <div class="route"><span class="route-id">R1</span><span class="route-body"><span class="route-verdict">Vitamin C · 28% DV · 25.5 mg</span></span><span class="pinned">Pinned</span></div>
+                <div class="route" style="border-top:1px solid var(--gray20)"><span class="route-id">R2</span><span class="route-body"><span class="route-verdict">No — C still leads, 25.5 mg.</span></span><span class="pinned">Pinned</span></div>
+                <div class="route" style="border-top:1px solid var(--gray20)"><span class="route-id">R3</span><span class="route-body"><span class="route-verdict">C 28 · Folate 24 · B1 14 · B6 11 · B2 10 · Niacin 5</span></span><span class="pinned">Pinned</span></div>
+                <div class="route" style="border-top:1px solid var(--gray20)"><span class="route-id">R4</span><span class="route-body"><span class="route-verdict"><span class="u">Filling…</span></span></span><svg class="route-state" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.2" fill="#f1c21b"/><rect x="8.35" y="6.4" width="1.3" height="4.2" fill="#161616"/><rect x="8.35" y="12" width="1.3" height="1.3" fill="#161616"/></svg></div>
+              </div>
+
+              <div class="evidence">
+                <div class="section-head"><span class="label" style="color:var(--gray100)">Evidence · R1 + R2</span><span class="pinned">Unchanged</span></div>
+                <p class="claim">Vitamin C (ascorbic acid) — 25.5 mg · 28% DV, per one fruit (250 g).<span class="chip">1</span></p>
+              </div>
+
+              <div class="evidence">
+                <div class="section-head"><span class="label" style="color:var(--gray100)">Evidence · R3 — full field</span><span class="pinned">Unchanged</span></div>
+                <p class="claim" style="font-size:12px;line-height:17px;color:var(--gray70)">Bars and zeros re-render only when their kept sentence re-selects — not on this fill.</p>
+              </div>
+
+              <div class="filling" role="status" aria-live="polite">
+                <div class="filling-top">
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2" stroke="#c6c6c6" stroke-width="2" fill="none"/><path d="M16.2 9A7.2 7.2 0 0 0 9 1.8" stroke="#0f62fe" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                  <span class="label" style="color:var(--blue70)">Route 4 · Filling</span>
+                  <button class="cancel">Cancel</button>
+                </div>
+                <div class="fill-bar" aria-hidden="true"><i></i></div>
+                <span class="filling-note">Re-selecting route 4 only — 1 of 4 prompts · routes 1–3 pinned · 3.2 s</span>
+                <span class="filling-note" style="color:var(--gray50)">If the gates reject every candidate, route 4 stays a gap — nothing is padded</span>
+              </div>
+
+            </div>
+            <div class="dock">
+              <div class="composer" style="opacity:.55">
+                <div class="placeholder">What do you want to know?</div>
+                <div class="composer-footer"><div class="send">↑</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="home"></div>
+        </div>
+      </div>
+      <p class="caption"><b>C — Fill.</b> Route 4 runs alone — one prompt, one selection, everything else pinned. There is no whole-answer regenerate verb anywhere in this UI; the only way the document changes is one sentence at a time, and the only bulk operation is filling gaps. If every candidate dies at the gates, the gap persists with its count — honest silence, never fluent filler.</p>
+    </div>
+  </div>
+
+  <!-- ============ THEORY STRIP ============ -->
+  <div class="theory">
+    <div class="theory-head">
+      <div class="theory-title">Why this shape — the theory, layer by layer</div>
+      <div class="theory-sub">Each layer is a named principle from argumentation theory or communication design, chosen because it makes the deterministic output read — the composition is the rhetoric, so reading sense does not depend on the model’s mood.</div>
+    </div>
+    <div class="theory-grid">
+      <div class="cell"><span class="cell-layer">Layer · Headline</span><span class="cell-name">Bottom line up front</span><span class="cell-src">US Army writing doctrine · Minto, <i>The Pyramid Principle</i> (1987)</span><span class="cell-so">The reader may stop after line one and still be informed — inverted pyramid, not suspense.</span></div>
+      <div class="cell"><span class="cell-layer">Layer · Router</span><span class="cell-name">Issue tree, MECE</span><span class="cell-src">Strategy consulting (issue trees) · information scent, Pirolli &amp; Card (1999)</span><span class="cell-so">Comprehensiveness by construction: every route of the prompt is answered or marked missing — nothing silently absent.</span></div>
+      <div class="cell"><span class="cell-layer">Layer · Evidence</span><span class="cell-name">Grounds, dual-coded</span><span class="cell-src">Toulmin, <i>The Uses of Argument</i> (1958) · Paivio dual coding</span><span class="cell-so">Values as bars and numerals; every claim carries source and exact offset — backing you can check.</span></div>
+      <div class="cell"><span class="cell-layer">Layer · Gaps</span><span class="cell-name">Qualifier, not confabulation</span><span class="cell-src">Toulmin (qualifier) · epistemic honesty</span><span class="cell-so">Certainty is per-claim. A missing verdict renders as a gap with a fill action — never fluent filler.</span></div>
+      <div class="cell"><span class="cell-layer">Layer · Compose</span><span class="cell-name">Selection, not generation</span><span class="cell-src">The one-ID contract · argument mapping (AIF)</span><span class="cell-so">The model picks sentence IDs; assembly is deterministic; any block re-selects without touching the rest.</span></div>
+      <div class="cell"><span class="cell-layer">Layer · Order</span><span class="cell-name">Deterministic rhetoric</span><span class="cell-src">Genre conventions · progressive disclosure</span><span class="cell-so">Same skeleton every run — BLUF → router → grounds → backing. Fluency compounds across runs.</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Throwaway mock · values from the 2026-11-13 on-device run (USDA per-250 g table), illustrative · Carbon White roles · IBM Plex</span>
+    <span>Production untouched · undo: delete docs/mocks/2026-11-13-answer-composition/</span>
+  </div>
+</div>
+</body>
+</html>

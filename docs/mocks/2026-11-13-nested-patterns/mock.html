@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1540">
+<title>Nested queries — pattern showcase</title>
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+
+  :root{
+    --white:#ffffff; --gray10:#f4f4f4; --gray20:#e0e0e0; --gray30:#c6c6c6;
+    --gray50:#8d8d8d; --gray60:#6f6f6f; --gray70:#525252; --gray100:#161616;
+    --blue60:#0f62fe; --blue70:#0043ce; --blue20:#d0e2ff;
+    --green60:#24a148; --yellow30:#f1c21b; --red60:#da1e28;
+    --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#dedcd6;color:var(--gray100);font-family:var(--sans)}
+  body{width:1540px}
+  .canvas{padding:36px 44px 36px}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;border-bottom:1px solid #b9b6af;padding-bottom:14px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:var(--gray60)}
+  h1{margin:6px 0 0;font-size:28px;line-height:34px;font-weight:400}
+  .run{font-family:var(--mono);font-size:10.5px;line-height:16px;letter-spacing:.4px;color:#4a4843;text-align:right;text-transform:uppercase}
+  .sub{margin:12px 0 0;font-size:13px;line-height:19px;letter-spacing:.16px;color:#3f3d39;max-width:960px}
+  .sub code{font-family:var(--mono);font-size:11px;background:rgba(0,0,0,.06);padding:1px 4px;border-radius:2px}
+
+  .sec{margin-top:22px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #b9b6af;padding-bottom:6px;margin-bottom:10px}
+  .sec-num{font-family:var(--mono);font-size:11px;color:#6f6f6f;letter-spacing:1.2px}
+  .sec-title{font-size:15px;line-height:20px;font-weight:600;letter-spacing:.16px}
+  .sec-note{font-size:11.5px;line-height:16px;color:#3f3d39;letter-spacing:.16px;margin-left:auto;max-width:520px;text-align:right}
+
+  /* ---------- panels ---------- */
+  .grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .cell{background:var(--white);border-radius:12px;padding:10px 12px 12px;box-shadow:0 1px 3px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px;min-height:172px}
+  .cell-tag{font-family:var(--mono);font-size:8.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--gray60)}
+  .cell-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .cell-cap{font-size:10px;line-height:14px;letter-spacing:.16px;color:#525252;border-top:1px dotted #c6c6c6;padding-top:6px}
+
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .panel{background:var(--white);border-radius:14px;box-shadow:0 2px 4px rgba(0,0,0,.16),0 14px 34px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column}
+  .panel-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--gray20);background:var(--gray10)}
+  .panel-id{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:1.4px;color:var(--gray70)}
+  .panel-name{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.16px}
+  .panel-tag{margin-left:auto;font-family:var(--mono);font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:var(--gray50)}
+  .panel-body{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+  .panel-cap{padding:8px 12px 10px;border-top:1px dotted #c6c6c6;font-size:10.5px;line-height:14.5px;letter-spacing:.16px;color:#3f3d39}
+  .panel-cap b{font-weight:600;color:#161616}
+
+  .label{font-family:var(--mono);font-size:8.5px;line-height:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gray60)}
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;margin:0 2px;border:1px solid var(--blue60);color:var(--blue60);font-family:var(--mono);font-size:8.5px;vertical-align:1px}
+  .offset{font-family:var(--mono);font-size:8px;letter-spacing:.3px;color:var(--gray50)}
+
+  /* kept clause */
+  .clause{border:1px solid var(--gray20);border-left:3px solid var(--blue60);padding:6px 8px;display:flex;flex-direction:column;gap:3px}
+  .clause p{margin:0;font-size:10.5px;line-height:14px;letter-spacing:.16px}
+  .clause-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .miniact{display:flex;gap:4px}
+  .icon-mini{width:20px;height:20px;border:1px solid var(--gray30);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray70)}
+  .icon-mini:hover{border-color:var(--red60);color:var(--red60)}
+
+  /* gap */
+  .gapbox{border:1.5px dashed var(--gray30);padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+  .gapbox p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px;color:var(--gray70)}
+  .gapbox p b{color:var(--gray100)}
+  .btn-small{align-self:flex-start;height:22px;padding:0 10px;background:var(--blue60);color:#fff;border:0;font-size:10px;font-weight:600;letter-spacing:.16px;cursor:pointer}
+
+  /* contested */
+  .contest{border:1.5px solid var(--yellow30);padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+  .contest-row{display:flex;gap:6px;align-items:baseline}
+  .src{font-family:var(--mono);font-size:8px;color:var(--gray60);flex:none;width:34px;text-transform:uppercase}
+  .contest-row p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px}
+  .contest-foot{display:flex;gap:5px;margin-top:2px}
+  .btn-outline{height:20px;padding:0 8px;background:var(--white);border:1px solid var(--gray30);color:var(--gray70);font-size:9.5px;letter-spacing:.3px;cursor:pointer}
+  .btn-outline:hover{border-color:var(--blue60);color:var(--blue70)}
+
+  /* kept counter */
+  .keeptally{display:flex;align-items:center;gap:8px;height:30px;background:var(--gray10);border-left:3px solid var(--blue60);padding:0 10px}
+  .keeptally b{font-family:var(--mono);font-size:11px;letter-spacing:.6px}
+  .tally-domains{display:flex;gap:4px;overflow:hidden}
+  .domain{font-family:var(--mono);font-size:7.5px;letter-spacing:.4px;border:1px solid var(--gray30);color:var(--gray70);padding:2px 5px;white-space:nowrap}
+
+  /* takeaway sheet */
+  .sheet-row{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--gray20);padding-top:6px}
+  .sheet-row:first-child{border-top:0;padding-top:0}
+  .sheet-row p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px;flex:1}
+  .remove{flex:none;border:0;background:none;color:var(--gray50);font-size:13px;cursor:pointer;padding:0 2px;line-height:12px}
+  .remove:hover{color:var(--red60)}
+  .exportline{display:flex;gap:5px;align-items:center;margin-top:4px}
+  .exportline .label{flex:none}
+  .export-btn{flex:1;height:22px;border:1px solid var(--gray30);background:var(--white);font-family:var(--mono);font-size:8.5px;letter-spacing:.5px;color:var(--gray70);cursor:pointer;text-transform:uppercase}
+
+  /* state chips */
+  .statechips{display:flex;flex-direction:column;gap:6px}
+  .statechip{display:flex;align-items:center;gap:8px;font-size:10px;line-height:14px;letter-spacing:.16px}
+  .dot{flex:none;width:12px;height:12px;border-radius:50%}
+  .dot.green{background:var(--green60)} .dot.amber{background:var(--yellow30)} .dot.gap{background:transparent;border:1.5px dashed var(--gray50)}
+
+  /* ---------- skeleton panels ---------- */
+  .sk{display:flex;flex-direction:column;gap:5px}
+  .sk-query{font-size:11px;line-height:15px;letter-spacing:.16px;color:var(--gray70);border-bottom:1px solid var(--gray20);padding-bottom:6px}
+  .sk-bluf{background:var(--gray10);border-left:3px solid var(--gray100);padding:6px 8px;font-size:11.5px;line-height:15px;font-weight:600;letter-spacing:.16px}
+  .sk-block{border:1px solid var(--gray20);padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+  .sk-route{display:flex;gap:8px;align-items:baseline}
+  .sk-id{font-family:var(--mono);font-size:9px;color:var(--gray60);flex:none;width:26px}
+  .sk-route p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px}
+  .sk-route p b{font-weight:600}
+  .sk-sub{display:flex;gap:8px;align-items:baseline;padding-left:34px}
+  .sk-sub p{margin:0;font-size:9.5px;line-height:13px;color:var(--gray70);letter-spacing:.16px}
+  .sk-gap{border:1.5px dashed var(--gray30);padding:5px 8px;font-size:9.5px;line-height:13px;color:var(--gray70);letter-spacing:.16px}
+  .sk-gap b{color:var(--gray100)}
+  .sk-foot{font-family:var(--mono);font-size:7.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray50)}
+
+  .arg-groups{display:flex;flex-direction:column;gap:6px}
+  .arg-group{border:1px solid var(--gray20);padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+  .arg-group.berries{border-top:3px solid #da1e28}
+  .arg-group.pomegranate{border-top:3px solid var(--blue60)}
+  .arg-group.both{border-top:3px solid var(--gray100)}
+  .arg-h{display:flex;align-items:center;justify-content:space-between}
+  .arg-group p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px;color:var(--gray70)}
+
+  .corpus-top{font-size:10px;line-height:14px;color:var(--gray70);border-bottom:1px solid var(--gray20);padding-bottom:6px;letter-spacing:.16px}
+  .card{border:1px solid var(--gray30);padding:6px 8px;display:flex;flex-direction:column;gap:4px;background:var(--white)}
+  .card.checked{border-color:var(--blue60);background:#f5f9ff}
+  .card p{margin:0;font-size:9.5px;line-height:13.5px;letter-spacing:.16px}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .check{flex:none;width:14px;height:14px;border:1.5px solid var(--blue60);display:flex;align-items:center;justify-content:center;color:#fff;background:var(--blue60);font-size:9px;line-height:1}
+  .composebar{display:flex;align-items:center;gap:8px;background:var(--gray100);color:var(--white);padding:8px 10px;margin-top:2px}
+  .composebar b{font-family:var(--mono);font-size:10px;letter-spacing:.6px}
+  .compose-btn{margin-left:auto;background:var(--blue60);color:#fff;border:0;height:24px;padding:0 12px;font-size:11px;font-weight:600;letter-spacing:.16px;cursor:pointer}
+
+  /* corpus controls */
+  .ctl-panel{background:var(--white);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+  .ctl-body{padding:8px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .ctl-listrow{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--gray20);padding-top:6px;font-size:9.5px;line-height:13px;letter-spacing:.16px;color:var(--gray70)}
+  .ctl-listrow:first-child{border-top:0;padding-top:0}
+  .ctl-box{flex:none;width:13px;height:13px;border:1.5px solid var(--blue60);background:var(--blue60);color:#fff;font-size:8.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .ctl-tally{display:flex;align-items:center;justify-content:space-between;background:var(--gray10);padding:6px 8px;font-family:var(--mono);font-size:9px;letter-spacing:.6px}
+  .swipe-card{border:1.5px solid var(--gray30);border-radius:10px;padding:8px 10px;background:var(--white)}
+  .swipe-hint{display:flex;justify-content:space-between;font-family:var(--mono);font-size:7.5px;letter-spacing:.6px;color:var(--gray50);text-transform:uppercase;margin-top:2px}
+  .stickynote{font-size:9px;line-height:13px;color:var(--gray50);letter-spacing:.16px;border-top:1px dotted var(--gray20);padding-top:6px;margin-top:auto}
+
+  .footer{margin-top:22px;padding-top:12px;border-top:1px solid #b9b6af;font-family:var(--mono);font-size:9px;line-height:15px;letter-spacing:.4px;color:#4a4843;display:flex;justify-content:space-between;gap:24px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="top">
+    <div>
+      <div class="kicker">Sentence Selection · Pattern showcase · 2026-11-13</div>
+      <h1>Nested queries — the shape decision, visually</h1>
+    </div>
+    <div class="run">Pick per row<br>names used in chat: P-1…P-6 · A / B / C · M-a / M-b / M-c</div>
+  </div>
+  <p class="sub">One hard test question for everything below: <b>“Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?”</b> It exercises comparison, measure-choice, condition, and a likely gap. Values are illustrative of the USDA per-100 g table (pomegranate ≈ 10.2 mg/100 g from the device-run 25.5 mg per 250 g fruit; strawberries ≈ 59 mg/100 g); the patterns, not the numbers, are what needs your decision.</p>
+
+  <!-- ============ SECTION 1 — PRIMITIVES ============ -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">01</span><span class="sec-title">Primitives — the vocabulary of any nested answer</span><span class="sec-note">Small, isolated, reusable. Every skeleton in §02 and control in §03 is built from these.</span></div>
+    <div class="grid6">
+
+      <div class="cell">
+        <span class="cell-tag">P-1 · Kept clause — the atom</span>
+        <div class="cell-body">
+          <div class="clause">
+            <p>Strawberries deliver ≈ 59 mg vitamin C per 100 g — nearly 6× pomegranate’s 10.2 mg.<span class="chip">2</span></p>
+            <div class="clause-foot"><span class="offset">USDA · OFFSET 2,210–2,318</span>
+              <span class="miniact"><span class="icon-mini" title="Re-select this sentence"><svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M13.6 8A5.6 5.6 0 1 1 12 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13.7 1.8v3h-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="icon-mini" title="Discard — remove from the kept set">×</span></span>
+            </div>
+          </div>
+        </div>
+        <p class="cell-cap">Kept sentences wear a blue spine and a citation. Discard is one tap, always recoverable from the retrieval log.</p>
+      </div>
+
+      <div class="cell">
+        <span class="cell-tag">P-2 · Gap — honest absence</span>
+        <div class="cell-body">
+          <div class="gapbox">
+            <span class="label" style="color:var(--red60)">Gap · R3</span>
+            <p><b>No sentence survived the gates</b> — 2 candidates rejected. Verdict withheld, not invented.</p>
+            <button class="btn-small">Fill R3</button>
+          </div>
+        </div>
+        <p class="cell-cap">Unchanged from the composition mock. Nested queries produce more gaps; the primitive scales as-is.</p>
+      </div>
+
+      <div class="cell">
+        <span class="cell-tag">P-3 · Contested — disagreement is data</span>
+        <div class="cell-body">
+          <div class="contest">
+            <div class="contest-row"><span class="src">Source A</span><p>“Pomegranate is a high-C food (28% DV per fruit).”<span class="chip">1</span></p></div>
+            <div class="contest-row"><span class="src">Source B</span><p>“Per 100 g, pomegranate carries 10.2 mg — low-C.”<span class="chip">2</span></p></div>
+            <div class="contest-foot"><button class="btn-outline">Keep both</button><button class="btn-outline">Pick one</button></div>
+          </div>
+        </div>
+        <p class="cell-cap">New. Nested queries surface framing conflicts; the answer shows the seam instead of hiding it — qualifier, not confabulation.</p>
+      </div>
+
+      <div class="cell">
+        <span class="cell-tag">P-4 · Kept tally — the take-away</span>
+        <div class="cell-body">
+          <div class="keeptally"><b>KEPT 3</b>
+            <span class="tally-domains"><span class="domain">usda</span><span class="domain">nutritionvalue</span><span class="domain">webmd</span></span>
+            <span style="margin-left:auto;color:var(--gray60);font-size:11px">▾</span>
+          </div>
+        </div>
+        <p class="cell-cap">Persists across the thread, above the composer. Tap to review or prune the working set before you leave.</p>
+      </div>
+
+      <div class="cell">
+        <span class="cell-tag">P-5 · Take-away sheet — leaving with the set</span>
+        <div class="cell-body">
+          <div class="sheet-row"><p>Strawberries ≈ 59 mg C per 100 g.<span class="chip">2</span></p><button class="remove" aria-label="Remove">×</button></div>
+          <div class="sheet-row"><p>Pomegranate juice trials signal blood-pressure reduction.<span class="chip">3</span></p><button class="remove" aria-label="Remove">×</button></div>
+          <div class="exportline"><span class="label">Export</span><button class="export-btn">Markdown</button><button class="export-btn">PDF</button><button class="export-btn">Share</button></div>
+        </div>
+        <p class="cell-cap">The artifact is the kept set, not the screen: sentences + citations + open gaps travel with the user.</p>
+      </div>
+
+      <div class="cell">
+        <span class="cell-tag">P-6 · State chips — per claim, never global</span>
+        <div class="cell-body">
+          <div class="statechips">
+            <span class="statechip"><span class="dot green"></span>Answered — grounds selected</span>
+            <span class="statechip"><span class="dot amber"></span>Contested — sources disagree</span>
+            <span class="statechip"><span class="dot gap"></span>Gap — verdict withheld</span>
+          </div>
+        </div>
+        <p class="cell-cap">Certainty is a property of a sentence, not of the run. Router rows carry these; so do export rows.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ SECTION 2 — THREE SKELETONS ============ -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">02</span><span class="sec-title">Skeletons — three answers to “what is a nested answer”</span><span class="sec-note">Structure mocks, not final pixels. Same sentences in all three — only the rhetoric differs.</span></div>
+    <div class="row3">
+
+      <!-- A — indent tree -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-id">A</span><span class="panel-name">Indent tree — outline logic</span><span class="panel-tag">evolution of the router</span></div>
+        <div class="panel-body"><div class="sk">
+          <div class="sk-query">Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?</div>
+          <div class="sk-bluf">It flips by measure: per fruit pomegranate wins on %DV; per 100 g strawberries win outright.</div>
+          <div class="sk-block">
+            <div class="sk-route"><span class="sk-id">R1</span><p><b>The winner — by measure</b></p></div>
+            <div class="sk-sub"><p>R1.1 Per fruit (250 g): pomegranate — C 25.5 mg · 28% DV<span class="chip">1</span></p></div>
+            <div class="sk-sub"><p>R1.2 Per 100 g: strawberries ≈ 59 mg vs pomegranate 10.2 mg — berries<span class="chip">2</span></p></div>
+          </div>
+          <div class="sk-block">
+            <div class="sk-route"><span class="sk-id">R2</span><p><b>Heart health — pomegranate</b></p></div>
+            <div class="sk-sub"><p>Juice-trial blood-pressure signals, not causal proof<span class="chip">3</span></p></div>
+          </div>
+          <div class="sk-gap"><b>Gap · R3 — berries &amp; heart.</b> No sentence survived the gates; verdict withheld.</div>
+          <span class="sk-foot">2 levels max · contents = routes · tap jumps</span>
+        </div></div>
+        <div class="panel-cap"><b>Cheap to build</b> — the router grows one nesting level and the selection pipeline is untouched. <b>But</b> an outline is not an argument: nesting depth caps at 2, verdicts get long, and “and vs because vs instead of” is invisible — the reader gets a tree, not a case.</div>
+      </div>
+
+      <!-- B — argument scaffold -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-id">B</span><span class="panel-name">Argument scaffold — grounds by side</span><span class="panel-tag">Toulmin / Minto, typed at decomposition</span></div>
+        <div class="panel-body"><div class="sk">
+          <div class="sk-query">Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?</div>
+          <div class="sk-bluf">Strawberries per 100 g, 5–6× pomegranate. Per fruit, pomegranate is one sitting of a full day.</div>
+          <div class="arg-groups">
+            <div class="arg-group pomegranate"><div class="arg-h"><span class="label" style="color:var(--blue70)">For pomegranate</span><span class="offset">1 sentence kept</span></div><p>C 25.5 mg per 250 g fruit — 28% DV, the densest single-sitting portion.<span class="chip">1</span></p></div>
+            <div class="arg-group berries"><div class="arg-h"><span class="label" style="color:var(--red60)">For berries</span><span class="offset">1 sentence kept</span></div><p>≈ 59 mg C per 100 g (USDA) — wins decisively on a like-for-like basis.<span class="chip">2</span></p></div>
+            <div class="arg-group both"><div class="arg-h"><span class="label" style="color:var(--gray100)">Conditions — when each wins</span></div><p>One sitting vs. per-100 g fairness; pomegranate for potassium + polyphenols if heart is the goal, berries for C. Warrant: %DV yardstick.</p></div>
+          </div>
+          <div class="sk-gap"><b>Gap · berries &amp; heart.</b> No sentence survived the gates; verdict withheld.</div>
+          <span class="sk-foot">groups = claim roles · headline derives across sides</span>
+        </div></div>
+        <div class="panel-cap"><b>Reads as a case</b> — sides, grounds, conditions, verdict: exactly how a person weighs a decision, and the theory story holds (claim → grounds → warrant → qualifier). <b>But</b> it needs decomposition prompts typed by role (for/against/condition/gap) — a contract change in the pipeline, not just rendering; mis-typed roles garble the document.</div>
+      </div>
+
+      <!-- C — corpus first -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-id">C</span><span class="panel-name">Corpus-first — the set is the product</span><span class="panel-tag">user composes, export carries</span></div>
+        <div class="panel-body"><div class="sk">
+          <div class="corpus-top">Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health? <span style="color:var(--gray50)">· 16 retrieved · 5 candidates</span></div>
+          <div class="card checked"><div class="card-foot"><p>Per 100 g, strawberries ≈ 59 mg — 6× pomegranate’s 10.2 mg.<span class="chip">2</span></p><span class="check">✓</span></div></div>
+          <div class="card checked"><div class="card-foot"><p>One pomegranate = 25.5 mg C, 28% DV — a full sitting.<span class="chip">1</span></p><span class="check">✓</span></div></div>
+          <div class="card checked"><div class="card-foot"><p>Juice-trial blood-pressure signals for pomegranate — not causal proof.<span class="chip">3</span></p><span class="check">✓</span></div></div>
+          <div class="card"><div class="card-foot"><p>“Pomegranates are a superfood because of their antioxidant profile…”<span class="chip">4</span></p><span class="check" style="background:transparent;border-color:var(--gray30)"></span></div></div>
+          <div class="composebar"><b>KEPT 3</b><span style="font-size:9px;opacity:.75">1 gap open · berries &amp; heart</span><button class="compose-btn">Compose brief ▸</button></div>
+          <span class="sk-foot">no fixed document · order is the user’s · export = brief</span>
+        </div></div>
+        <div class="panel-cap"><b>Exactly “take what you want with you”</b> — selection is the product; the screen is a workbench. <b>But</b> the deterministic reading order, BLUF, and router comprehensiveness all disappear — the user supplies the rhetoric, and most won’t; the app’s whole thesis (the model never writes, the document still reads) is gone.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ SECTION 3 — CORPUS CONTROLS ============ -->
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">03</span><span class="sec-title">Corpus controls — how add / discard feels</span><span class="sec-note">Same moment in all three: four candidates on screen, three kept. Nothing here is swipe-only by design.</span></div>
+    <div class="row3">
+
+      <div class="ctl-panel">
+        <div class="panel-head"><span class="panel-id">M-a</span><span class="panel-name">List + persistent tally</span><span class="panel-tag">checkbox pattern</span></div>
+        <div class="ctl-body">
+          <div class="ctl-listrow"><span class="ctl-box">✓</span><span>Strawberries ≈ 59 mg C per 100 g — 6× pomegranate.<span class="chip">2</span></span></div>
+          <div class="ctl-listrow"><span class="ctl-box">✓</span><span>One pomegranate = 25.5 mg, 28% DV.<span class="chip">1</span></span></div>
+          <div class="ctl-listrow"><span class="ctl-box">✓</span><span>Juice-trial blood-pressure signals — not causal.<span class="chip">3</span></span></div>
+          <div class="ctl-listrow"><span class="ctl-box" style="background:transparent;border-color:var(--gray30)"></span><span style="color:var(--gray50)">“…superfood because of antioxidants…” — discarded</span></div>
+          <div class="ctl-tally"><span>KEPT 3 · DISCARD 1</span><span style="color:var(--blue70)">REVIEW ▸</span></div>
+          <p class="stickynote">One tap per row, correct for batches, scannable top-to-bottom. Winner for “keep/discard many quickly.”</p>
+        </div>
+      </div>
+
+      <div class="ctl-panel">
+        <div class="panel-head"><span class="panel-id">M-b</span><span class="panel-name">Card stream + swipe</span><span class="panel-tag">Tinder pattern</span></div>
+        <div class="ctl-body">
+          <div class="swipe-card">
+            <p style="margin:0;font-size:10px;line-height:14px;letter-spacing:.16px">Strawberries ≈ 59 mg C per 100 g — 6× pomegranate’s 10.2 mg.<span class="chip">2</span></p>
+            <div class="swipe-hint"><span>← Discard</span><span>Keep →</span></div>
+          </div>
+          <p class="stickynote">One-thumb fast in the moment. Gesture-hidden after the first card, hostile to reviewing or batch-fixing mistakes, undiscardable without an undo stack.</p>
+        </div>
+      </div>
+
+      <div class="ctl-panel">
+        <div class="panel-head"><span class="panel-id">M-c</span><span class="panel-name">Long-press to pin</span><span class="panel-tag">zero-chrome pattern</span></div>
+        <div class="ctl-body">
+          <div class="ctl-listrow"><span style="flex:none;width:14px;margin-top:1px"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M2 1h7v10L5.5 8 2 11z" fill="#0043ce"/></svg></span><span>Strawberries ≈ 59 mg C per 100 g.<span class="chip">2</span></span></div>
+          <div class="ctl-listrow"><span style="flex:none;width:14px;margin-top:1px"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M2 1h7v10L5.5 8 2 11z" fill="#0043ce"/></svg></span><span>One pomegranate = 25.5 mg, 28% DV.<span class="chip">1</span></span></div>
+          <div class="ctl-listrow"><span style="color:var(--gray50);font-family:var(--mono);font-size:9px;flex:none;width:14px">·</span><span style="color:var(--gray50)">“…superfood…” — held long-press to pin, skipped = discarded</span></div>
+          <p class="stickynote">Cleanest list at rest. Pinned ≠ discarded is a discoverability tax: users must learn the gesture before it pays off; weakest for a first answer.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Throwaway showcase · values illustrative (USDA), patterns real · Carbon White roles · IBM Plex</span>
+    <span>Production untouched · undo: delete docs/mocks/2026-11-13-nested-patterns/</span>
+  </div>
+</div>
+</body>
+</html>

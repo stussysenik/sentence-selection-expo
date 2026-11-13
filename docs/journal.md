@@ -222,3 +222,42 @@ Deliberate notes:
 - 10.9 recorded: the screenshot matrix stays the UI gate; Maestro not approved and not added.
 
 Undo: revert commits `c76a38e..b51edb3`; restore `sources-carousel.tsx` from `b51edb3~1`; delete `citations.ts`, `citations.test.ts`, `contents.tsx`, `references-list.tsx`, `ui/toast.tsx`, `lib/haptics.ts`.
+
+## 2026-11-13 — Answer composition mock
+
+Charter: the first deliverable is a throwaway HTML mock of the composed answer surface — bottom line, decision router, sentence-addressable evidence, honest gaps — on the Carbon White roles with IBM Plex, before any production code.
+
+Walk:
+
+- Fixed reading order, deterministic: bottom line → decision router (one route per decomposed prompt) → grounds → gaps → backing. The router is the comprehensiveness guarantee: every route is answered or marked missing, so the document covers the question by construction. It also replaces Contents (same navigation job, with information scent per row).
+- Headline is derived, not generated (path A — deterministic template over the selection, `DERIVED, NOT GENERATED` provenance printed). Path B (LLM headline step with its own gate) rejected for now: it breaks the one-ID contract; pixels are identical either way, so this gate needs the owner's yes.
+- Redundancy cuts from the on-device run: the superfood sentence (no claim), the 208-calorie line (different question), the raw `|||` / php-anchor table dump (replaced by dual-coded bars parsed from the same cells), and the Contents block. R2's grounds are R1's — cited once, never restated.
+- Compose mode (frame B): every rendered block binds to one selected sentence ID — bars parse from the kept table sentence. Alternates are the same prompt's retrieved candidates with offset and DV, swap re-derives headline and router from the kept set. No whole-answer regenerate verb exists: the only bulk op is filling gaps (frame C — one prompt re-selects, routes 1–3 pinned).
+- Gaps render verdicts as withheld, never as fluent filler; if the gates reject every candidate, the gap persists with its count.
+- Content is the README/device pomegranate run (USDA per-250 g table), illustrative; no live run was made. Production code, API, and prompts untouched.
+
+Mock: `docs/mocks/2026-11-13-answer-composition/mock.html`, screenshot `shot.png`.
+
+Open for review: headline path A vs B; alternates retained from retrieval vs re-fetched on tap; router replacing Contents vs nesting under it; warrant beside the field vs inside the disclosure; gap copy.
+
+State: awaiting approval.
+
+Undo: delete `docs/mocks/2026-11-13-answer-composition/` and this entry; no production files changed.
+
+## 2026-11-13 — Nested-query pattern showcase
+
+Charter: the deliverable is a one-canvas visual decision aid — primitives, three nested-answer skeletons, three corpus add/discard controls — so the owner picks the nested-query direction visually instead of in chat; no production code.
+
+Walk:
+
+- Test question for everything on the canvas: "Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?" (comparison × measure choice × condition × likely gap). Values illustrative of the USDA per-100 g table; patterns are the decision.
+- §01 primitives: kept clause (the atom), gap (unchanged), NEW contested slot (disagreement shown, not hidden), kept tally, take-away sheet (export brief), per-claim state chips.
+- §02 skeletons: A indent tree (router grows one level — cheap, no pipeline change; outline, not argument), B argument scaffold (grounds grouped by side + conditions; reads as a case; needs decomposition prompts typed for/against/condition/gap — a contract change), C corpus-first (selection is the product; deterministic rhetoric disappears).
+- §03 corpus controls: M-a list + persistent tally, M-b card stream + swipe, M-c long-press pin.
+- Journal note: the composition mock (2026-11-13-answer-composition) stays unapproved; this showcase supersedes its single-query assumptions pending the pick.
+
+Mock: `docs/mocks/2026-11-13-nested-patterns/mock.html`, screenshot `shot.png`.
+
+State: awaiting the owner's pick per row (P-*, A/B/C, M-*).
+
+Undo: delete `docs/mocks/2026-11-13-nested-patterns/` and this entry; no production files changed.
