@@ -3,11 +3,25 @@ import {
   useAuiState,
   type ThreadListItemState,
 } from '@assistant-ui/react-native'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Masthead } from '../components/masthead'
 import { colors, fonts } from '../lib/tokens'
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (typeof error === 'string') return error
+  return 'Unknown error'
+}
 
 export default function ThreadsScreen() {
   const router = useRouter()
@@ -15,15 +29,36 @@ export default function ThreadsScreen() {
   const items = useAuiState((state) => state.threads.threadItems)
   const mainThreadId = useAuiState((state) => state.threads.mainThreadId)
   const isLoading = useAuiState((state) => state.threads.isLoading)
+  const loadError = useAuiState((state) => state.threads.loadError)
+  const switchError = useAuiState((state) => state.threads.switchError)
+  const [openingId, setOpeningId] = useState<string | null>(null)
 
   const openThread = (threadId: string) => {
+    if (openingId) return
+    setOpeningId(threadId)
     aui.threads.switchToThread(threadId)
-    router.back()
   }
 
   const openNewThread = () => {
     aui.threads.switchToNewThread()
     router.back()
+  }
+
+  useEffect(() => {
+    if (!openingId) return
+    if (mainThreadId === openingId) {
+      setOpeningId(null)
+      router.back()
+      return
+    }
+    if (switchError?.threadId === openingId) {
+      setOpeningId(null)
+    }
+  }, [openingId, mainThreadId, switchError, router])
+
+  const retryOpen = () => {
+    if (!switchError) return
+    openThread(switchError.threadId)
   }
 
   return (
@@ -33,14 +68,47 @@ export default function ThreadsScreen() {
         <Text style={styles.title}>PAST THREADS</Text>
         {/* <Text style={styles.subtitle}>SAVED THREADS</Text> */}
 
-        {items.length === 0 ? (
+        {switchError || loadError ? (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorTitle}>
+              {switchError ? "Couldn't open thread" : "Couldn't load threads"}
+            </Text>
+            <Text style={styles.errorBody}>
+              {errorMessage(switchError?.error ?? loadError)}
+            </Text>
+            <View style={styles.errorActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={switchError ? 'Retry opening the thread' : 'Retry loading threads'}
+                onPress={() => {
+                  if (switchError) retryOpen()
+                  else void aui.threads.reload()
+                }}
+                style={styles.errorRetry}
+              >
+                <Text style={styles.errorRetryLabel}>RETRY</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+
+        {isLoading && items.length === 0 ? (
+          <View style={styles.list}>
+            {[0, 1, 2].map((index) => (
+              <View key={index} style={styles.skeletonRow}>
+                <View style={styles.skeletonLineLong} />
+                <View style={styles.skeletonLineShort} />
+              </View>
+            ))}
+          </View>
+        ) : items.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>
-              {isLoading ? 'Loading threads.' : 'No threads yet.'}
+              {loadError ? 'Threads are unavailable.' : 'No threads yet.'}
             </Text>
             <Text style={styles.emptyCopy}>
-              {isLoading
-                ? 'The session list is opening.'
+              {loadError
+                ? 'Check the connection, then retry above.'
                 : 'Ask a question to start the first thread.'}
             </Text>
           </View>
@@ -51,6 +119,7 @@ export default function ThreadsScreen() {
                 key={item.id}
                 item={item}
                 current={item.id === mainThreadId}
+                busy={item.id === openingId}
                 onPress={() => openThread(item.id)}
               />
             ))}
@@ -73,10 +142,12 @@ export default function ThreadsScreen() {
 function ThreadRow({
   item,
   current,
+  busy,
   onPress,
 }: {
   item: ThreadListItemState
   current: boolean
+  busy: boolean
   onPress: () => void
 }) {
   const query =
@@ -102,7 +173,8 @@ function ThreadRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: current }}
+      accessibilityState={{ selected: current, busy }}
+      accessibilityLabel={busy ? `Opening ${query ?? item.title ?? 'thread'}` : undefined}
       onPress={onPress}
       style={styles.row}
     >
@@ -115,7 +187,11 @@ function ThreadRow({
         </Text>
         <Text style={styles.rowMeta}>{meta}</Text>
       </View>
-      <Text style={styles.rowArrow}>→</Text>
+      {busy ? (
+        <ActivityIndicator size="small" color={colors.ink} />
+      ) : (
+        <Text style={styles.rowArrow}>→</Text>
+      )}
     </Pressable>
   )
 }
@@ -190,6 +266,46 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
   },
+  errorBanner: {
+    marginTop: 12,
+    padding: 12,
+    gap: 4,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.error,
+    backgroundColor: colors.wash,
+  },
+  errorTitle: {
+    color: colors.ink,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+  },
+  errorBody: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+  errorActions: { marginTop: 4 },
+  errorRetry: {
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: colors.ink,
+  },
+  errorRetryLabel: {
+    color: colors.ink,
+    fontFamily: fonts.sans,
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 1,
+  },
+  skeletonRow: {
+    minHeight: 60,
+    paddingVertical: 12,
+    gap: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+  },
+  skeletonLineLong: { height: 14, width: '70%', backgroundColor: colors.wash },
+  skeletonLineShort: { height: 10, width: '35%', backgroundColor: colors.wash },
   emptyTitle: {
     color: colors.ink,
     fontFamily: fonts.sans,
