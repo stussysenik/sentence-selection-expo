@@ -280,3 +280,21 @@ Mock: `docs/mocks/2026-11-13-nested-flow/mock.html`, screenshot `shot.png` (step
 State: awaiting the owner's direction pick (A / B / C) and commit decision.
 
 Undo: delete `docs/mocks/2026-11-13-nested-flow/` and this entry; no production files changed.
+
+## 2026-11-13 — Flow atlas: all 13 states, calm language
+
+Charter: the deliverable is one clickable map of every user-facing state — from empty first launch through complex query to the error paths — rendered in a calm, Scandinavian visual language (whitespace over chrome, ink over accent, one idea per screen); a scope/index, not production.
+
+Walk:
+
+- Thirteen nodes in five groups: Start (empty, empty thread) · The ask (one query, nested query S-1) · The answer (compose, gap, take-away) · Error paths (all gates reject, provider down, offline mid-run) · Periphery (history, source detail, export brief). Deep-linkable via `?node=`.
+- Each node carries a tag: shipping today (green) · mock/proposed (blue) · missing (amber — must design: empty, all-gates-reject are the two the product does not yet have a calm answer for).
+- The calm redesign is real, not cosmetic: no uppercase micro-labels inside screens, hairlines only, one accent, composer dock and masthead reduced to dot + wordmark, entity names sentence-cased. Applied to every mock surface here, not just the atlas chrome.
+- The interactive S-1 breakdown remains the reference for motion and composition; this atlas is the index that frames it ("The nested query" node links to it).
+- Production, API, and prompts untouched.
+
+Mock: `docs/mocks/2026-11-13-flow-atlas/atlas.html`, screenshot `shot.png`.
+
+State: awaiting review; not committed.
+
+Undo: delete `docs/mocks/2026-11-13-flow-atlas/` and this entry; no production files changed.

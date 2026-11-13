@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1460">
+<title>The whole experience, one map — flow atlas</title>
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('fonts/plex-mono-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
+
+  :root{
+    --paper:#fcfcFB; --page:#e9e8e4; --ink:#1c1c1a; --muted:#707066;
+    --hairline:rgba(28,28,26,.1); --hairline2:rgba(28,28,26,.18);
+    --accent:#0f62fe; --accent-soft:#eef3ff;
+    --ok:#24a148; --warn:#b45309;
+    --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans)}
+  body{width:1460px}
+  .page{padding:34px 40px 30px}
+
+  /* ===== header — quiet, editorial ===== */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:48px;border-bottom:1px solid var(--hairline2);padding-bottom:16px}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted)}
+  h1{margin:6px 0 0;font-size:29px;line-height:35px;font-weight:400;letter-spacing:-.2px}
+  .top-note{font-size:12.5px;line-height:18px;color:var(--muted);max-width:380px;letter-spacing:.01em}
+  .legend{display:flex;gap:16px;margin-top:14px;font-size:11.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .dot.prod{background:var(--ok)} .dot.mock{background:var(--accent)} .dot.new{background:var(--warn)}
+
+  /* ===== layout ===== */
+  .layout{display:grid;grid-template-columns:330px 1fr;gap:30px;margin-top:22px;align-items:start}
+
+  /* ===== tree — a real list tree, hairlines only ===== */
+  .tree{background:var(--paper);border-radius:14px;padding:14px 0 16px;box-shadow:0 1px 2px rgba(28,28,26,.06)}
+  .tree-caption{padding:2px 18px 10px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--hairline)}
+  .group{display:flex;align-items:center;gap:8px;width:100%;padding:10px 18px 4px;background:none;border:0;text-align:left;cursor:pointer;font-family:var(--sans)}
+  .group-name{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+  .group-count{font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .caret{margin-left:auto;color:var(--muted);font-size:10px;transition:transform .18s}
+  .group[aria-expanded="false"] .caret{transform:rotate(-90deg)}
+  .items{display:flex;flex-direction:column;overflow:hidden}
+  .group[aria-expanded="false"] + .items{display:none}
+  .item{display:flex;align-items:baseline;gap:10px;width:100%;background:none;border:0;text-align:left;padding:7px 18px 7px 30px;cursor:pointer;font-family:var(--sans);border-left:2px solid transparent}
+  .item-name{font-size:12px;line-height:17px;letter-spacing:.01em;color:var(--ink)}
+  .item-no{font-family:var(--mono);font-size:8.5px;color:var(--muted);flex:none;width:18px}
+  .item:hover{background:rgba(28,28,26,.035)}
+  .item[aria-current="true"]{border-left-color:var(--ink);background:var(--accent-soft)}
+  .item[aria-current="true"] .item-no{color:var(--accent)}
+
+  /* ===== viewport ===== */
+  .viewport{display:flex;flex-direction:column;gap:14px;min-height:660px}
+  .vp-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--hairline2);padding-bottom:12px}
+  .vp-title{margin:0;font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.1px}
+  .vp-sub{margin:2px 0 0;font-size:12px;line-height:17px;color:var(--muted)}
+  .vp-tag{margin-left:auto;flex:none;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:7px;color:var(--muted)}
+  .vp-tag .dot{width:9px;height:9px}
+
+  .vp-body{display:grid;grid-template-columns:430px 1fr;gap:22px;align-items:start}
+
+  /* calmer phone */
+  .phone{width:400px;background:#0b0b0b;border-radius:46px;padding:7px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 18px 40px rgba(28,28,26,.22)}
+  .screen{position:relative;background:var(--paper);border-radius:40px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:22px;background:#0b0b0b;border-radius:12px;z-index:5}
+  .status{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+  .time{font-size:13px;font-weight:600;letter-spacing:.01em}
+  .battery{position:relative;width:18px;height:9px;border:1px solid rgba(0,0,0,.8);border-radius:2px}
+  .battery::before{content:"";position:absolute;left:1px;top:1px;width:12px;height:5px;background:#000;border-radius:1px}
+  .masthead{flex:none;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border-bottom:1px solid var(--hairline)}
+  .brand-dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+  .brand{font-size:12px;font-weight:600;letter-spacing:.02em}
+  .vp-screen{flex:1;min-height:0;overflow-y:auto;padding:16px}
+  .home{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:2px;background:#1c1c1a;opacity:.85}
+
+  /* calmer primitives inside the screens */
+  .s-head{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;height:100%;justify-content:center;padding:8px 10px 34px}
+  .s-kicker{font-size:11px;letter-spacing:.02em;color:var(--muted)}
+  .s-title{margin:0;font-size:21px;line-height:28px;font-weight:600;letter-spacing:-.2px}
+  .s-sub{margin:0;font-size:12px;line-height:17px;color:var(--muted);max-width:290px}
+  .chips{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+  .chipbtn{height:38px;border:1px solid var(--hairline2);background:#fff;border-radius:19px;font-size:12px;color:var(--ink);cursor:pointer;letter-spacing:.01em}
+  .chipbtn:hover{border-color:var(--ink)}
+  .s-composer{margin-top:14px;width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--hairline2);border-radius:16px;padding:10px 12px;background:#fff}
+  .s-placeholder{flex:1;text-align:left;font-size:13px;color:var(--muted)}
+  .s-send{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;border:0;font-size:14px;cursor:pointer}
+
+  .doc{display:flex;flex-direction:column;gap:12px}
+  .doc-query{margin:0;font-size:13px;line-height:18px;color:var(--muted);letter-spacing:.01em}
+  .bluf{border-left:3px solid var(--ink);padding-left:12px}
+  .bluf h3{margin:0;font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.15px}
+  .bluf p{margin:5px 0 0;font-size:11px;line-height:16px;color:var(--muted)}
+  .line{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--hairline)}
+  .line:last-child{border-bottom:0}
+  .line-src{font-family:var(--mono);font-size:7px;color:var(--muted);flex:none;width:44px;text-transform:uppercase}
+  .line p{margin:0;font-size:12px;line-height:17px;letter-spacing:.01em}
+  .num{font-family:var(--mono);font-size:8px;color:var(--accent);margin-left:3px}
+  .sent-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--hairline)}
+  .sent-row:last-child{border-bottom:0}
+  .kept-bar{width:3px;background:var(--accent);align-self:stretch;border-radius:2px}
+  .sent-row p{margin:0;font-size:12px;line-height:17px}
+  .sent-meta{display:flex;justify-content:space-between;gap:8px;margin-top:4px;align-items:center}
+  .mono{font-family:var(--mono);font-size:7px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+  .ghost{border:0;background:none;color:var(--accent);font-size:10px;cursor:pointer;padding:2px 0;letter-spacing:.02em}
+  .gap-slot{border:1px dashed var(--hairline2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .gap-slot p{margin:0;font-size:11.5px;line-height:16px;color:var(--muted)}
+  .calm-btn{height:32px;padding:0 16px;background:var(--ink);color:#fff;border:0;border-radius:16px;font-size:12px;cursor:pointer;letter-spacing:.01em}
+  .calm-btn.blue{background:var(--accent)}
+  .tally{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--accent-soft);border-radius:10px;font-size:11px}
+  .tally b{font-weight:600}
+  .export-row{display:flex;gap:8px;margin-top:6px}
+  .doc-brief{font-family:var(--mono);font-size:9px;line-height:15px;letter-spacing:.02em;background:#fff;border:1px solid var(--hairline2);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+  .empty-slot{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px;border:1px solid var(--hairline2);border-radius:12px}
+  .empty-slot h4{margin:0;font-size:14px;line-height:19px;font-weight:600}
+  .mono-block{font-family:var(--mono);font-size:9px;line-height:15px;color:var(--muted);background:#fff;border-radius:8px;padding:8px 10px;border:1px solid var(--hairline)}
+
+  .vp-note{background:var(--paper);border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(28,28,26,.06)}
+  .vp-note h3{margin:0 0 6px;font-size:12px;letter-spacing:.02em;font-weight:600}
+  .vp-note p{margin:0;font-size:12px;line-height:17.5px;color:var(--muted);letter-spacing:.01em}
+  .vp-note p + p{margin-top:6px}
+  .vp-note b{color:var(--ink);font-weight:600}
+
+  .foot{margin-top:20px;border-top:1px solid var(--hairline2);padding-top:12px;display:flex;justify-content:space-between;gap:24px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div>
+      <div class="kicker">Sentence Selection · Flow atlas · 2026-11-13</div>
+      <h1>Every side of the experience,<br>one quiet map</h1>
+      <div class="legend">
+        <span><span class="dot prod"></span>Shipping today</span>
+        <span><span class="dot mock"></span>Mock — direction proposed</span>
+        <span><span class="dot new"></span>Missing — must design</span>
+      </div>
+    </div>
+    <p class="top-note">Thirteen states, one tree. Tap a node — the phone and the note beside it change. Calm is the constraint: whitespace over chrome, ink over accent, one idea per screen.</p>
+  </div>
+
+  <div class="layout">
+
+    <!-- ===== tree ===== -->
+    <nav class="tree" id="tree" aria-label="All user flows"></nav>
+
+    <!-- ===== viewport ===== -->
+    <section class="viewport" aria-label="Flow detail">
+      <div class="vp-head">
+        <div><h2 class="vp-title" id="vpTitle">—</h2><p class="vp-sub" id="vpSub">—</p></div>
+        <span class="vp-tag" id="vpTag"><span class="dot mock"></span>Mock</span>
+      </div>
+      <div class="vp-body">
+        <div class="phone" aria-hidden="true">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="status"><span class="time">8:24</span><div class="battery"></div></div>
+            <div class="masthead"><span class="brand-dot"></span><span class="brand">Selection</span></div>
+            <div class="vp-screen" id="vpScreen"></div>
+            <div class="home"></div>
+          </div>
+        </div>
+        <div class="vp-note"><h3 id="noteTitle">—</h3><div id="noteBody"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span>Throwaway atlas · calm redesign applied to every mock surface · values illustrative (USDA)</span>
+    <span>Production untouched · undo: delete docs/mocks/2026-11-13-flow-atlas/</span>
+  </div>
+</div>
+
+<script>
+/* ============ screens — one per node, calm language throughout ============ */
+const SCREENS = {
+
+  'start-empty': `<div class="s-head">
+    <div class="s-kicker">One question at a time</div>
+    <h3 class="s-title">Ask something.<br>See the sentences.</h3>
+    <p class="s-sub">Every claim in the answer carries its source and an exact offset. Nothing is written by the model.</p>
+    <div class="chips">
+      <button class="chipbtn">What vitamin does pomegranate include the most?</button>
+      <button class="chipbtn">Which has more vitamin C — pomegranate or berries?</button>
+      <button class="chipbtn">Should I eat pomegranate every day?</button>
+    </div>
+    <div class="s-composer"><span class="s-placeholder">What do you want to know?</span><button class="s-send" aria-label="Send">↑</button></div>
+  </div>`,
+
+  'start-thread': `<div class="s-head">
+    <div class="s-kicker">A fresh thread</div>
+    <h3 class="s-title">A thread is one question’s paper trail.</h3>
+    <p class="s-sub">Every question opens its own thread: the decomposed prompts, the candidates, the gates, the kept set. History lists threads — it never merges them.</p>
+    <div class="s-composer"><span class="s-placeholder">Ask the next question…</span><button class="s-send" aria-label="Send">↑</button></div>
+  </div>`,
+
+  'ask-one': `<div class="doc">
+    <p class="doc-query">What vitamin does pomegranate include the most?</p>
+    <div class="bluf"><h3>Vitamin C leads — 25.5 mg per fruit, 28% DV.</h3><p>Folate follows at 95 mcg (24% DV). Every other tracked vitamin reads ≤14%.</p></div>
+    <div class="sent-row"><span class="kept-bar"></span><div><p>Vitamin C (ascorbic acid) — 25.5 mg · 28% DV, per one fruit (250 g).<span class="num">1</span></p>
+      <div class="sent-meta"><span class="mono">nutritionvalue.org · 1,204–1,389</span><button class="ghost">Re-select</button></div></div></div>
+    <div class="tally"><b>Kept 2</b><span class="mono" style="text-transform:none">of 2 · 0 rejected · 16 retrieved</span></div>
+    <button class="ghost" style="align-self:flex-start">References · 1 cited ▾</button>
+  </div>`,
+
+  'ask-nested': `<div class="doc">
+    <p class="doc-query">Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?</p>
+    <div class="bluf"><h3>Strawberries win per 100 g; per fruit, pomegranate is 28% DV in one sitting.</h3><p>The measure decides — %DV is the comparable yardstick.</p></div>
+    <div class="line"><span class="line-src">Side · pomegranate</span><p>One fruit — C 25.5 mg · 28% DV.<span class="num">1</span></p></div>
+    <div class="line"><span class="line-src">Side · berries</span><p>Per 100 g — strawberries ≈ 59 mg vs 10.2 mg.<span class="num">2</span></p></div>
+    <div class="gap-slot"><p>Berries &amp; heart — no sentence survived the gates.</p><button class="calm-btn blue" style="height:28px;font-size:11px">Fill this route</button></div>
+    <a class="ghost" href="../2026-11-13-nested-flow/mock.html" style="text-decoration:none">Open the interactive breakdown ▸</a>
+  </div>`,
+
+  'answer-compose': `<div class="doc">
+    <p class="doc-query">The answer, under your hands</p>
+    <div class="sent-row"><span class="kept-bar"></span><div><p>One pomegranate (250 g) delivers 25.5 mg vitamin C — 28% DV.<span class="num">1</span></p>
+      <div class="sent-meta"><span class="mono">nutritionvalue.org · 1,204–1,389</span><span style="display:flex;gap:12px"><button class="ghost">Re-select</button><button class="ghost" style="color:var(--muted)">Discard</button></span></div></div></div>
+    <div class="sent-row"><span class="kept-bar" style="background:var(--hairline2)"></span><div><p style="color:var(--muted)">Folate, DFE | 95 mcg | 24% DV — alternate candidate</p>
+      <div class="sent-meta"><span class="mono">alternate · same prompt · gates pass</span><button class="ghost">Swap in</button></div></div></div>
+    <div class="tally"><b>Kept 3</b><span class="mono" style="text-transform:none">of 4 · 1 open gap · discard never re-asks</span></div>
+  </div>`,
+
+  'answer-gap': `<div class="doc">
+    <p class="doc-query">An answer that admits the hole</p>
+    <div class="bluf"><h3>Berries &amp; heart — verdict withheld.</h3><p>Two candidates were retrieved and both died at the gates: no source showed berry intake moves cardiovascular outcomes.</p></div>
+    <div class="gap-slot"><span class="mono">2 rejected · gates: relevance, support</span><button class="calm-btn blue">Fill this route</button><span class="mono" style="text-transform:none">Runs one prompt only — every kept sentence stays</span></div>
+    <div class="mono-block">Rejected · “Berries contain heart-healthy antioxidants” — support gate (no outcome)<br>Rejected · “Fruit is part of a heart-healthy diet” — relevance gate</div>
+  </div>`,
+
+  'answer-takeaway': `<div class="doc">
+    <p class="doc-query">What leaves with you</p>
+    <div class="doc-brief">RUN #4418 · COMPOSED BRIEF
+
+Q · Pomegranate or berries for vitamin C?
+
+— Strawberries win per 100 g, ≈ 6× pomegranate. [2]
+— One pomegranate = 25.5 mg, 28% DV — one sitting. [1]
+— Pomegranate–heart: signal, not proof. [3]
+— GAP · berries &amp; heart — verdict withheld.</div>
+    <div class="export-row"><button class="calm-btn" style="flex:1">Markdown</button><button class="calm-btn" style="flex:1">PDF</button><button class="calm-btn blue" style="flex:1">Copy</button></div>
+  </div>`,
+
+  'error-gates': `<div class="empty-slot">
+    <span class="mono">Run #4418 · 0 survived the gates</span>
+    <h4>No sentence earned the right to render.</h4>
+    <p style="margin:0;font-size:12px;line-height:17px;color:var(--muted)">16 candidates were retrieved across the decomposed prompts. Every one failed relevance or support. The honest answer is nothing — a fabricated one is not allowed here.</p>
+    <div class="mono-block">16 retrieved · 5 prompts · gates: relevance, support, no-hallucination<br>0 pass — verdict withheld, not invented</div>
+    <div class="export-row"><button class="calm-btn">Edit the question</button><button class="calm-btn" style="background:#fff;color:var(--ink);border:1px solid var(--hairline2)">Run again</button></div>
+  </div>`,
+
+  'error-unavailable': `<div class="empty-slot">
+    <span class="mono" style="color:var(--warn)">llm_unavailable · 09:41:12</span>
+    <h4>Selection is unavailable right now.</h4>
+    <p style="margin:0;font-size:12px;line-height:17px;color:var(--muted)">The model endpoint did not answer. Nothing was saved, nothing was half-written to your thread. Groq and NIM are unreachable from this network; Gemini is the live provider.</p>
+    <div class="mono-block">request · req_8f3a21 · 15s deadline<br>provider · gemini-3.5-flash-lite<br>retry · exponential backoff, 3 attempts</div>
+    <button class="calm-btn">Retry</button>
+  </div>`,
+
+  'error-offline': `<div class="doc">
+    <div class="empty-slot" style="border-color:var(--hairline2)">
+      <span class="mono">Offline — connection lost</span>
+      <h4>Your draft is safe on this device.</h4>
+      <p style="margin:0;font-size:12px;line-height:17px;color:var(--muted)">The in-flight run pauses where it is. Sends queue; nothing leaves the phone until the API answers again. When you reconnect, the thread reloads itself.</p>
+    </div>
+    <div class="mono-block">connection · reconnecting · backoff 2s → 30s<br>queued · 1 message · draft intact</div>
+  </div>`,
+
+  'out-history': `<div class="doc">
+    <p class="doc-query">Past threads</p>
+    <div class="sent-row" style="border-bottom:1px solid var(--hairline)"><div><p>What vitamin does pomegranate include…?</p><div class="sent-meta"><span class="mono">2 selected · today 08:24</span></div></div></div>
+    <div class="sent-row" style="border-bottom:1px solid var(--hairline)"><div><p>Why is the sky blue and how do volcanoes…?</p><div class="sent-meta"><span class="mono">2 selected · yesterday</span></div></div></div>
+    <div class="sent-row" style="border-bottom:1px solid var(--hairline)"><div><p>Who won the Champions League final in 2024?</p><div class="sent-meta"><span class="mono">1 selected · Nov 12</span></div></div></div>
+    <p style="margin:2px 0 0;font-size:11px;line-height:16px;color:var(--muted)">Archived threads are omitted from this list by default. Opening a thread restores its exact run — citations resolve, never point at the latest result.</p>
+  </div>`,
+
+  'out-source': `<div class="doc">
+    <p class="doc-query">Source · citation 1</p>
+    <div class="bluf" style="border-color:var(--hairline2)"><h3 style="font-size:14px;line-height:20px">“Pomegranate, raw — nutrition facts per 1 fruit (250 g)” · nutritionvalue.org</h3></div>
+    <div class="mono-block">offset · 1,204 → 1,389<br>sentence · “Vitamin C (ascorbic acid) | 25.5 mg | [28 %]”<br>accessed · 2026-11-13 · via Tavily + Exa</div>
+    <p style="margin:0;font-size:11.5px;line-height:17px;color:var(--muted)">The offset range is highlighted on open. What you see here is the exact slice the gates approved — byte-identical, no re-rendering of the source.</p>
+    <button class="calm-btn" style="align-self:flex-start;background:#fff;color:var(--ink);border:1px solid var(--hairline2)">Open original ▸</button>
+  </div>`,
+
+  'out-brief': `<div class="doc">
+    <p class="doc-query">Export · the kept set</p>
+    <div class="doc-brief">— Strawberries win per 100 g, ≈ 6× pomegranate. [2]
+— One pomegranate = 25.5 mg, 28% DV. [1]
+— Pomegranate–heart: signal, not proof. [3]
+— GAP · berries &amp; heart — verdict withheld.</div>
+    <p style="margin:0;font-size:11.5px;line-height:17px;color:var(--muted)">Citations and offsets travel in the file. The brief is the artifact; the app was scaffolding.</p>
+    <div class="export-row"><button class="calm-btn" style="flex:1">Share…</button><button class="calm-btn blue" style="flex:1">Copy markdown</button></div>
+  </div>`,
+};
+
+/* ============ nodes ============ */
+const NODES = {
+  'start-empty':     {group:'Start',  no:'1.1', name:'Empty — first launch', title:'Empty, first launch', sub:'Nothing asked yet. The composer and three honest suggestions.', tag:'new', note:'Nothing exists until a question crosses the counter.<br><b>Design target:</b> suggestions are the only teaching the empty state may do — no tour, no chrome, one verb.'},
+  'start-thread':    {group:'Start',  no:'1.2', name:'Empty thread',         title:'Empty thread',        sub:'A fresh thread mid-session — one question, one paper trail.',   tag:'new', note:'Threads never merge.<br><b>Design target:</b> the thread is the audit unit — decomposition, candidates, gates, kept set. History lists threads; it never shows merged answers.'},
+  'ask-one':         {group:'The ask',no:'2.1', name:'One query',            title:'One query — the simple case', sub:'Single-intent question → deterministic composed answer.', tag:'mock', note:'The composition direction, applied to the question from your screenshots.<br><b>Today:</b> renders as concatenated text with chips; <b>target:</b> bottom line first, one citation per claim, offsets on demand — see the reading-layer mock.'},
+  'ask-nested':      {group:'The ask',no:'2.2', name:'A nested query',       title:'The nested query',    sub:'Two sides, one measure trap, one condition — S-1.',          tag:'mock', note:'The full interactive breakdown lives beside this atlas<br><b>mock.html → nested-flow/</b> — ask, decompose, switch A/B/C, keep/discard, fill the gap, take the brief away.'},
+  'answer-compose':  {group:'The answer',no:'3.1',name:'Compose',            title:'Compose — sentence by sentence', sub:'Re-select one prompt; swap in a retrieved alternate; discard freely.', tag:'mock', note:'Every block binds to one selected sentence —<br><b>swap re-derives the headline and router</b>, never the whole answer. Discard is one tap, always undoable.'},
+  'answer-gap':      {group:'The answer',no:'3.2',name:'A gap, honestly',    title:'A gap, honestly withheld',      sub:'No sentence survived the gates — the UI shows the hole.', tag:'mock', note:'Certainty is per-claim, never global.<br><b>Filling runs one prompt and pins the rest</b>; if every candidate dies again, the gap survives. Silence beats fluency.'},
+  'answer-takeaway': {group:'The answer',no:'3.3',name:'Take away',          title:'Take away the kept set',        sub:'The artifact is sentences + citations + open gaps.',       tag:'mock', note:'Composing continues after the screen closes.<br><b>Export carries offsets and the gap line</b> — the brief says what is unknown, not just what is known.'},
+  'error-gates':     {group:'Error paths',no:'4.1',name:'All gates reject',  title:'Every gate says no',           sub:'The correct render of “nothing survived” is nothing.',    tag:'new',  note:'The hardest screen to design — and the most important.<br><b>Today:</b> raw dump or empty answer with no explanation; <b>target:</b> the empty-slot, the counts, and Rephrase / Run again. No apology prose.'},
+  'error-unavailable':{group:'Error paths',no:'4.2',name:'Provider down',    title:'The provider did not answer',  sub:'llm_unavailable — truthful code, request id, retry.',     tag:'prod', note:'Errors are part of the product’s honesty.<br><b>Shipping today:</b> inline error with Retry; the failure never touches the thread’s saved content. Keep the code visible — it is debuggable by the owner, meaningful to no one else by design.'},
+  'error-offline':   {group:'Error paths',no:'4.3',name:'Offline mid-run',   title:'Offline mid-run',              sub:'Run pauses; draft is safe; queue drains on reconnect.',   tag:'prod', note:'Connection is a first-class state, not an alert.<br><b>Shipping today:</b> backoff reconnect + thread reload on transition to online; <b>target:</b> the calm inline banner above — no modal, no red.'},
+  'out-history':     {group:'Periphery',no:'5.1',name:'History',             title:'Past threads',                 sub:'Threads, not merged answers; archived omitted by default.', tag:'prod', note:'Memory without mush.<br><b>Shipping today:</b> list with archived filtered; citations resolve to the stored run via runId. <b>Design target:</b> calmer rows, no counts in the row itself.'},
+  'out-source':      {group:'Periphery',no:'5.2',name:'Source detail',       title:'Source detail — the offset',   sub:'Tap [1] → the exact sentence with its byte range.',      tag:'prod', note:'The citation is a contract.<br><b>Shipping today:</b> source screen loads by runId (or fails truthfully), exact offset, no “Not loaded”. The highlighted range is the audit primitive.'},
+  'out-brief':       {group:'Periphery',no:'5.3',name:'Export brief',        title:'Export brief',                 sub:'Copy / share the kept set with citations and the gap.',  tag:'mock', note:'The take-away, generalized.<br><b>Design target:</b> Markdown + PDF + share sheet, all three from the same kept set — nothing else is exported, ever.'},
+};
+const GROUPS = [
+  {name:'Start', items:['start-empty','start-thread']},
+  {name:'The ask', items:['ask-one','ask-nested']},
+  {name:'The answer', items:['answer-compose','answer-gap','answer-takeaway']},
+  {name:'Error paths', items:['error-gates','error-unavailable','error-offline']},
+  {name:'Periphery', items:['out-history','out-source','out-brief']},
+];
+
+/* ============ render tree ============ */
+const tagDot = t => `<span class="dot ${t}"></span>`;
+const treeEl = document.getElementById('tree');
+treeEl.innerHTML = '<div class="tree-caption">All user flows · 13</div>' + GROUPS.map(g => `
+  <button class="group" aria-expanded="true"><span class="group-name">${g.name}</span><span class="group-count">${g.items.length}</span><span class="caret">▾</span></button>
+  <div class="items">${g.items.map(id => `<button class="item" data-node="${id}"><span class="item-no">${NODES[id].no}</span><span class="item-name">${NODES[id].name}</span></button>`).join('')}</div>`).join('');
+
+/* ============ selection ============ */
+const TAGTEXT = {prod:'Shipping today', mock:'Mock · proposed', new:'Missing · must design'};
+function selectNode(id){
+  const n = NODES[id];
+  document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-current', String(b.dataset.node === id)));
+  document.getElementById('vpTitle').textContent = n.title;
+  document.getElementById('vpSub').textContent = n.sub;
+  document.getElementById('vpTag').innerHTML = `${tagDot(n.tag)}${TAGTEXT[n.tag]}`;
+  document.getElementById('vpScreen').innerHTML = SCREENS[id];
+  document.getElementById('noteTitle').textContent = n.title;
+  document.getElementById('noteBody').innerHTML = '<p>' + n.note + '</p>';
+}
+treeEl.addEventListener('click', e => {
+  const g = e.target.closest('.group');
+  if (g) { g.setAttribute('aria-expanded', String(g.getAttribute('aria-expanded') !== 'true')); return; }
+  const item = e.target.closest('.item');
+  if (item) selectNode(item.dataset.node);
+});
+const startNode = new URLSearchParams(location.search).get('node');
+selectNode(SCREENS[startNode] ? startNode : 'ask-nested');
+</script>
+</body>
+</html>
