@@ -48,7 +48,8 @@ export function createThreadRoutes({ db }: { db: Db }): Hono {
   const app = new Hono()
 
   app.get('/threads', async (c) => {
-    return c.json({ threads: await listThreads(db) })
+    const includeArchived = c.req.query('includeArchived') === '1'
+    return c.json({ threads: await listThreads(db, { includeArchived }) })
   })
 
   app.post('/threads', async (c) => {

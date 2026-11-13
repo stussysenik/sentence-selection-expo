@@ -11,6 +11,7 @@ export const LLM_PROVIDER_NAMES = [
   'groq',
   'nvidia',
   'openai',
+  'gemini',
 ] as const
 
 export type LlmProviderName = (typeof LLM_PROVIDER_NAMES)[number]
@@ -41,6 +42,7 @@ const EnvSchema = z.object({
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(45_000),
   MOCK_LLM_MODE: z.enum(MOCK_MODES).default('good'),
   GROQ_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
   NVIDIA_NIM_API_KEY: z.string().optional(),
   EXA_API_KEY: z.string().optional(),
   EXA_RESULTS: z.coerce.number().int().min(1).max(10).default(5),

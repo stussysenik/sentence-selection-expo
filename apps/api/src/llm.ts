@@ -36,6 +36,11 @@ const PRESETS = {
     model: 'meta/llama-3.3-70b-instruct',
     key: (config) => config.NVIDIA_NIM_API_KEY,
   },
+  gemini: {
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    model: 'gemini-3.5-flash-lite',
+    key: (config) => config.GEMINI_API_KEY,
+  },
   openai: {
     baseUrl: 'https://api.openai.com/v1',
     model: 'gpt-4o-mini',
@@ -50,6 +55,7 @@ function pickProvider(config: Config): RealProviderName | 'mock' {
   if (config.LLM_API_KEY) return 'openai'
   if (config.GROQ_API_KEY) return 'groq'
   if (config.NVIDIA_NIM_API_KEY) return 'nvidia'
+  if (config.GEMINI_API_KEY) return 'gemini'
   return 'mock'
 }
 

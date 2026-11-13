@@ -110,6 +110,37 @@ describe('thread persistence', () => {
     expect(missing.status).toBe(404)
   })
 
+  test('list omits archived threads unless includeArchived=1', async () => {
+    const { app } = await fixture()
+
+    await app.request('/api/threads', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'thread-live' }),
+    })
+    await app.request('/api/threads', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'thread-gone' }),
+    })
+    await app.request('/api/threads/thread-gone', { method: 'DELETE' })
+
+    const live = await json<{ threads: Array<{ remoteId: string }> }>(
+      await app.request('/api/threads'),
+    )
+    expect(live.threads.map((thread) => thread.remoteId)).toEqual([
+      'thread-live',
+    ])
+
+    const all = await json<{ threads: Array<{ remoteId: string }> }>(
+      await app.request('/api/threads?includeArchived=1'),
+    )
+    expect(all.threads.map((thread) => thread.remoteId).sort()).toEqual([
+      'thread-gone',
+      'thread-live',
+    ])
+  })
+
   test('rejects a select without a thread id without touching the database', async () => {
     const { app } = await fixture()
 

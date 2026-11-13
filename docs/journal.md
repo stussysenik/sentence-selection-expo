@@ -144,3 +144,21 @@ Fix landed: `requestJson` overall `budgetMs`; `select()` 120s budget; health/lis
 Verification: `bun run test` 46/46 (8 red before the fix); on the review device the inert thread `__LOCALID_phavoe7cbjq` now opens and renders its stored answer; mock good-mode query completes once per send with no duplicate answer on reopen. Temporary instrumentation was removed; the app runs on a plain Metro on port 8082; the mock API and reproduction server are stopped; Radon IDE's own Metro had already exited.
 
 Undo: revert the lib files and the four lib test files, drop the `apps/app` include from `vitest.config.ts`, remove the Root Cause section from `openspec/changes/adopt-carbon-interface/design.md` and the six ticks in `tasks.md`, and delete this entry.
+
+## 2026-11-13 — Gemini provider, history list responsibility, empty-thread cleanup
+
+Charter: the first deliverable is one working LLM end to end from this network — a live `/api/select` that selects real sentences with live retrieval — plus a history list that no longer surfaces archived empties.
+
+Walk:
+
+- Provider dead-ends found by direct probing: Groq 403 "Access denied" (network block, not the key); NIM preset model end-of-life 2026-08-26 (HTTP 410) with every alternate either 404 "not found for account" or a 30s timeout; the Gemini key is a "new user" key whose `generateContent` and OpenAI-compat paths are 404/hang while `POST /v1beta/interactions` and the OpenAI-compat chat endpoint both answer for `gemini-3.5-flash-lite`.
+- Fix: `gemini` preset in `llm.ts` (`generativelanguage.googleapis.com/v1beta/openai`, model `gemini-3.5-flash-lite`), `GEMINI_API_KEY` in `config.ts`, `gemini` appended to the auto chain; `LLM_PROVIDER=gemini` in `.env.local`. TDD: `llm.test.ts` failed red (unknown provider), then green.
+- History: `GET /api/threads` now omits archived threads by default (`?includeArchived=1` to opt in), mirroring the existing `/threads/:id` behavior that list lacked — archived threads stayed visible in PAST THREADS after delete. Backup export path untouched. TDD: failing test first.
+- Data: the seven empty threads (five Champions League failure artifacts from this morning, two Nov 7 probes) were archived via the API soft delete; the four threads with real selections remain.
+- A stale API daemon (3+ days old, no env files) squatting on port 3001 was left running; port 8787 is held by a fresh `bun run dev` with the current env.
+
+Verification: `bun run test` 49/49; typecheck, lint, prettier pass; live `/api/select` through Gemini + Exa + Tavily selected 1/1 against "Who won the Champions League final in 2024?" in 4.8s with 9 sources; `/health` reports `gemini:gemini-3.5-flash-lite`; list returns 4 regular threads, 11 with archived.
+
+Undo: revert the llm/config/repo/threads edits and the two test files; restore `LLM_PROVIDER=groq`; re-archive nothing (deletes are soft — `archived` rows remain in Turso); drop the journal entry.
+
+State: implemented and verified live; Groq/NIM remain configured but dead from this network.

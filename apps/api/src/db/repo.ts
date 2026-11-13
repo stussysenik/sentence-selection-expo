@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, isNull, ne } from 'drizzle-orm'
 import type { SelectResponse } from '@repo/core'
 import type { Db } from './client'
 import { messages, runs, threads } from './schema'
@@ -88,8 +88,14 @@ function toThreadRecord(row: typeof threads.$inferSelect): ThreadRecord {
   }
 }
 
-export async function listThreads(db: Db): Promise<ThreadRecord[]> {
-  const rows = await db.select().from(threads).orderBy(desc(threads.updatedAt))
+export async function listThreads(
+  db: Db,
+  options: { includeArchived?: boolean } = {},
+): Promise<ThreadRecord[]> {
+  const query = db.select().from(threads).$dynamic()
+  const rows = await (
+    options.includeArchived ? query : query.where(ne(threads.status, 'archived'))
+  ).orderBy(desc(threads.updatedAt))
   return rows.map(toThreadRecord)
 }
 
