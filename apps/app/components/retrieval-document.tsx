@@ -1,188 +1,193 @@
+import { useState } from 'react'
 import { useRouter } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import {
+  AccessibilityInfo,
+  StyleSheet,
+  Text,
+  View,
+  type FlatList,
+} from 'react-native'
 import { consolidateSelections } from '@repo/core'
 import type { SelectResponse } from '@repo/core/contracts'
-import { formatHost } from '../lib/format'
+import { referenceList } from '../lib/citations'
 import { colors, fonts } from '../lib/tokens'
-import { SourcesCarousel } from './sources-carousel'
+import { Contents, type ContentsEntry } from './contents'
+import { ReferencesList, type ReferenceRow } from './references-list'
 
 type RetrievalDocumentProps = {
   response: SelectResponse
+  listRef: React.RefObject<FlatList | null>
 }
 
-export function RetrievalDocument({ response }: RetrievalDocumentProps) {
+const CONTENTS_ENTRIES: readonly ContentsEntry[] = [
+  { id: 'query', label: 'Query' },
+  { id: 'answer', label: 'Answer' },
+  { id: 'references', label: 'References' },
+]
+
+export function RetrievalDocument({
+  response,
+  listRef,
+}: RetrievalDocumentProps) {
   const router = useRouter()
   const consolidated = consolidateSelections(response)
-  const selections = response.results.filter(
-    (item): item is Extract<typeof item, { status: 'selected' }> =>
-      item.status === 'selected',
-  )
+  const references = referenceList(response)
+  const [expanded, setExpanded] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const [activeCitation, setActiveCitation] = useState<number | null>(null)
 
-  const openSource = (sourceId: string, start: number, end: number) =>
+  const openSource = (
+    sourceId: string,
+    start?: number,
+    end?: number,
+  ) =>
     router.push({
       pathname: '/sources',
       params: {
         id: sourceId,
         runId: response.requestId,
-        start: String(start),
-        end: String(end),
+        ...(start !== undefined && end !== undefined
+          ? { start: String(start), end: String(end) }
+          : {}),
       },
     })
 
+  const focusReference = (citation: number) => {
+    setExpanded(true)
+    setActiveCitation(citation)
+    AccessibilityInfo.announceForAccessibility(
+      `Reference ${citation} of ${references.cited.length}`,
+    )
+  }
+
+  const jump = (part: ContentsEntry['id']) => {
+    if (part === 'query') {
+      listRef.current?.scrollToOffset({ offset: 0, animated: true })
+      AccessibilityInfo.announceForAccessibility('Query')
+      return
+    }
+    if (part === 'answer') {
+      listRef.current?.scrollToOffset({ offset: 0, animated: true })
+      AccessibilityInfo.announceForAccessibility('Answer')
+      return
+    }
+    setExpanded(true)
+    listRef.current?.scrollToEnd({ animated: true })
+    AccessibilityInfo.announceForAccessibility('References')
+  }
+
+  const offsetByCitation = new Map(
+    consolidated.segments.map((segment) => [
+      segment.citation,
+      { sourceId: segment.sourceId, start: segment.start, end: segment.end },
+    ]),
+  )
+
+  const rowsFor = (
+    source: { id: string; title: string; url: string },
+    citation: number | null,
+  ): ReferenceRow => {
+    const offset =
+      citation === null ? undefined : offsetByCitation.get(citation)
+    return {
+      key: source.id,
+      citation,
+      title: source.title,
+      url: source.url,
+      onOpen: () => openSource(source.id, offset?.start, offset?.end),
+    }
+  }
+
+  const cited = references.cited.map((reference) =>
+    rowsFor(reference.source, reference.citation),
+  )
+  const uncited = references.uncited.map((source) => rowsFor(source, null))
+
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.label}>RESULTS</Text>
-        <Text style={styles.facts}>
-          {response.meta.selected}/{response.results.length} SELECTED ·{' '}
-          {response.meta.rejected} REJECTED
+      <View style={styles.answerBlock}>
+        <Text style={styles.label}>ANSWER</Text>
+        {consolidated.segments.length > 0 ? (
+          <Text style={styles.answer}>
+          {consolidated.segments.map((segment, index) => (
+            <Text key={segment.id}>
+              {segment.text}{' '}
+              <Text
+                accessibilityRole="link"
+                accessibilityLabel={`Citation ${segment.citation} of ${references.cited.length}, ${segment.sourceTitle}. Jump to reference`}
+                onPress={() => focusReference(segment.citation)}
+                style={styles.chip}
+              >
+                {segment.citation}
+              </Text>
+              {index < consolidated.segments.length - 1 ? ' ' : ''}
+            </Text>
+          ))}
+          </Text>
+        ) : (
+          <Text style={styles.answerEmpty}>
+            No sentences cleared the gates for this run.
+          </Text>
+        )}
+        <Text style={styles.answerMeta}>
+          {response.meta.selected} SELECTED · {response.meta.rejected} REJECTED ·{' '}
+          {response.sources.length} RETRIEVED
         </Text>
       </View>
 
-      {consolidated.segments.length > 0 ? (
-        <View style={styles.consolidated}>
-          <Text style={styles.label}>CONSOLIDATED</Text>
-          <Text style={styles.consolidatedText}>
-            {consolidated.segments.map((segment, index) => (
-              <Text key={segment.id}>
-                {segment.text}{' '}
-                <Text
-                  accessibilityRole="link"
-                  accessibilityLabel={`Citation ${segment.citation}: ${segment.sourceTitle}`}
-                  onPress={() =>
-                    openSource(segment.sourceId, segment.start, segment.end)
-                  }
-                  style={styles.consolidatedCitation}
-                >
-                  [{segment.citation}]
-                </Text>
-                {index < consolidated.segments.length - 1 ? ' ' : ''}
-              </Text>
-            ))}
-          </Text>
-        </View>
-      ) : null}
+      <Contents entries={CONTENTS_ENTRIES} onJump={jump} />
 
-      {selections.map((result) => (
-        <View key={result.selection.id} style={styles.card}>
-          <Text style={styles.quoteText}>{result.selection.text}</Text>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={`Citation ${result.selection.citation}: ${result.selection.sourceTitle}`}
-            hitSlop={8}
-            onPress={() =>
-              openSource(
-                result.selection.sourceId,
-                result.selection.start,
-                result.selection.end,
-              )
-            }
-            style={styles.citationRow}
-          >
-            <View style={styles.citationBadge}>
-              <Text style={styles.citationNumber}>{result.selection.citation}</Text>
-            </View>
-            <Text numberOfLines={1} style={styles.sourceTitle}>
-              {result.selection.sourceTitle}
-            </Text>
-            <Text numberOfLines={1} style={styles.host}>
-              {formatHost(result.selection.sourceUrl)}
-            </Text>
-          </Pressable>
-        </View>
-      ))}
-
-      <SourcesCarousel sources={response.sources} />
+      <ReferencesList
+        expanded={expanded}
+        onToggle={() => setExpanded((value) => !value)}
+        showAll={showAll}
+        onToggleShowAll={() => setShowAll((value) => !value)}
+        activeCitation={activeCitation}
+        cited={cited}
+        uncited={uncited}
+      />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 14 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderColor: colors.ink,
-  },
+  container: { gap: 16 },
+  answerBlock: { gap: 8 },
   label: {
     color: colors.muted,
     fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.3,
     textTransform: 'uppercase',
   },
-  facts: {
+  answer: {
+    color: colors.ink,
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  answerEmpty: {
     color: colors.muted,
+    fontFamily: fonts.sans,
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  chip: {
+    color: colors.blue,
     fontFamily: fonts.mono,
     fontSize: 10,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  consolidated: {
-    gap: 6,
-    backgroundColor: colors.wash,
-    padding: 12,
-  },
-  consolidatedText: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 15,
-    lineHeight: 23,
-  },
-  consolidatedCitation: {
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 11,
-  },
-  card: {
-    gap: 12,
-    borderLeftWidth: 2,
-    borderColor: colors.ink,
-    paddingLeft: 12,
-    paddingVertical: 4,
-  },
-  quoteText: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  citationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 24,
-  },
-  citationBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    fontWeight: '600',
     borderWidth: 1,
-    borderColor: colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.paper,
+    borderColor: colors.blue,
+    borderRadius: 2,
   },
-  citationNumber: {
-    color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  sourceTitle: {
-    flexShrink: 1,
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  host: {
+  answerMeta: {
     color: colors.muted,
     fontFamily: fonts.mono,
-    fontSize: 11,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
 })
