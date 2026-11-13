@@ -298,3 +298,26 @@ Mock: `docs/mocks/2026-11-13-flow-atlas/atlas.html`, screenshot `shot.png`.
 State: awaiting review; not committed.
 
 Undo: delete `docs/mocks/2026-11-13-flow-atlas/` and this entry; no production files changed.
+
+## 2026-11-13 — Flow atlas committed
+
+Committed as the hash above (docs(mock): flow atlas). The owner's commit instruction covered the nested-flow breakdown and the atlas; both are now on main. Next direction set by the owner: ground the breakdowns in the real prompts — Mobbin MCP curation, Carbon-vs-Fluent decision, GreatFrontEnd curriculum map, link-in-query (x.com), health-hedged (circadian/brain), unanswerable trivia (Juan Atkins) — and make the run state machine's failure paths first-class in the UI model. Production XState/effect.ts robustness remains a separate proposal, not started.
+
+## 2026-11-13 — Real prompts become the test set; failure drills are first-class
+
+Charter: improve the nested-flow interactive breakdown so every screen is driven by the owner's actual prompts, with failure paths as explicit, injectable runtime states — not an afterthought decorated onto the golden path.
+
+Walk:
+
+- Seven scenarios, staged: S-1 pomegranate/berries (the on-device run), S-2 Carbon vs Fluent 2 vs Material 3 (facts matrix + contested aesthetic pick + judgment withheld), S-3 Mobbin MCP (availability-shaped curation; honest absences), S-4 bear/bull market + x.com link (LINK stage renders the fetch failure; surrounding web answers, never the post's claims), S-5 sleep/brain-tumor (strictest gates; NOT MEDICAL ADVICE disclaimer rides with every export), S-6 Juan Atkins (total-gap: 0 survived, zero rendered, rephrase offered), S-7 GreatFrontEnd curriculum (the map lane — the issue tree IS the answer; export is the one-place syllabus).
+- Failure drill in the left rail: None / one prompt dies (routes degrade, others pinned) / all gates die (empty state, nothing renders) / link unreadable. The run-state readout shows an xstate-style phase ladder (idle → decompose → retrieve → gate → compose → done/degraded) with the failing transition lit amber — the runtime state is visible, not implied.
+- BLUF + router verdicts derive from the kept set in every scenario; discard re-derives them live. Map lane keeps/discards nodes; export re-derives.
+- Verified headless: zero console errors across all seven scenarios and both deep-linked steps; screenshots for S-1/S-2/S-6/S-7 and the atlas re-capture taken.
+- Atlas caption now points at the real set. Production, API, and prompts untouched.
+- Explicitly NOT started: production XState/effect.ts robustness (gates for links, partial runs, sensitive lanes). That is a pipeline-contract change and needs its own proposal and diagram before any code — awaiting the owner.
+
+Mock: `docs/mocks/2026-11-13-nested-flow/mock.html`, screenshot `shot.png`; `docs/mocks/2026-11-13-flow-atlas/atlas.html` re-captured.
+
+State: awaiting review; not committed.
+
+Undo: git restore the two mock folders and this entry.

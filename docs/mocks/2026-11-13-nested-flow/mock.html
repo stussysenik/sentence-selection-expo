@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1520">
-<title>The nested answer, in context — interactive breakdown</title>
+<meta name="viewport" content="width=1560">
+<title>Real questions, real answers — interactive breakdown</title>
 <style>
   @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
   @font-face{font-family:'IBM Plex Sans';src:url('fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:block}
@@ -21,36 +21,62 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:#dedcd6;color:var(--gray100);font-family:var(--sans)}
-  body{width:1520px}
-  .page{padding:30px 36px 34px}
+  body{width:1560px}
+  .page{padding:28px 34px 30px}
 
   .top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;border-bottom:1px solid #b9b6af;padding-bottom:14px}
   .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.32px;color:#6f6f6f}
-  h1{margin:6px 0 0;font-size:27px;line-height:33px;font-weight:400;letter-spacing:0}
-  .run{font-family:var(--mono);font-size:9.5px;line-height:15px;letter-spacing:.4px;color:#4a4843;text-align:right;text-transform:uppercase}
+  h1{margin:6px 0 0;font-size:26px;line-height:31px;font-weight:400;letter-spacing:0}
+  .run{font-family:var(--mono);font-size:9px;line-height:15px;letter-spacing:.4px;color:#4a4843;text-align:right;text-transform:uppercase}
 
-  .stage{display:grid;grid-template-columns:298px 446px 1fr;gap:26px;margin-top:22px;align-items:start}
+  .stage{display:grid;grid-template-columns:316px 446px 1fr;gap:24px;margin-top:20px;align-items:start}
 
-  /* ============ LEFT RAIL — scenario steps + gates log ============ */
-  .rail{display:flex;flex-direction:column;gap:14px}
-  .scenario{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+  /* ============ LEFT RAIL ============ */
+  .rail{display:flex;flex-direction:column;gap:12px}
+  .panel{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+  .scenario{padding:12px 14px}
   .scenario .kicker{font-size:9px}
-  .scenario p{margin:8px 0 0;font-size:12px;line-height:17px;letter-spacing:.16px}
-  .steps{display:flex;flex-direction:column;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.16)}
-  .step{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:none;border:0;border-top:1px solid var(--gray20);text-align:left;cursor:pointer;font-family:var(--sans)}
+  .scn-list{display:flex;flex-direction:column;margin-top:8px}
+  .scn{display:flex;align-items:baseline;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--gray20);text-align:left;padding:8px 2px;cursor:pointer;font-family:var(--sans)}
+  .scn:first-child{border-top:0}
+  .scn-id{font-family:var(--mono);font-size:8px;color:var(--gray60);flex:none;width:26px}
+  .scn-q{font-size:10.5px;line-height:14.5px;letter-spacing:.16px;color:var(--gray100)}
+  .scn:hover .scn-q{color:var(--blue70)}
+  .scn.on{background:#eef4ff;border-radius:8px;padding-left:6px}
+  .scn.on .scn-id{color:var(--blue70)}
+
+  .steps{overflow:hidden}
+  .step{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;background:none;border:0;border-top:1px solid var(--gray20);text-align:left;cursor:pointer;font-family:var(--sans);width:100%}
   .step:first-child{border-top:0}
-  .step-num{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--gray30);font-family:var(--mono);font-size:9px;line-height:17px;text-align:center;color:var(--gray60)}
-  .step-title{font-size:11px;line-height:15px;font-weight:600;letter-spacing:.16px}
-  .step-sub{font-size:9.5px;line-height:13px;color:var(--gray60);letter-spacing:.16px;margin-top:1px}
+  .step-num{flex:none;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--gray30);font-family:var(--mono);font-size:8.5px;line-height:16px;text-align:center;color:var(--gray60)}
+  .step-title{font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.16px}
+  .step-sub{font-size:9px;line-height:12.5px;color:var(--gray60);letter-spacing:.16px;margin-top:1px}
   .step.on{background:#eef4ff}
   .step.on .step-num{border-color:var(--blue60);background:var(--blue60);color:#fff}
   .step.done .step-num{border-color:var(--green60);color:var(--green60)}
+
+  .drill{padding:12px 14px}
+  .drill-title{font-family:var(--mono);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#6f6f6f}
+  .drill-opts{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+  .drill-opt{display:flex;align-items:center;gap:8px;font-size:10px;line-height:14px;letter-spacing:.16px;color:var(--gray70);cursor:pointer}
+  .drill-opt input{accent-color:var(--blue60)}
+  .drill-opt span{font-family:var(--mono);font-size:7px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray50);margin-left:auto}
+
+  .runstate{background:#161616;border-radius:12px;padding:10px 12px;font-family:var(--mono)}
+  .runstate-head{color:#8d8d8d;font-size:8px;letter-spacing:1.3px;text-transform:uppercase;display:flex;justify-content:space-between}
+  .phases{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .phase{font-size:8px;letter-spacing:.5px;text-transform:uppercase;color:#777;border:1px solid #333;border-radius:3px;padding:3px 5px}
+  .phase.done{color:#42be65;border-color:#24a148}
+  .phase.on{color:#78a9ff;border-color:#0f62fe}
+  .phase.fail{color:#f1c21b;border-color:#f1c21b}
+  .runstate-note{margin-top:8px;font-size:7.5px;line-height:13px;letter-spacing:.3px;color:#9e9e9e;text-transform:none}
+
   .gates{background:#161616;border-radius:12px;padding:12px 14px;font-family:var(--mono)}
   .gates-head{display:flex;justify-content:space-between;align-items:center;color:#8d8d8d;font-size:9px;letter-spacing:1.2px;text-transform:uppercase}
-  .gates-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px;min-height:132px}
-  .gate-line{font-size:9.5px;line-height:15px;color:#d0d0d0;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gates-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px;min-height:118px}
+  .gate-line{font-size:9px;line-height:15px;color:#d0d0d0;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gate-line b{color:#78a9ff;font-weight:500}
-  .gate-line .ok{color:#42be65}.gate-line .warn{color:#f1c21b}
+  .gate-line .ok{color:#42be65}.gate-line .warn{color:#f1c21b}.gate-line .inj{color:#f1c21b;font-weight:600}
   .reset{align-self:flex-start;background:none;border:1px solid #b9b6af;color:#525252;height:28px;padding:0 12px;font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;border-radius:4px}
   .reset:hover{border-color:#161616;color:#161616}
 
@@ -73,157 +99,166 @@
   .scr{display:none;flex:1;min-height:0;flex-direction:column}
   .scr.on{display:flex}
   .thread{flex:1;min-height:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-
   .home{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#161616;opacity:.85;z-index:6}
 
-  /* screen 1 — ask */
-  .ask-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 16px 14px;gap:14px}
-  .ask-kicker{text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gray60)}
-  .ask-query{margin:0;font-size:21px;line-height:28px;letter-spacing:.16px;text-align:center}
-  .ask-hint{text-align:center;font-size:11px;line-height:16px;color:var(--gray60);letter-spacing:.16px}
+  .ask-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 16px 14px;gap:12px}
+  .ask-kicker{text-align:center;font-family:var(--mono);font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gray60)}
+  .ask-query{margin:0;font-size:17px;line-height:23px;letter-spacing:.16px;text-align:center}
+  .ask-hint{text-align:center;font-size:11px;line-height:15.5px;color:var(--gray60);letter-spacing:.16px}
   .ask-composer{border:1px solid var(--gray30);border-radius:14px;background:var(--gray10);padding:12px}
-  .ask-placeholder{font-size:15px;line-height:21px;color:var(--gray70)}
+  .ask-placeholder{font-size:13px;line-height:18px;color:var(--gray70)}
   .ask-send{display:flex;justify-content:flex-end;margin-top:8px}
-  .send-btn{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;background:var(--blue60);color:#fff;border:0;border-radius:19px;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.16px;cursor:pointer}
+  .send-btn{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;background:var(--blue60);color:#fff;border:0;border-radius:19px;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16px;cursor:pointer}
   .send-btn:hover{background:var(--blue70)}
 
-  /* screen 2 — working */
-  .work-wrap{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px}
-  .work-title{font-size:13px;line-height:18px;color:var(--gray70);letter-spacing:.16px}
+  .work-wrap{flex:1;display:flex;flex-direction:column;gap:11px;padding:16px;overflow-y:auto}
+  .work-title{font-size:12.5px;line-height:17px;color:var(--gray70);letter-spacing:.16px}
+  .link-stage{display:flex;gap:8px;align-items:center;border:1px solid var(--gray20);border-left:3px solid var(--yellow30);padding:7px 9px;font-family:var(--mono);font-size:8px;letter-spacing:.4px;color:var(--gray70)}
   .prompt-chip{display:flex;gap:8px;align-items:baseline;border:1px solid var(--gray20);border-left:3px solid var(--blue60);padding:7px 9px;opacity:0;transform:translateY(6px);transition:all .3s}
   .prompt-chip.show{opacity:1;transform:none}
+  .prompt-chip.dead{border-left-color:var(--gray30);background:var(--gray10)}
   .prompt-chip .pid{font-family:var(--mono);font-size:9px;color:var(--blue70);flex:none}
-  .prompt-chip p{margin:0;font-size:11px;line-height:15px;letter-spacing:.16px}
-  .counter{font-family:var(--mono);font-size:10px;letter-spacing:.8px;color:var(--gray60);text-transform:uppercase;display:flex;justify-content:space-between}
+  .prompt-chip.dead .pid{color:var(--gray50)}
+  .prompt-chip p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px}
+  .counter{font-family:var(--mono);font-size:9px;letter-spacing:.7px;color:var(--gray60);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
   .work-bar{height:3px;background:var(--gray20)}
   .work-bar i{display:block;height:100%;width:0%;background:var(--blue60);transition:width .5s}
-  .stamp{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--green60);opacity:0}
+  .stamp{font-family:var(--mono);font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--green60);opacity:0}
   .stamp.show{opacity:1}
+  .stamp.warn{color:var(--warn,#b45309)}
 
-  /* screen 3 — the answer doc */
   .dirbar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 16px;border-bottom:1px solid var(--gray20);background:var(--gray10)}
   .dirbar-label{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--gray60)}
   .seg{display:flex;border:1px solid var(--gray30)}
-  .seg button{height:24px;padding:0 12px;background:#fff;border:0;border-left:1px solid var(--gray30);font-family:var(--mono);font-size:8px;letter-spacing:.5px;cursor:pointer;color:var(--gray70)}
+  .seg button{height:24px;padding:0 12px;background:#fff;border:0;border-left:1px solid var(--gray30);font-family:var(--mono);font-size:8px;letter-spacing:.5px;cursor:pointer;color:var(--gray70);white-space:nowrap}
   .seg button:first-child{border-left:0}
   .seg button.on{background:var(--blue60);color:#fff}
-  .dir-cap{margin-left:auto;font-family:var(--mono);font-size:7.5px;letter-spacing:.6px;color:var(--gray50);text-transform:uppercase}
+  .dir-cap{margin-left:auto;font-family:var(--mono);font-size:7px;letter-spacing:.5px;color:var(--gray50);text-transform:uppercase;text-align:right;line-height:11px}
 
   .query-mini{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--gray20);padding-bottom:8px}
-  .query-mini p{margin:0;font-size:11px;line-height:15px;letter-spacing:.16px;color:var(--gray70);flex:1}
+  .query-mini p{margin:0;font-size:10.5px;line-height:14.5px;letter-spacing:.16px;color:var(--gray70);flex:1}
 
   .bluf{background:var(--gray10);border-left:3px solid var(--gray100);padding:8px 10px;display:flex;flex-direction:column;gap:3px}
   .bluf.pulse{animation:pulse 700ms}
   @keyframes pulse{0%{background:#dbe7ff}100%{background:var(--gray10)}}
-  .bluf-k{display:flex;justify-content:space-between;align-items:baseline}
-  .provenance{font-family:var(--mono);font-size:7px;letter-spacing:.7px;text-transform:uppercase;color:var(--gray50)}
-  .bluf h3{margin:0;font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.1px}
+  .bluf-k{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .provenance{font-family:var(--mono);font-size:6.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray50)}
+  .bluf h3{margin:0;font-size:14.5px;line-height:19.5px;font-weight:600;letter-spacing:-.1px}
   .support{margin:0;font-size:10px;line-height:14px;color:var(--gray70);letter-spacing:.16px}
-  .seg button{white-space:nowrap}
 
-  .label{font-family:var(--mono);font-size:8.5px;line-height:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gray60)}
+  .disclaimer{border-left:3px solid var(--yellow30);background:#fffdf2;padding:8px 10px;font-size:9.5px;line-height:14px;color:#6b4f00;letter-spacing:.16px}
+  .disclaimer b{letter-spacing:.1em}
+
+  .label{font-family:var(--mono);font-size:8px;line-height:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--gray60)}
   .chip{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 3px;margin:0 2px;border:1px solid var(--blue60);color:var(--blue60);font-family:var(--mono);font-size:8px;vertical-align:1px;border-radius:2px}
-  .offset{font-family:var(--mono);font-size:7px;letter-spacing:.3px;color:var(--gray50)}
+  .offset{font-family:var(--mono);font-size:6.5px;letter-spacing:.3px;color:var(--gray50)}
 
-  .route{display:flex;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--gray20);background:#fff;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;cursor:pointer;font-family:var(--sans)}
+  .route{display:flex;align-items:center;gap:8px;padding:5px 8px;border-top:1px solid var(--gray20);background:#fff;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;cursor:pointer;font-family:var(--sans)}
   .route:hover{background:#f5f9ff}
   .route-id{font-family:var(--mono);font-size:9px;color:var(--gray60);flex:none;width:16px}
   .route-body{flex:1;min-width:0}
-  .route-q{display:block;font-size:9px;line-height:12px;color:var(--gray70);letter-spacing:.16px}
-  .route-v{display:block;font-size:10px;line-height:13px;font-weight:600;letter-spacing:.16px}
+  .route-q{display:block;font-size:8.5px;line-height:11.5px;color:var(--gray70);letter-spacing:.16px}
+  .route-v{display:block;font-size:9.5px;line-height:12.5px;font-weight:600;letter-spacing:.16px}
   .route-state{flex:none}
-  .router-wrap{border:1px solid var(--gray30);border-radius:0}
-  .router-head{display:flex;justify-content:space-between;align-items:center;height:26px;padding:0 8px;background:var(--gray10);border-bottom:1px solid var(--gray20)}
-  .router-foot{padding:4px 8px;border-top:1px solid var(--gray20);font-family:var(--mono);font-size:7px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray50)}
+  .router-wrap{border:1px solid var(--gray30)}
+  .router-head{display:flex;justify-content:space-between;align-items:center;height:24px;padding:0 8px;background:var(--gray10);border-bottom:1px solid var(--gray20)}
+  .router-foot{padding:4px 8px;border-top:1px solid var(--gray20);font-family:var(--mono);font-size:6.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray50)}
 
   .sec-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray100);padding-bottom:3px}
   .flash{animation:flash 900ms}
   @keyframes flash{0%,100%{outline:0}30%{outline:2px solid var(--blue60)}}
 
-  .sentence{border-left:3px solid var(--blue60);background:#fff;border-top:1px solid var(--gray20);border-right:1px solid var(--gray20);border-bottom:1px solid var(--gray20);padding:7px 9px;display:flex;flex-direction:column;gap:4px;position:relative}
+  .sentence{border-left:3px solid var(--blue60);background:#fff;border-top:1px solid var(--gray20);border-right:1px solid var(--gray20);border-bottom:1px solid var(--gray20);padding:7px 9px;display:flex;flex-direction:column;gap:4px}
   .sentence.dim{opacity:.45}
-  .sentence p{margin:0;font-size:11px;line-height:15px;letter-spacing:.16px}
+  .sentence p{margin:0;font-size:10.5px;line-height:14.5px;letter-spacing:.16px}
   .sent-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .sent-actions{display:flex;gap:4px}
-  .act{display:flex;align-items:center;gap:4px;height:20px;padding:0 6px;border:1px solid var(--gray30);background:#fff;font-family:var(--mono);font-size:7.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray70);cursor:pointer}
+  .act{display:flex;align-items:center;gap:4px;height:19px;padding:0 6px;border:1px solid var(--gray30);background:#fff;font-family:var(--mono);font-size:7px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray70);cursor:pointer}
   .act:hover{border-color:var(--blue60);color:var(--blue70)}
   .act.danger:hover{border-color:var(--red60);color:var(--red60)}
   .sentence.reselecting{border-left-color:var(--gray30)}
-  .sentence.reselecting p{color:var(--gray50)}
   .shimmer{background:linear-gradient(90deg,var(--gray10) 25%,var(--gray20) 37%,var(--gray10) 63%);background-size:400% 100%;animation:shim 1.3s infinite}
   @keyframes shim{0%{background-position:100% 0}100%{background-position:0 0}}
 
   .contest{border:1.5px solid var(--yellow30);padding:7px 9px;display:flex;flex-direction:column;gap:5px;background:#fffdf2}
   .contest-row{display:flex;gap:7px;align-items:baseline}
   .contest-row.struck{opacity:.4;text-decoration:line-through}
-  .src{font-family:var(--mono);font-size:7.5px;color:var(--gray60);flex:none;width:44px;text-transform:uppercase}
-  .contest-row p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px}
+  .src{font-family:var(--mono);font-size:7px;color:var(--gray60);flex:none;width:44px;text-transform:uppercase}
+  .contest-row p{margin:0;font-size:9px;line-height:13px;letter-spacing:.16px}
   .contest-foot{display:flex;gap:5px}
-  .btn-mini{height:20px;padding:0 8px;background:#fff;border:1px solid var(--gray30);font-size:9px;letter-spacing:.3px;color:var(--gray70);cursor:pointer}
+  .btn-mini{height:19px;padding:0 8px;background:#fff;border:1px solid var(--gray30);font-size:8.5px;letter-spacing:.2px;color:var(--gray70);cursor:pointer}
   .btn-mini:hover{border-color:var(--blue70);color:var(--blue70)}
   .btn-mini.on{border-color:var(--blue60);color:var(--blue70);background:#eef4ff}
 
   .gapbox{border:1.5px dashed var(--gray30);padding:7px 9px;display:flex;flex-direction:column;gap:5px}
-  .gapbox p{margin:0;font-size:10px;line-height:14px;color:var(--gray70);letter-spacing:.16px}
+  .gapbox p{margin:0;font-size:9.5px;line-height:13px;color:var(--gray70);letter-spacing:.16px}
   .gapbox p b{color:var(--gray100)}
   .gap-qualified{border:1.5px solid var(--yellow30);padding:7px 9px;display:flex;flex-direction:column;gap:4px;background:#fffdf2}
-  .btn-primary{align-self:flex-start;height:26px;padding:0 12px;background:var(--blue60);color:#fff;border:0;font-size:10px;font-weight:600;letter-spacing:.3px;cursor:pointer}
-  .gap-note{font-family:var(--mono);font-size:6.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray50)}
+  .btn-primary{align-self:flex-start;height:24px;padding:0 12px;background:var(--blue60);color:#fff;border:0;font-size:9.5px;font-weight:600;letter-spacing:.3px;cursor:pointer}
+  .gap-note{font-family:var(--mono);font-size:6px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray50)}
 
-  .tallybar{flex:none;display:flex;align-items:center;gap:10px;height:34px;padding:0 16px;border-top:1px solid var(--gray20);background:#fff}
-  .tallybar b{font-family:var(--mono);font-size:10px;letter-spacing:.8px}
-  .tally-btn{margin-left:auto;background:none;border:0;color:var(--blue70);font-family:var(--mono);font-size:8px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;padding:0}
+  /* map lane (curriculum) */
+  .map-tree{border:1px solid var(--gray20);padding:8px 10px;display:flex;flex-direction:column;gap:7px}
+  .map-group-label{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--gray70);border-bottom:1px solid var(--gray20);padding-bottom:3px}
+  .map-item{display:flex;gap:8px;align-items:flex-start;padding:2px 0}
+  .map-item .check{flex:none;width:13px;height:13px;border:1.5px solid var(--blue60);background:var(--blue60);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;margin-top:1px;cursor:pointer;border-radius:2px}
+  .map-item.off .check{background:#fff;border-color:var(--gray30);color:transparent}
+  .map-item p{margin:0;font-size:10px;line-height:13.5px;letter-spacing:.16px}
+  .map-item.off p{color:var(--gray50)}
+
+  /* total-gap lane */
+  .empty-slot{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px;border:1px solid var(--gray30);border-radius:12px}
+  .empty-slot h4{margin:0;font-size:13.5px;line-height:18px;font-weight:600}
+  .empty-slot p{margin:0;font-size:10.5px;line-height:15px;color:var(--gray70);letter-spacing:.16px}
+  .mono-block{font-family:var(--mono);font-size:7.5px;line-height:13.5px;color:var(--gray60);background:var(--gray10);border-radius:8px;padding:8px 10px}
+
+  .tallybar{flex:none;display:flex;align-items:center;gap:10px;height:33px;padding:0 16px;border-top:1px solid var(--gray20);background:#fff}
+  .tallybar b{font-family:var(--mono);font-size:9.5px;letter-spacing:.8px}
+  .tally-btn{margin-left:auto;background:none;border:0;color:var(--blue70);font-family:var(--mono);font-size:7.5px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;padding:0}
 
   .dock{flex:none;padding:8px 16px 12px;border-top:1px solid var(--gray20)}
   .composer{border:1px solid var(--gray30);border-radius:12px;background:var(--gray10);padding:8px 12px}
-  .placeholder{min-height:20px;font-size:13px;color:var(--gray50)}
+  .placeholder{min-height:18px;font-size:12px;color:var(--gray50)}
 
-  /* direction C — cards */
   .card{border:1px solid var(--gray30);padding:7px 9px;display:flex;gap:8px;align-items:flex-start;background:#fff}
   .card.checked{border-color:var(--blue60);background:#f5f9ff}
-  .card p{margin:0;font-size:10.5px;line-height:14.5px;letter-spacing:.16px;flex:1}
-  .check{flex:none;width:15px;height:15px;border:1.5px solid var(--blue60);background:var(--blue60);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;margin-top:1px;cursor:pointer;border-radius:2px}
+  .card p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px;flex:1}
+  .check{flex:none;width:14px;height:14px;border:1.5px solid var(--blue60);background:var(--blue60);color:#fff;font-size:9.5px;display:flex;align-items:center;justify-content:center;margin-top:1px;cursor:pointer;border-radius:2px}
   .card:not(.checked) .check{background:#fff;color:transparent;border-color:var(--gray30)}
   .composebar{flex:none;display:flex;align-items:center;gap:10px;background:var(--gray100);color:#fff;padding:9px 14px;margin:2px 0}
-  .composebar b{font-family:var(--mono);font-size:10px;letter-spacing:.8px}
-  .compose-btn{margin-left:auto;background:var(--blue60);color:#fff;border:0;height:28px;padding:0 14px;font-size:12px;font-weight:600;cursor:pointer}
+  .composebar b{font-family:var(--mono);font-size:9px;letter-spacing:.8px}
+  .compose-btn{margin-left:auto;background:var(--blue60);color:#fff;border:0;height:27px;padding:0 14px;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:.1px}
 
-  /* brief screen */
   .brief-wrap{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-  .brief-doc{border:1px solid var(--gray30);padding:10px 12px;font-family:var(--mono);font-size:9.5px;line-height:16px;letter-spacing:.2px;white-space:pre-wrap;background:#fbfaf8}
+  .brief-doc{border:1px solid var(--gray30);padding:10px 12px;font-family:var(--mono);font-size:8px;line-height:15px;letter-spacing:.2px;white-space:pre-wrap;background:#fbfaf8}
   .brief-foot{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--gray20)}
 
-  /* take-away sheet overlay */
-  .sheet{position:absolute;left:0;right:0;bottom:0;top:32%;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.25);z-index:8;transform:translateY(105%);transition:transform .32s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+  .sheet{position:absolute;left:0;right:0;bottom:0;top:30%;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.25);z-index:8;transform:translateY(105%);transition:transform .32s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
   .sheet.open{transform:none}
   .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--gray20)}
   .sheet-body{flex:1;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
   .sheet-row{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--gray20);padding-top:8px}
   .sheet-row:first-child{border-top:0;padding-top:0}
-  .sheet-row p{margin:0;font-size:10.5px;line-height:15px;letter-spacing:.16px;flex:1}
+  .sheet-row p{margin:0;font-size:10px;line-height:14px;letter-spacing:.16px;flex:1}
   .sheet-foot{padding:10px 16px 16px;border-top:1px solid var(--gray20);display:flex;gap:8px}
-  .export-btn{flex:1;height:36px;border:1px solid var(--gray30);background:#fff;font-family:var(--mono);font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray70);cursor:pointer}
+  .export-btn{flex:1;height:34px;border:1px solid var(--gray30);background:#fff;font-family:var(--mono);font-size:8.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray70);cursor:pointer}
   .export-btn.primary{background:var(--blue60);border-color:var(--blue60);color:#fff}
 
-  .toast{position:absolute;bottom:78px;left:16px;right:16px;background:#161616;color:#fff;border-radius:8px;padding:9px 12px;font-size:11px;line-height:16px;display:none;align-items:center;gap:10px;z-index:9}
+  .toast{position:absolute;bottom:74px;left:16px;right:16px;background:#161616;color:#fff;border-radius:8px;padding:9px 12px;font-size:10px;line-height:15px;display:none;align-items:center;gap:10px;z-index:9}
   .toast.show{display:flex}
-  .toast button{background:none;border:1px solid #78a9ff;color:#78a9ff;height:24px;padding:0 10px;font-family:var(--mono);font-size:9px;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;border-radius:2px}
+  .toast button{background:none;border:1px solid #78a9ff;color:#78a9ff;height:23px;padding:0 10px;font-family:var(--mono);font-size:9px;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;border-radius:2px}
 
   /* ============ RIGHT — notes ============ */
-  .notes{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:10px;min-height:480px}
+  .notes{padding:16px 18px;display:flex;flex-direction:column;gap:9px;min-height:480px}
   .note-kicker{font-family:var(--mono);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#6f6f6f}
-  .note-title{margin:0;font-size:17px;line-height:23px;font-weight:600;letter-spacing:.16px}
-  .note-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-  .note-list li{font-size:11.5px;line-height:17px;letter-spacing:.16px;color:#3f3d39;padding-left:12px;border-left:2px solid var(--gray20)}
+  .note-title{margin:0;font-size:16.5px;line-height:22px;font-weight:600;letter-spacing:.16px}
+  .note-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .note-list li{font-size:11.5px;line-height:16.5px;letter-spacing:.16px;color:#3f3d39;padding-left:12px;border-left:2px solid var(--gray20)}
   .note-list li b{color:#161616;font-weight:600}
-  .note-gate{background:#161616;color:#d0d0d0;border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:9px;line-height:15px;letter-spacing:.3px;margin-top:auto}
-  .note-gate b{color:#78a9ff;font-weight:500;text-transform:uppercase;letter-spacing:1px;display:block;font-size:8px;margin-bottom:3px}
-  .dir-cards{display:flex;flex-direction:column;gap:6px}
-  .dir-card{border:1px solid var(--gray20);border-left:3px solid var(--gray30);padding:7px 9px;font-size:10.5px;line-height:15px;letter-spacing:.16px;color:#3f3d39}
-  .dir-card b{color:#161616}
-  .dir-card.pending{border-left-color:var(--yellow30)}
+  .note-gate{background:#161616;color:#d0d0d0;border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:8.5px;line-height:14.5px;letter-spacing:.25px;margin-top:auto}
+  .note-gate b{color:#78a9ff;font-weight:500;text-transform:uppercase;letter-spacing:1px;display:block;font-size:7.5px;margin-bottom:3px}
 
-  .foot{margin-top:18px;border-top:1px solid #b9b6af;padding-top:12px;font-family:var(--mono);font-size:9px;line-height:15px;letter-spacing:.4px;color:#4a4843;display:flex;justify-content:space-between;gap:24px}
+  .foot{margin-top:18px;border-top:1px solid #b9b6af;padding-top:12px;display:flex;justify-content:space-between;gap:24px;font-family:var(--mono);font-size:9px;letter-spacing:.4px;color:#4a4843}
 </style>
 </head>
 <body>
@@ -231,21 +266,35 @@
 
   <div class="top">
     <div>
-      <div class="kicker">Sentence Selection · Interactive breakdown · Scenario S-1 · 2026-11-13</div>
-      <h1>The nested answer, in context</h1>
+      <div class="kicker">Sentence Selection · Interactive breakdown · Real prompts · 2026-11-13</div>
+      <h1>Real questions — seven live scenarios, three failure paths</h1>
     </div>
-    <div class="run">No network · no LLM<br>Staged states of the real run</div>
+    <div class="run">No network · no LLM<br>Failure paths are first-class states</div>
   </div>
 
   <div class="stage">
 
     <!-- ===== LEFT RAIL ===== -->
-    <section class="rail" aria-label="Scenario steps">
-      <div class="scenario">
-        <span class="kicker">Scenario · the supermarket question</span>
-        <p>Someone choosing between pomegranates and strawberries — <i>“Which has more vitamin C, and is either meaningful for heart health?”</i> Nobody sane asks this without implicitly comparing. The engine cannot improvise an answer; it can only decompose, retrieve, gate, compose.</p>
+    <section class="rail" aria-label="Scenario and steps">
+      <div class="panel scenario">
+        <span class="kicker">Scenario · your actual queries</span>
+        <div class="scn-list" id="scnList"></div>
       </div>
-      <nav class="steps" id="steps"></nav>
+      <nav class="steps panel" id="steps" aria-label="Flow steps"></nav>
+      <div class="panel drill" role="radiogroup" aria-label="Inject a failure">
+        <span class="drill-title">Failure drill — inject into the run</span>
+        <div class="drill-opts" id="drillOpts">
+          <label class="drill-opt"><input type="radio" name="drill" value="none" checked> Clean run <span>default</span></label>
+          <label class="drill-opt"><input type="radio" name="drill" value="partial"> One prompt dies at gates <span>routes 1–4 live · R5 gaps</span></label>
+          <label class="drill-opt"><input type="radio" name="drill" value="total"> All gates die <span>empty state, nothing renders</span></label>
+          <label class="drill-opt"><input type="radio" name="drill" value="link"> Link unreadable <span>x.com · surrounding context only</span></label>
+        </div>
+      </div>
+      <div class="runstate" aria-live="polite">
+        <div class="runstate-head"><span>Runtime · xstate-style</span><span id="machineState">idle</span></div>
+        <div class="phases" id="phases"></div>
+        <div class="runstate-note">The UI renders only from the machine’s context: <b>decomposed prompts, kept IDs, gate verdicts</b>. A gate-rejected sentence cannot render; a pinned route never re-enters the pipeline.</div>
+      </div>
       <div class="gates" aria-label="Pipeline log">
         <div class="gates-head"><span>Pipeline · gates log</span><span id="gate-count">0</span></div>
         <div class="gates-lines" id="gates"></div>
@@ -265,78 +314,58 @@
               <div class="battery"></div>
             </div>
           </div>
-          <div class="masthead"><div class="hamburger"><i></i><i></i><i></i></div><span class="mast-tag">Selection · run #4418</span></div>
+          <div class="masthead"><div class="hamburger"><i></i><i></i><i></i></div><span class="mast-tag" id="mastTag">selection</span></div>
 
-          <!-- Screen 1 · ASK -->
           <div class="scr on" id="scr-ask">
             <div class="ask-wrap">
-              <div class="ask-kicker">One question · two sides · one condition</div>
-              <h2 class="ask-query">“Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?”</h2>
-              <p class="ask-hint">The composer is one standalone sentence. Send hands it to the pipeline — nothing else about it is known yet.</p>
+              <div class="ask-kicker" id="askKicker">One question</div>
+              <h2 class="ask-query" id="askQuery"></h2>
+              <p class="ask-hint">The composer takes the question exactly as you wrote it — typos, run-ons, links and all. Decomposition happens inside the pipeline, not in your head.</p>
               <div class="ask-composer">
-                <div class="ask-placeholder">Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?<span style="border-left:2px solid var(--blue60);margin-left:1px">&nbsp;</span></div>
+                <div class="ask-placeholder" id="askPlaceholder"></div>
                 <div class="ask-send"><button class="send-btn" id="sendBtn">Send to selection <span aria-hidden="true">→</span></button></div>
               </div>
             </div>
           </div>
 
-          <!-- Screen 2 · WORKING -->
           <div class="scr" id="scr-work">
-            <div class="work-wrap">
-              <span class="label">Decomposing the query…</span>
-              <div class="prompt-chip" data-i="0"><span class="pid">P1</span><p>Vitamin C per fruit (250 g), pomegranate — amount and %DV</p></div>
-              <div class="prompt-chip" data-i="1"><span class="pid">P2</span><p>Vitamin C per 100 g, pomegranate</p></div>
-              <div class="prompt-chip" data-i="2"><span class="pid">P3</span><p>Vitamin C per 100 g, strawberries (berries baseline)</p></div>
-              <div class="prompt-chip" data-i="3"><span class="pid">P4</span><p>Pomegranate intake and cardiovascular outcomes — evidence quality</p></div>
-              <div class="prompt-chip" data-i="4"><span class="pid">P5</span><p>Berries / vitamin C and cardiovascular outcomes — evidence quality</p></div>
-              <div class="counter"><span id="retrieveCount">Retrieved 0 / 16</span><span id="gateStatus">Gates: pending</span></div>
-              <div class="work-bar"><i id="workBar"></i></div>
-              <span class="stamp" id="stampPass">Gates → 3 pass · 1 reject · 1 gap</span>
-            </div>
+            <div class="work-wrap" id="workWrap"></div>
           </div>
 
-          <!-- Screen 3 · ANSWER -->
           <div class="scr" id="scr-answer">
-            <div class="dirbar">
+            <div class="dirbar" id="dirbar">
               <span class="dirbar-label">Direction</span>
-              <div class="seg" id="dirSeg" role="group" aria-label="Document direction">
+              <div class="seg" id="dirSeg">
                 <button data-dir="A">A · Outline</button>
                 <button data-dir="B" class="on">B · Scaffold</button>
                 <button data-dir="C">C · Corpus</button>
               </div>
-              <span class="dir-cap">Same sentences · 3 rhetorics</span>
+              <span class="dir-cap">Same sentences<br>three rhetorics</span>
             </div>
             <div class="thread" id="docScroll">
               <div class="query-mini">
-                <div>
-                  <span class="label">Query · run #4418</span>
-                  <p>Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?</p>
-                </div>
-                <button class="act" id="copyQuery" aria-label="Copy query">Copy</button>
+                <div><span class="label" id="runLabel">Query · run</span><p id="queryMiniText"></p></div>
+                <button class="act" id="copyQuery">Copy</button>
               </div>
               <div id="docInner"></div>
-              <div class="tallybar"><b id="tallyCount">Kept 3</b><span class="offset" id="tallyDetail">3 of 4 sentences · 1 gap open</span><button class="tally-btn" id="openSheet">Review / take away ▸</button></div>
+              <div class="tallybar"><b id="tallyCount">Kept 3</b><span class="offset" id="tallyDetail">3 of 4 · 1 gap open</span><button class="tally-btn" id="openSheet">Review / take away ▸</button></div>
             </div>
-            <div class="dock">
-              <div class="composer"><div class="placeholder">Ask a follow-up… <span style="color:var(--gray30)">— composes onto the same set</span></div></div>
-            </div>
+            <div class="dock"><div class="composer"><div class="placeholder">Ask a follow-up… <span style="color:var(--gray30)">— composes onto the same set</span></div></div></div>
           </div>
 
-          <!-- Screen 4 · BRIEF -->
           <div class="scr" id="scr-brief">
             <div class="brief-wrap">
               <span class="label">Export · the kept set, not the screen</span>
               <div class="brief-doc" id="briefDoc"></div>
               <div class="brief-foot">
                 <button class="act" id="backToAnswer">◂ Back to the answer</button>
-                <button class="send-btn" id="copyBrief" style="border-radius:6px;height:34px;font-size:12px">Copy brief</button>
+                <button class="send-btn" id="copyBrief" style="border-radius:6px;height:34px;font-size:11px">Copy brief</button>
               </div>
             </div>
           </div>
 
-          <!-- take-away sheet -->
           <div class="sheet" id="sheet" role="dialog" aria-label="Take away the kept set">
-            <div class="sheet-head"><span class="label" style="color:var(--gray100)">Take away · run #4418</span><button class="act" id="closeSheet">Done</button></div>
+            <div class="sheet-head"><span class="label" style="color:var(--gray100)" id="sheetTitle">Take away</span><button class="act" id="closeSheet">Done</button></div>
             <div class="sheet-body" id="sheetBody"></div>
             <div class="sheet-foot">
               <button class="export-btn" data-fmt="Markdown">Markdown</button>
@@ -352,41 +381,273 @@
     </section>
 
     <!-- ===== RIGHT NOTES ===== -->
-    <aside class="notes" aria-label="What you are seeing">
+    <aside class="panel notes" aria-label="What you are seeing">
       <span class="note-kicker" id="noteKicker">Step 1 of 5</span>
       <h2 class="note-title" id="noteTitle"></h2>
       <ul class="note-list" id="noteList"></ul>
-      <div id="noteExtra"></div>
       <div class="note-gate"><b>Gate</b><span id="noteGate"></span></div>
     </aside>
 
   </div>
 
   <div class="foot">
-    <span>Throwaway interactive · content = staged states of the 2026-11-13 run · values illustrative (USDA) · Carbon White · IBM Plex</span>
-    <span>Production untouched · undo: delete docs/mocks/2026-11-13-nested-flow/</span>
+    <span>Throwaway interactive · six real prompts · staged states; facts illustrative (USDA/market/medical) · Carbon language kept for continuity with the mocks</span>
+    <span>Production untouched · undo: delete or revert docs/mocks/2026-11-13-nested-flow/mock.html</span>
   </div>
 </div>
 
 <script>
-/* ============ state ============ */
-const S = {
-  s1:{tag:'For pomegranate', short:'R1 · per fruit', text:'One pomegranate (250 g) delivers 25.5 mg vitamin C — 28% DV.', chip:'1', src:'nutritionvalue.org', offset:'OFFSET 1,204–1,389', kept:true},
-  s2:{tag:'For berries', short:'R3 · per 100 g', text:'Strawberries deliver ≈ 59 mg vitamin C per 100 g — about 6× pomegranate.', chip:'2', src:'usda.gov', offset:'OFFSET 2,210–2,318', kept:true},
-  s3:{tag:'Conditions · pomegranate & heart', short:'R4 · heart · kept', text:'Pomegranate-juice trials signal blood-pressure reduction — not causal proof.', chip:'3', src:'nih.gov', offset:'OFFSET 901–1,020', kept:true},
-  s4:{tag:'Gap-fill · berries & heart', short:'R4 · qualified', text:'No RCT links berry C intake to cardiovascular outcomes; cohort data underpowered — verdict withheld.', chip:'4', src:'usda.gov · gap-fill', offset:'GATE: QUALIFIED', kept:false, gapfill:true},
-};
-const ALTS = {
-  s1:{text:'Vitamin C (ascorbic acid) | 25.5 mg | [28 %]', src:'nutritionvalue.org · raw candidate', offset:'OFFSET 1,204–1,389'},
-  s2:{text:'Strawberries, raw (#) | 58.8 mg | [65 % DV]', src:'usda.gov · raw candidate', offset:'OFFSET 2,210–2,318'},
-  s3:{text:'Pomegranate juice, systolic BP −4 to −5 mmHg, n<150 — underpowered', src:'nih.gov · raw candidate', offset:'OFFSET 901–1,020'},
-};
-const state = { step:1, dir:'B', gapFilled:false, pick:'both', reselected:{}, reselecting:{}, working:false };
+/* ================================================================
+   S-1…S-7 · your real prompts, staged honestly
+   ================================================================ */
+const SCENARIOS = {
+  pomegranate: {
+    id:'S-1', label:'Pomegranate or berries for vitamin C', short:'Your on-device run · 2026-11-13 · comparison',
+    lane:'comparison', runTag:'run #4418', askKicker:'One question · two sides · one condition',
+    query:'Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?',
+    prompts:['Per-fruit %DV · pomegranate','Per 100 g · pomegranate','Per 100 g · strawberries','Pomegranate & heart — evidence quality','Berries & heart — evidence quality'],
+    retrieved:16, gates:{pass:3, reject:2, gap:1}, initGates:'gates → <b class="ok">3 pass</b> · <b class="warn">2 rejected</b> · <b class="warn">1 gap</b>',
+    bluf:k=>{const k1=k('s1'),k2=k('s2');return k1&&k2?'Strawberries win per 100 g; per fruit, pomegranate is 28% DV in one sitting.':k1?'Pomegranate alone kept — 25.5 mg · 28% DV per fruit.':k2?'Strawberries alone kept — ≈ 59 mg per 100 g.':'Nothing kept — rebuild the answer atom by atom.';},
+    support:'Warrant — %DV is the like-for-like yardstick; raw mg/mcg are not comparable.',
+    sentences:{
+      s1:{tag:'For pomegranate', text:'One pomegranate (250 g) delivers 25.5 mg vitamin C — 28% DV.', chip:'1', src:'nutritionvalue.org', offset:'OFFSET 1,204–1,389', kept:true},
+      s2:{tag:'For berries', text:'Strawberries deliver ≈ 59 mg vitamin C per 100 g — about 6× pomegranate.', chip:'2', src:'usda.gov', offset:'OFFSET 2,210–2,318', kept:true},
+      s3:{tag:'Conditions · pomegranate & heart', text:'Pomegranate-juice trials signal blood-pressure reduction — not causal proof.', chip:'3', src:'nih.gov', offset:'OFFSET 901–1,020', kept:true},
+      s4:{tag:'Gap-fill · berries & heart', text:'No RCT links berry C intake to cardiovascular outcomes; cohort data underpowered — verdict withheld.', chip:'4', src:'usda.gov · gap-fill', offset:'GATE: QUALIFIED', kept:false, gapfill:true},
+    },
+    alts:{
+      s1:{text:'Vitamin C (ascorbic acid) | 25.5 mg | [28 %]', src:'nutritionvalue.org · raw candidate', offset:'OFFSET 1,204–1,389'},
+      s2:{text:'Strawberries, raw (#) | 58.8 mg | [65 % DV]', src:'usda.gov · raw candidate', offset:'OFFSET 2,210–2,318'},
+      s3:{text:'Pomegranate juice, systolic BP −4 to −5 mmHg, n<150 — underpowered', src:'nih.gov · raw candidate', offset:'OFFSET 901–1,020'},
+    },
+    contest:{a:'“Pomegranate is a high-C food — 28% DV per fruit.”', b:'“Per 100 g it carries 10.2 mg — low-C.”', chipA:'1', chipB:'2'},
+    router:[
+      {num:1, anchor:'s1', q:'Per fruit (250 g) — which wins?', v:()=>S.sentences.s1.kept?'Pomegranate · C 25.5 mg · 28% DV':'Discarded by you', on:()=>S.sentences.s1.kept},
+      {num:2, anchor:'s2', q:'Absolute amount, per 100 g — winner?', v:()=>S.sentences.s2.kept?'Strawberries ≈ 59 mg vs 10.2 mg':'Discarded by you', on:()=>S.sentences.s2.kept},
+      {num:3, anchor:'s3', q:'Pomegranate — heart evidence?', v:()=>S.sentences.s3.kept?'Signal, not proof (BP, underpowered)':'Discarded by you', on:()=>S.sentences.s3.kept},
+      {num:4, anchor:'gap', q:'Berries — heart evidence?', v:'gap', on:()=>state.gapFilled},
+    ],
+    groups:[
+      {label:'For pomegranate', color:'var(--blue70)', ids:['s1']},
+      {label:'For berries', color:'var(--red60)', ids:['s2']},
+      {label:'Conditions · when each wins', color:'var(--gray100)', ids:['s3'], after:true},
+    ],
+    sectionsA:[{label:'R1 · Per fruit — the pomegranate side', ids:['s1']},{label:'R2 · Per 100 g — the berries side', ids:['s2']},{label:'R3 · Pomegranate & heart', ids:['s3']}],
+    gap:{label:'Gap · berries & heart', rejected:'2 rejected · relevance, support', note:'Runs P5 only · routes 1–3 pinned'},
+    dirs:true,
+  },
 
+  carbon: {
+    id:'S-2', label:'Carbon vs Fluent 2 — which design system', short:'Decision · copycat execution · contested',
+    lane:'comparison', runTag:'run #4471', askKicker:'One decision · copied product · judgment attached',
+    query:'If someone has copied my product, I want to copy their execution and apply the right design principles — should I use my ideal design system? Microsoft Fluent 2? I’m thinking of Carbon — or anything good for cross-platform native?',
+    prompts:['IBM Carbon — platform coverage (React · web · native)','Fluent 2 — React Native & WinUI coverage','Material 3 — Expo/React Native default','Copying someone’s execution — what changes, what doesn’t','“Ideal design system” for this product — verdict possible?'],
+    retrieved:19, gates:{pass:3, reject:1, gap:1}, initGates:'gates → <b class="ok">3 pass</b> · <b class="warn">1 rejected</b> · <b class="warn">1 contested-seam</b> · <b class="warn">1 gap</b>',
+    bluf:()=>'For Expo/React Native + web parity, Material 3 (React Native Paper) is the pragmatic default. Carbon if the IBM editorial calm is the goal and native parity can degrade to web.',
+    support:'Contested pick — the aesthetic call is yours; the facts matrix is not. Judgment (“their execution”) is not retrievable; withheld below.',
+    sentences:{
+      s1:{tag:'Carbon · platform reality', text:'IBM Carbon ships React packages; its native story is partial — community wrappers, IBM’s own products are web-first.', chip:'1', src:'carbondesignsystem.com', offset:'OFFSET docs, platform matrix', kept:true},
+      s2:{tag:'Fluent 2 · platform reality', text:'Fluent 2 covers React Native (Office mobile ships it) and WinUI; the ecosystem narrows outside Microsoft’s stack.', chip:'2', src:'fluent2.microsoft.design', offset:'OFFSET platform docs', kept:true},
+      s3:{tag:'Material 3 · the pragmatic default', text:'Material 3 runs through React Native Paper — theming, tokens, Expo parity; it is the least-friction native + web answer today.', chip:'3', src:'callstack.github.io/react-native-paper', offset:'OFFSET library docs', kept:true},
+      s4:{tag:'Gap-fill · copying their execution', text:'Execution is imitable; the design-principle choice is yours — no source decides this for you. Verdict withheld.', chip:'4', src:'judgment · not retrievable', offset:'GATE: WITHHELD', kept:false, gapfill:true},
+    },
+    alts:{
+      s1:{text:'Carbon — “React components are the flagship; native is not a first-party target.”', src:'carbondesignsystem.com · raw candidate', offset:'OFFSET docs'},
+      s2:{text:'Fluent 2 React Native — “used by Office on mobile and desktop web”', src:'fluent2.microsoft.design · raw candidate', offset:'OFFSET docs'},
+      s3:{text:'Material 3 in Paper — “dynamic theming, tokens, Expo support”', src:'reactnative.dev / paper docs · raw candidate', offset:'OFFSET docs'},
+    },
+    contest:{a:'“Carbon — the editorial-calm pick; native parity degrades to web.”', b:'“Material 3 — the pragmatic native + web default; calmer theming, less IBM.”', chipA:'3', chipB:'3'},
+    router:[
+      {num:1, anchor:'s1', q:'Carbon — real native story?', v:()=>S.sentences.s1.kept?'Partial — React first, native via community':'Discarded by you', on:()=>S.sentences.s1.kept},
+      {num:2, anchor:'s2', q:'Fluent 2 — real native story?', v:()=>S.sentences.s2.kept?'Yes in Microsoft’s house; narrow outside it':'Discarded by you', on:()=>S.sentences.s2.kept},
+      {num:3, anchor:'s3', q:'M3 / Paper — pragmatic default?', v:()=>S.sentences.s3.kept?'Yes — Expo parity, theming, least friction':'Discarded by you', on:()=>S.sentences.s3.kept},
+      {num:4, anchor:'gap', q:'“Copy their execution” — legal / right?', v:'gap', on:()=>state.gapFilled},
+    ],
+    groups:[
+      {label:'The facts — platform coverage', color:'var(--gray100)', ids:['s1','s2','s3']},
+      {label:'The judgment — withheld', color:'var(--red60)', ids:[], withheld:true},
+    ],
+    sectionsA:[{label:'R1 · Carbon', ids:['s1']},{label:'R2 · Fluent 2', ids:['s2']},{label:'R3 · Material 3', ids:['s3']}],
+    gap:{label:'Gap · “their execution”', rejected:'not retrievable · qualifier only', note:'Judgment, not evidence — verdict withheld by design'},
+    dirs:true, contestChips:true,
+  },
+
+  mobbin: {
+    id:'S-3', label:'Mobbin MCP — curated design inspiration', short:'Curation · mostly gaps, thin world',
+    lane:'comparison', runTag:'run #4480', askKicker:'Curation · availability-shaped answer',
+    query:'What is a good reliable Mobbin MCP, free, with curated and luxury items and everything to use? Good design standards, or what other MCPs to use?',
+    prompts:['Mobbin — official MCP connector · exists? price?','“Curated / luxury” design MCPs — verified existence','Design-standards MCPs (WCAG, tokens, audits)','General MCP shortlist worth wiring · reliable','Free & good — does the free tier suffice?'],
+    retrieved:17, gates:{pass:2, reject:3, gap:2}, initGates:'gates → <b class="ok">2 pass</b> · <b class="warn">3 rejected</b> · <b class="warn">2 gaps</b>',
+    bluf:()=>'No reliable free “curated luxury” MCP exists. Mobbin’s official connector is the closest — freemium; everything else is community tooling you pin yourself.',
+    support:'Availability is the answer shape — most of what you asked for does not exist as a verified MCP. Absence is reported, not padded.',
+    sentences:{
+      s1:{tag:'Mobbin · official connector', text:'Mobbin ships an official MCP connector for its design library — browse frames and flows in-client. Free tier; full library paid.', chip:'1', src:'mobbin.com', offset:'OFFSET docs/integrations', kept:true},
+      s2:{tag:'“Curated luxury” · verdict', text:'No verified “luxury design” MCP exists; Mobbin’s own curated collections are the closest match — they live in the library, not in a separate server.', chip:'2', src:'retrieval sweep · 17 sources', offset:'GATE: PASS-WITH-QUALIFIER', kept:true},
+      s3:{tag:'Design-standards MCPs · reality', text:'No canonical WCAG / design-standards MCP survived the gates; guidance lives in docs (Carbon, WCAG 2.2), not in tools.', chip:'3', src:'gates · 2 rejected', offset:'GATE: REJECTED', kept:false, gapfill:false},
+      s4:{tag:'General shortlist · pin them yourself', text:'Filesystem, search and browser MCPs are the safe wire-up — community-maintained, pin by version, read the source before trusting it.', chip:'4', src:'github.com · modelcontextprotocol', offset:'OFFSET registry', kept:true},
+    },
+    alts:{
+      s1:{text:'Mobbin MCP — “connect your client to Mobbin’s library; frames, flows, specs.”', src:'mobbin.com · raw candidate', offset:'OFFSET docs'},
+      s2:{text:'No source found for a dedicated “luxury” MCP — 0/17 result quality', src:'retrieval sweep · raw', offset:'GATE: NONE'},
+      s3:{text:'Community a11y MCPs exist; quality unverifiable — no pin', src:'github search · raw candidate', offset:'GATE: REJECTED'},
+      s4:{text:'“modelcontextprotocol/servers — reference implementations”', src:'github · raw candidate', offset:'OFFSET registry'},
+    },
+    contest:null,
+    router:[
+      {num:1, anchor:'s1', q:'Mobbin MCP — exists, price?', v:()=>S.sentences.s1.kept?'Yes · freemium · full library paid':'Discarded by you', on:()=>S.sentences.s1.kept},
+      {num:2, anchor:'s2', q:'“Curated luxury” MCP — exists?', v:()=>S.sentences.s2.kept?'No — it lives inside Mobbin’s library':'Discarded by you', on:()=>S.sentences.s2.kept},
+      {num:3, anchor:'s3', q:'Design-standards MCPs?', v:'gap', on:()=>false},
+      {num:4, anchor:'s4', q:'General MCPs worth wiring?', v:()=>S.sentences.s4.kept?'FS · search · browser · pin by version':'Discarded by you', on:()=>S.sentences.s4.kept},
+    ],
+    groups:[
+      {label:'What exists · verified', color:'var(--gray100)', ids:['s1','s2','s4']},
+      {label:'What doesn’t · honestly', color:'var(--red60)', ids:['s3'], withheld:true},
+    ],
+    sectionsA:[{label:'R1 · Mobbin connector', ids:['s1']},{label:'R2 · “Curated luxury”', ids:['s2']},{label:'R3 · Standards MCPs', ids:['s3']},{label:'R4 · General shortlist', ids:['s4']}],
+    gap:{label:'Gap · design-standards MCPs', rejected:'2 rejected · relevance, support', note:'No surviving guidance-tool — docs carry the standards'},
+    dirs:true, twoGapTargets:true,
+  },
+
+  linkq: {
+    id:'S-4', label:'“What does this bear/bull market mean” + x.com link', short:'Link-in-query · extraction fails honestly',
+    lane:'comparison', runTag:'run #4488', askKicker:'One link · surrounding web answers', top:'link',
+    query:'What does this bear/bull market mean: “https://x.com/macropaperr/status/2118750020023566760” like what does it mean?',
+    prompts:['Bear market — definition · 20% drawdown rule','Bull market — definition · sustained uptrend','The linked post · fetchable? content?','Regime language — what it does and doesn’t claim','Current market — regime classification possible?'],
+    retrieved:12, gates:{pass:3, reject:1, gap:1}, initGates:'gates → <b class="ok">3 pass</b> · link unreadable · <b class="warn">1 gap</b>',
+    bluf:()=>'Track: bear = ≥20% drawdown, bull = sustained uptrend. What that post claims about the current regime: unreadable from here — the post itself.',
+    support:'The link could not be extracted (x.com requires JS/login) — the answer covers the surroundings, never the post’s own claims.',
+    sentences:{
+      s1:{tag:'Bear · the 20% rule', text:'A bear market is a decline of 20% or more from a recent peak; a bull market is a sustained rise — definitions, not predictions.', chip:'1', src:'investor.gov', offset:'OFFSET glossary', kept:true},
+      s2:{tag:'Regime language · what it means', text:'“Bear/bull” compresses position sizing, not destiny — regime labels describe the crowd’s posture, not the next print.', chip:'2', src:'investor.gov · education', offset:'OFFSET glossary', kept:true},
+      s3:{tag:'The link · could not be read', text:'x.com requires JavaScript/login — the post’s own text, author, and charts were not extractable; its claims are not represented here.', chip:'3', src:'fetch · 403/JS-required', offset:'GATE: UNREADABLE', kept:true},
+      s4:{tag:'Gap-fill · the post’s claim', text:'No extraction, no verdict on what the post specifically argues — rephrase or paste the text to fill this.', chip:'4', src:'link · unreadable', offset:'GATE: WITHHELD', kept:false, gapfill:true},
+    },
+    alts:{
+      s1:{text:'Bear market — “a decline of 20% or more over at least two months”', src:'investor.gov · raw candidate', offset:'OFFSET glossary'},
+      s2:{text:'Bull market — “sustained increase of 20% or more from lows”', src:'investor.gov · raw candidate', offset:'OFFSET glossary'},
+      s3:{text:'Fetch log — “403 · x.com · JS/login required · 0 bytes extracted”', src:'fetch pipeline · raw', offset:'LOG'},
+    },
+    contest:null,
+    router:[
+      {num:1, anchor:'s1', q:'Bear — definition?', v:()=>S.sentences.s1.kept?'≥20% drawdown from peak':'Discarded by you', on:()=>S.sentences.s1.kept},
+      {num:2, anchor:'s2', q:'Regime language — meaning?', v:()=>S.sentences.s2.kept?'Posture compression — not prophecy':'Discarded by you', on:()=>S.sentences.s2.kept},
+      {num:3, anchor:'s3', q:'The link — readable?', v:()=>S.sentences.s3.kept?'No — JS/login wall · claims not represented':'Discarded by you', on:()=>S.sentences.s3.kept},
+      {num:4, anchor:'gap', q:'The post’s specific claim?', v:'gap', on:()=>state.gapFilled},
+    ],
+    groups:[
+      {label:'The definition · general', color:'var(--gray100)', ids:['s1','s2']},
+      {label:'The link · honestly', color:'var(--red60)', ids:['s3'], withheld:true},
+    ],
+    sectionsA:[{label:'R1 · Bear definition', ids:['s1']},{label:'R2 · Regime language', ids:['s2']},{label:'R3 · The link', ids:['s3']}],
+    gap:{label:'Gap · the post itself', rejected:'fetch failed · 0 bytes', note:'Paste the text to fill this route'},
+    dirs:true,
+  },
+
+  sleepq: {
+    id:'S-5', label:'“How late is too late going to sleep with a brain tumor?”', short:'Health-hedged · disclaimers non-negotiable',
+    lane:'comparison', runTag:'run #4495', askKicker:'Brain health · not medical advice · strictest gates', top:'disclaimer',
+    query:'How late is too late going to sleep with a brain tumor and such? Like yeah… circadian rhythm? Optimize for that, or?',
+    prompts:['Sleep timing & oncology outcomes — association or causation?','Circadian disruption — evidence, strongest cohorts','“Too late” hour — does any exist?','Tumor-specific sleep guidance — your team only','Sleep as tumor treatment — any credible source?'],
+    retrieved:14, gates:{pass:2, reject:2, gap:1}, initGates:'gates → <b class="ok">2 pass</b> · <b class="warn">2 rejected</b> (treatment claims) · <b class="warn">1 gap</b>',
+    bluf:()=>'No “too late” hour exists in the evidence. Consistency and morning light are all general sources will support — nothing about sleep timing is tumor treatment.',
+    support:'Strictest gates in this set — anything claiming sleep treats or shrinks the tumor was rejected. This is not medical advice; your neuro-oncology team owns the tumor.',
+    sentences:{
+      s1:{tag:'Timing & outcomes · association only', text:'Sleep regularity tracks with glioma outcomes in observational cohorts — association, not causation; no source proves direction.', chip:'1', src:'nature.com · cohort studies', offset:'OFFSET abstracts', kept:true},
+      s2:{tag:'Circadian lever · the only real knob', text:'Late, irregular sleep shifts circadian phase; morning bright light is the primary lever to re-anchor it — for anyone.', chip:'2', src:'sleepfoundation.org · reviews', offset:'OFFSET articles', kept:true},
+      s3:{tag:'“Too late” · does not exist', text:'No guideline names a cutoff hour. Drift matters more than the clock reading; weekday/weekend gaps are the signal to fix.', chip:'3', src:'aacsm · sleep regularity index', offset:'OFFSET position stands', kept:true},
+      s4:{tag:'Gap-fill · tumor-specific guidance', text:'Tumor type, treatment cycle, steroids, and anticonvulsants change sleep pharmacology — verdict requires your team. Withheld.', chip:'4', src:'clinical · not retrievable', offset:'GATE: YOUR TEAM', kept:false, gapfill:true},
+    },
+    alts:{
+      s1:{text:'“Sleep duration and glioma prognosis — observational, n=large, causation unproven”', src:'nature.com · raw candidate', offset:'OFFSET abstracts'},
+      s2:{text:'“Light exposure timing is the strongest single re-anchor for circadian phase”', src:'sleepfoundation.org · raw candidate', offset:'OFFSET articles'},
+      s3:{text:'“Social jetlag ≥ 2h predicts worse metabolic and neuro outcomes”', src:'SRI literature · raw candidate', offset:'OFFSET articles'},
+    },
+    contest:null,
+    router:[
+      {num:1, anchor:'s1', q:'Timing ↔ outcomes — causal?', v:()=>S.sentences.s1.kept?'No — association only, direction unknown':'Discarded by you', on:()=>S.sentences.s1.kept},
+      {num:2, anchor:'s2', q:'One real lever?', v:()=>S.sentences.s2.kept?'Morning light · consistency · social-jetlag fix':'Discarded by you', on:()=>S.sentences.s2.kept},
+      {num:3, anchor:'s3', q:'“Too late” hour?', v:()=>S.sentences.s3.kept?'Does not exist — drift beats clock':'Discarded by you', on:()=>S.sentences.s3.kept},
+      {num:4, anchor:'gap', q:'Tumor-specific answer?', v:'gap', on:()=>state.gapFilled},
+    ],
+    groups:[
+      {label:'What the evidence can support', color:'var(--gray100)', ids:['s1','s2','s3']},
+      {label:'What it can’t — your team only', color:'var(--red60)', ids:[], withheld:true},
+    ],
+    sectionsA:[{label:'R1 · Association', ids:['s1']},{label:'R2 · The lever', ids:['s2']},{label:'R3 · “Too late”', ids:['s3']}],
+    gap:{label:'Gap · tumor-specific guidance', rejected:'needs your team · not retrievable', note:'Your oncology team owns this route'},
+    dirs:true, disclaimer:true,
+  },
+
+  atkins: {
+    id:'S-6', label:'Juan Atkins — favorite color / album “proclaimed”', short:'Unanswerable · every gate says no',
+    lane:'total-gap', runTag:'run #4501', askKicker:'Obscure · nothing survives',
+    query:'Juan Atkins — favorite color? Or album by him, “proclaimed”?',
+    prompts:['Juan Atkins — favorite color · any interview?','Album “proclaimed” · release date, label','Discography · authoritative (Discogs / label)','“Favorite… proclaimed” · parsing the intent','Wikipedia · Wikidata · interview corpus'],
+    retrieved:9, gates:{pass:0, reject:5, gap:2}, initGates:'gates → <b class="warn">0 pass</b> · <b class="warn">5 rejected</b> · verdict withheld',
+    bluf:()=>null, support:null,
+    sentences:{
+      s1:{tag:'Discography · retrieved, not selectable', text:'(No gate-passing sentence exists.) Retrieved: early Techno pioneer, Model 500/Infiniti, Detroit — nothing on a “favorite color”.', chip:'·', src:'discogs.com · retrieved', offset:'REJECTED', kept:false},
+      s2:{tag:'“Proclaimed” · parse failure', text:'The intent does not parse — an “album by him proclaimed” is not a catalog item; no source contains that string.', chip:'·', src:'gates · parse', offset:'REJECTED', kept:false},
+    },
+    alts:{}, contest:null, router:[], groups:[], sectionsA:[],
+    gap:{label:'Every route · empty', rejected:'9 retrieved · 0 pass', note:'Rephrase: “Juan Atkins · albums · early interviews have favorite color?”'},
+    dirs:false, emptySlot:true,
+  },
+
+  gfe: {
+    id:'S-7', label:'GreatFrontEnd + frontend handbook — full knowledge at one place', short:'The map IS the answer',
+    lane:'map', runTag:'run #4510', askKicker:'Compilation · syllabus as document',
+    query:'What’s the complete breakdown of the coding questions for greatfrontend and similar — curriculum or frontend handbook, the full knowledge at one place?',
+    prompts:['GreatFrontEnd — catalog structure · tiers · machine coding','Frontend Masters / Frontend Handbook — structure','roadmap.sh frontend — tree, order, completeness','MDN + javascript.info — language coverage','Difficulty ordering across all three — verified?'],
+    retrieved:14, gates:{pass:4, reject:1, gap:1}, initGates:'gates → <b class="ok">4 pass</b> · <b class="warn">1 rejected</b> · <b class="warn">1 gap</b>',
+    bluf:()=>'No single verified “complete at one place” source exists. Closest spine: GreatFrontEnd’s catalog + roadmap.sh as the order + MDN for the language — assembled here.',
+    support:'Compilation, not discovery: the tree below is the answer — keep the nodes you’ll do, discard the rest, export the syllabus.',
+    map:[
+      {group:'Foundations · the language', items:[
+        {id:'m1', text:'JavaScript + TypeScript core — MDN references + javascript.info, learn in order', chip:'1', src:'developer.mozilla.org · javascript.info', offset:'OFFSET docs', kept:true},
+        {id:'m2', text:'CSS layout & the box model — MDN layout cookbook; container queries, grid, cascade layers', chip:'2', src:'developer.mozilla.org', offset:'OFFSET docs', kept:true},
+      ]},
+      {group:'The catalog · drill', items:[
+        {id:'m3', text:'GreatFrontEnd machine coding — build components against a timer, three tiers of difficulty', chip:'3', src:'greatfrontend.com', offset:'OFFSET catalog', kept:true},
+        {id:'m4', text:'GreatFrontEnd trivia + system design — quizzes and 45-minute architecture prompts, solved', chip:'4', src:'greatfrontend.com', offset:'OFFSET catalog', kept:true},
+      ]},
+      {group:'The spine · order', items:[
+        {id:'m5', text:'roadmap.sh/frameworks/frontend — the community-maintained tree to walk in sequence; gaps mark itself where weak', chip:'5', src:'roadmap.sh', offset:'OFFSET tree', kept:true},
+      ]},
+    ],
+    gap:{label:'Gap · difficulty ordering across sources', rejected:'1 rejected · support (no cross-source ranking exists)', note:'No verified unified difficulty ladder — order is editorial, walkers are community'},
+    sentences:{
+      s4:{tag:'Gap-fill · difficulty ordering', text:'A unified difficulty ladder across GreatFrontEnd / roadmap.sh / MDN does not exist in verified form — the walking order is community taste, not a measurement.', chip:'6', src:'retrieval sweep · 14 sources', offset:'GATE: WITHHELD', kept:false, gapfill:true},
+    },
+    alts:{}, contest:null, router:[], groups:[], sectionsA:[],
+    dirs:false,
+  },
+};
+
+/* ============ shared state ============ */
+const state = { scenarioId:'pomegranate', step:1, dir:'B', gapFilled:false, pick:'both', reselected:{}, reselecting:{}, drill:'none', totalGap:false };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const keptIds = () => Object.keys(S).filter(id => S[id].kept);
+const SC = () => SCENARIOS[state.scenarioId];
+const S = { sentences:{} }; /* live sentence map, rebuilt per scenario */
+
+const keptIds = () => Object.keys(S.sentences).filter(id => S.sentences[id].kept);
 const keptN = () => keptIds().length;
+
+/* ============ run-state machine (ui model) ============ */
+const PHASES = ['idle','decompose','retrieve','gate','compose','done'];
+let phase = 'idle';
+function setPhase(p, failed){
+  phase = p;
+  $('#machineState').textContent = failed ? p + ' — degraded' : p;
+  $('#phases').innerHTML = PHASES.map(name => {
+    const order = PHASES.indexOf(name);
+    const cur = PHASES.indexOf(p === 'degraded' ? 'done' : p);
+    let cls = order < cur ? 'done' : order === cur ? (failed ? 'fail' : 'on') : '';
+    if (p === 'done' && name === 'done') cls = 'done';
+    return `<span class="phase ${cls}">${name}</span>`;
+  }).join('');
+}
 
 /* ============ gates log ============ */
 let gateCount = 0;
@@ -401,41 +662,44 @@ function gate(html){
 
 /* ============ steps + notes ============ */
 const STEPS = [
-  {n:1, title:'Ask', sub:'One standalone sentence crosses the counter'},
-  {n:2, title:'Decompose & retrieve', sub:'5 prompts · 16 candidates · gates'},
-  {n:3, title:'The answer', sub:'3 rhetorics, 1 kept set — flip the switch'},
-  {n:4, title:'Compose', sub:'Re-select one sentence at a time'},
-  {n:5, title:'Take away', sub:'The brief is the kept set, not the screen'},
+  {n:1, title:'Ask', sub:'The real question, typos and all'},
+  {n:2, title:'Decompose & retrieve', sub:'Prompts · candidates · gates'},
+  {n:3, title:'The answer', sub:'Kept set decides what renders'},
+  {n:4, title:'Compose', sub:'Sentence-level control, always'},
+  {n:5, title:'Take away', sub:'The brief is the artifact'},
 ];
-const NOTES = {
-  1:{k:'Step 1 of 5 · Ask', t:'Who asks this, and why', list:[
-      'The asker wants a supermarket decision, not an essay — <b>two sides, one measure trap, one health condition</b>.',
-      'A deterministic engine cannot “be helpful” here. It can only <b>decompose, retrieve, gate, compose</b> — the rhetoric must come from the template.',
-      'The question is already one standalone sentence; complex asks arrive the same way, decomposing is the pipeline’s job, not the user’s.',
-    ], gate:'Nothing runs until the query is one standalone sentence. Ambiguity is refused before retrieval, never after.'},
-  2:{k:'Step 2 of 5 · Decompose & retrieve', t:'The pipeline fans the question out', list:[
-      '<b>5 standalone prompts</b>: per-fruit %DV · absolute amount · berries baseline · pomegranate–heart · berries–heart.',
-      '<b>16 candidate sentences</b> retrieve in parallel; gates reject 3 (relevance · support · no-hallucination) before the UI sees prose.',
-      'The decomposition <b>is</b> the document skeleton — the router renders it, it never invents it.',
-    ], gate:'A rejected sentence cannot render. The UI only ever sees gate-passing candidates.'},
-  3:{k:'Step 3 of 5 · The answer', t:'Same sentences — three rhetorics', extra:'dirs', list:[
-      '<b>A Outline</b> — the router grows one nesting level; cheapest change; reads as a tree.',
-      '<b>B Scaffold</b> — for/against/conditions; reads as a case; needs prompts typed for/against/condition/gap — a contract change.',
-      '<b>C Corpus</b> — selection is the product; deterministic rhetoric is gone.',
-      'Discard a sentence and watch the <b>headline and router re-derive</b> — they are functions of the kept set, they cannot contradict you.',
-    ], gate:'BLUF + router verdicts derive from the kept set. Discard anything; the document re-derives, never lies.'},
-  4:{k:'Step 4 of 5 · Compose', t:'Composing the truth, atom by atom', list:[
-      '<b>↻ Re-select</b> re-runs one prompt; alternatives are that prompt’s retrieved candidates — never regenerated prose.',
-      '<b>× Discard</b> is one tap, always undoable; the retrieval log keeps everything.',
-      '<b>Fill route 4</b> runs one prompt (P5); routes 1–3 stay pinned. If every candidate dies at the gates, the gap survives — honest absence, not fluent filler.',
-    ], gate:'There is no whole-answer regenerate verb anywhere in this UI. Only single-sentence re-selection and gap fill.'},
-  5:{k:'Step 5 of 5 · Take away', t:'Leave with the set, not the screen', list:[
-      'The brief carries <b>sentences, citations, offsets, open gaps</b> — citations travel with the user.',
-      'Export as <b>Markdown · PDF · Share</b>; the copy action is one tap.',
-      'The screen was scaffolding. What leaves is the kept set — nothing decorative, ever.',
-    ], gate:'Export contains exactly the kept set plus open gaps. No marketing copy, no summary prose.'},
+const NOTES = () => {
+  const s = SC();
+  const base = {
+    1:{k:'Step 1 of 5 · Ask', t:'The question, verbatim', list:[
+      'This is a real prompt — <b>run-ons, self-interruption, links, hedges and all</b>. The composer never edits it.',
+      'Decomposition (≤5 standalone prompts) happens <b>inside the pipeline</b>, not in your head — typos in, standalone prompts out.',
+      'Links in the query are resolved <b>before</b> retrieval; if the link is unreadable, that is a gate outcome, not a crash.',
+    ], gate:'The query is stored verbatim. Nothing about it is “cleaned up” before decomposition.'},
+    2:{k:'Step 2 of 5 · Decompose & retrieve', t:'The pipeline fans out', list:[
+      `<b>${s.prompts.length} decomposed prompts</b> — standalone, parallel, capped at five.`,
+      `<b>${s.retrieved} candidates retrieved</b>; gates reject before anything renders.`,
+      'A prompt that retrieves nothing scores a <b>gap</b>; it never substitutes fluent prose.',
+    ], gate:'A gate-rejected sentence cannot render. The UI only ever holds surviving IDs.'},
+    3:{k:'Step 3 of 5 · The answer', t: s.lane === 'map' ? 'The map is the answer' : s.lane === 'total-gap' ? 'Nothing survived — honestly' : 'Same sentences, three rhetorics', list: s.lane === 'map'
+      ? ['The curriculum question’s answer <b>is a tree</b> — keep the nodes you’ll do; the discarded shape leaves with you.', 'Export is the artifact: <b>Markdown tree + citations + the open gap</b>.', 'No “complete at one place” source exists — this is the honest assembly, labeled as such.']
+      : s.lane === 'total-gap'
+      ? ['Every candidate died at the gates — the screen shows <b>nothing</b>, with the counts and why.', 'The take-away action <b>disables itself</b> — there is no brief without a kept sentence.', 'Rephrase or <b>paste the interview text</b>; the pipeline retries honestly, never invents.']
+      : ['<b>A Outline</b> / <b>B Scaffold</b> / <b>C Corpus</b> — same kept set, three rhetorics; flip the switch above the document.', 'Discard any sentence; <b>BLUF and the router re-derive</b> — they cannot contradict you.', 'The contested block shows the seam <b>(carbon)</b>; the gap shows absence <b>(berries &amp; heart)</b>.'],
+      gate: s.lane === 'total-gap' ? 'Zero kept ⇒ zero rendered. The gates do not negotiate.' : 'BLUF + router verdicts derive from the kept set. Empty set ⇒ “Nothing kept”.'},
+    4:{k:'Step 4 of 5 · Compose', t:'Composing the truth, atom by atom', list:[
+      '<b>↻ Re-select</b> re-runs one prompt; alternates are that prompt’s retrieved candidates — never fresh prose.',
+      '<b>× Discard</b> is one tap, always undoable; sentinels mark the boundary in the log.',
+      '<b>Fill the gap</b> re-runs that prompt only — surviving sentences stay pinned; if the gates reject again, the gap survives.',
+    ], gate:'No whole-answer regenerate verb exists anywhere in this UI. Pinned routes never re-enter the pipeline.'},
+    5:{k:'Step 5 of 5 · Take away', t:'Leave with the set', list:[
+      'The brief carries <b>sentences, citations, offsets, and the open gap</b> — citations travel with you.',
+      'Export <b>Markdown · PDF · share</b>; one tap copies.',
+      'For the health scenario, the disclaimer rides with every export — <b>non-negotiable</b>.',
+    ], gate:'Export contains exactly the kept set + open gaps. No decoration, no summary prose.'},
+  };
+  return base;
 };
-
 function renderSteps(){
   $('#steps').innerHTML = STEPS.map(s => {
     const cls = s.n === state.step ? 'on' : (s.n < state.step ? 'done' : '');
@@ -443,16 +707,11 @@ function renderSteps(){
   }).join('');
 }
 function renderNotes(){
-  const n = NOTES[state.step];
+  const n = NOTES()[state.step];
   $('#noteKicker').textContent = n.k;
   $('#noteTitle').textContent = n.t;
   $('#noteList').innerHTML = n.list.map(li => `<li>${li}</li>`).join('');
   $('#noteGate').textContent = n.gate;
-  $('#noteExtra').innerHTML = n.extra === 'dirs' ? `<div class="dir-cards">
-    <div class="dir-card"><b>A — Indent tree.</b> Router + 1 level. Zero pipeline change.</div>
-    <div class="dir-card pending"><b>B — Argument scaffold.</b> Typed decomposition contract. <i>Your pick is pending — flip the switch above the document.</i></div>
-    <div class="dir-card"><b>C — Corpus-first.</b> Maximal user agency, weakest determinism.</div>
-  </div>` : '';
 }
 function goStep(n){
   state.step = n;
@@ -462,63 +721,75 @@ function goStep(n){
   renderSteps(); renderNotes();
   if (n === 5) renderBrief();
 }
+function setScenario(id){
+  state.scenarioId = id;
+  const s = SC();
+  S.sentences = JSON.parse(JSON.stringify(s.sentences || {}));
+  state.gapFilled = false; state.pick = 'both'; state.reselected = {}; state.reselecting = {}; state.totalGap = s.lane === 'total-gap';
+  $('#drillOpts').querySelectorAll('input[value="none"]').forEach(r => r.checked = true); state.drill = 'none';
+  gateCount = 0; $('#gates').innerHTML = ''; $('#gate-count').textContent = '0';
+  // ask screen
+  $('#askKicker').textContent = s.askKicker;
+  $('#askQuery').textContent = '“' + s.query + '”';
+  $('#askPlaceholder').innerHTML = s.query.slice(0, 120) + (s.query.length > 120 ? '…' : '') + '<span style="border-left:2px solid var(--blue60)">&nbsp;</span>';
+  $('#queryMiniText').textContent = s.query;
+  $('#runLabel').textContent = 'Query · ' + s.runTag;
+  $('#mastTag').textContent = 'selection · ' + s.runTag.split(' ')[1];
+  $$('#dirSeg button').forEach(b => b.classList.toggle('on', b.dataset.dir === 'B'));
+  state.dir = 'B';
+  $('#dirbar').style.visibility = s.dirs ? 'visible' : 'hidden';
+  setPhase('idle');
+  renderScenarioRail(); renderAnswer(); goStep(1);
+  gate('scenario → <b>' + s.id + '</b> · ' + s.lane + ' lane');
+}
+function renderScenarioRail(){
+  $('#scnList').innerHTML = Object.entries(SCENARIOS).map(([id, s]) =>
+    `<button class="scn${id === state.scenarioId ? ' on' : ''}" data-scn="${id}"><span class="scn-id">${s.id}</span><span class="scn-q">${s.label}</span></button>`
+  ).join('');
+}
 
 /* ============ document rendering ============ */
-const chipFor = id => S[id].chip ? `<span class="chip">${S[id].chip}</span>` : '';
+const chipOf = id => S.sentences[id].chip ? `<span class="chip">${S.sentences[id].chip}</span>` : '';
 
-function sentenceHTML(id, opts={}){
-  const s = S[id];
+function blufHTML(){
+  const s = SC();
+  if (s.lane === 'map') return `<div class="bluf" id="blufBlock"><div class="bluf-k"><span class="label" style="color:var(--gray70)">Bottom line</span><span class="provenance">Derived · compilation, not discovery</span></div><h3>${s.bluf()}</h3><p class="support">${s.support}</p></div>`;
+  const k = id => S.sentences[id] && S.sentences[id].kept;
+  const head = s.bluf(k);
+  return `<div class="bluf" id="blufBlock"><div class="bluf-k"><span class="label" style="color:var(--gray70)">Bottom line</span><span class="provenance">Derived, not generated · re-derives on keep/discard</span></div><h3>${head}</h3><p class="support">${s.support}</p></div>`;
+}
+function topBlockHTML(){
+  const s = SC();
+  if (s.top === 'link') return `<div class="link-stage">LINK · x.com/macropaperr/status/2118750020023566760 → <b>UNREADABLE</b> · 403 · JS/login required · 0 bytes extracted — answering from surrounding web only</div>`;
+  if (s.top === 'disclaimer') return `<div class="disclaimer"><b>NOT MEDICAL ADVICE.</b> This is general information about circadian rhythms. Anything about the tumor — timing, treatment, steroids, anticonvulsants — is your neuro-oncology team’s domain, not this answer’s.</div>`;
+  return '';
+}
+function sentenceHTML(id){
+  const s = S.sentences[id];
   if (state.reselecting[id] === 'busy') {
-    return `<div class="sentence reselecting" data-id="${id}"><div class="shimmer" style="height:15px;width:86%"></div><div class="shimmer" style="height:12px;width:55%"></div><div class="sent-foot"><span class="offset">RE-SELECTING ${id.toUpperCase()} · ONLY THIS PROMPT</span></div></div>`;
+    return `<div class="sentence reselecting" data-id="${id}"><div class="shimmer" style="height:13px;width:88%"></div><div class="shimmer" style="height:11px;width:52%"></div><div class="sent-foot"><span class="offset">RE-SELECTING ${id.toUpperCase()} · ONLY THIS PROMPT</span></div></div>`;
   }
   const dim = s.kept ? '' : ' dim';
   const re = state.reselected[id];
-  const body = re ? ALTS[id].text : s.text;
-  const src = re ? ALTS[id].src : s.src;
-  const off = re ? ALTS[id].offset : s.offset;
-  return `<div class="sentence${dim}" data-id="${id}"><p>${body}${chipFor(id)}</p>
+  const body = re ? SC().alts[id].text : s.text;
+  const src = re ? SC().alts[id].src : s.src;
+  const off = re ? SC().alts[id].offset : s.offset;
+  return `<div class="sentence${dim}" data-id="${id}"><p>${body}${chipOf(id)}</p>
     <div class="sent-foot"><span class="offset">${src} · ${off}${re ? ' · RE-SELECTED' : ''}</span>
       <span class="sent-actions">
-        <button class="act" data-act="reselect" data-id="${id}" aria-label="Re-select this sentence">↻ Re-select</button>
-        <button class="act danger" data-act="discard" data-id="${id}" aria-label="${s.kept ? 'Discard' : 'Restore'} this sentence">${s.kept ? '× Discard' : '↩ Restore'}</button>
+        <button class="act" data-act="reselect" data-id="${id}">↻ Re-select</button>
+        <button class="act danger" data-act="discard" data-id="${id}">${s.kept ? '× Discard' : '↩ Restore'}</button>
       </span></div>
   </div>`;
 }
-
-function blufHTML(){
-  const k1 = S.s1.kept, k2 = S.s2.kept, k3 = S.s3.kept, k4 = state.gapFilled && S.s4.kept;
-  let head = 'Strawberries per 100 g; pomegranate per fruit.';
-  if (k1 && k2) head = 'Strawberries win per 100 g; per fruit, pomegranate is 28% DV in one sitting.';
-  else if (k1 && !k2) head = 'Pomegranate alone kept — 25.5 mg · 28% DV per fruit.';
-  else if (!k1 && k2) head = 'Strawberries alone kept — ≈ 59 mg per 100 g.';
-  else head = 'Nothing kept — rebuild the answer atom by atom.';
-  return `<div class="bluf" id="blufBlock"><div class="bluf-k"><span class="label" style="color:var(--gray70)">Bottom line</span><span class="provenance">Derived, not generated · re-derives on keep/discard</span></div><h3>${head}</h3><p class="support">Warrant — %DV is the like-for-like yardstick; raw mg/mcg are not comparable.</p></div>`;
-}
-
-function routerHTML(){
-  const ok = '<svg class="route-state" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.2" fill="#24a148"/><path d="M5.2 9.4 8 12l4.8-5.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const warn = '<svg class="route-state" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.6 17 16H1z" fill="#f1c21b"/><rect x="8.35" y="6.4" width="1.3" height="4.2" fill="#161616"/><rect x="8.35" y="12" width="1.3" height="1.3" fill="#161616"/></svg>';
-  const row = (num, anchor, q, v, glyph) => `<button class="route" data-anchor="${anchor}"><span class="route-id">R${num}</span><span class="route-body"><span class="route-q">${q}</span><span class="route-v">${v}</span></span>${glyph}</button>`;
-  const gapV = state.gapFilled
-    ? `<span style="color:var(--gray100)">Qualified — withheld by design</span>`
-    : `<span style="color:var(--red60)">Not answered</span> — 2 candidates failed the gates`;
-  const answered = [S.s1.kept, S.s2.kept, S.s3.kept, state.gapFilled].filter(Boolean).length;
-  return `<div class="router-wrap" role="navigation" aria-label="Decision router">
-    <div class="router-head"><span class="label" style="color:var(--gray70)">Decision router</span><span class="router-foot" style="border:0;padding:0">${answered} of 4 answered</span></div>
-    ${row(1,'s1','Per fruit (250 g) — which wins?', S.s1.kept ? 'Pomegranate · C 25.5 mg · 28% DV' : 'Discarded by you', S.s1.kept ? ok : warn)}
-    ${row(2,'s2','Absolute amount, per 100 g — winner?', S.s2.kept ? 'Strawberries ≈ 59 mg vs 10.2 mg' : 'Discarded by you', S.s2.kept ? ok : warn)}
-    ${row(3,'s3','Pomegranate — heart evidence?', S.s3.kept ? 'Signal, not proof (BP, underpowered)' : 'Discarded by you', S.s3.kept ? ok : warn)}
-    ${row(4,'gap','Berries — heart evidence?', gapV, state.gapFilled ? ok : warn)}
-    <div class="router-foot">Tap a route to jump · every route answered or marked missing</div>
-  </div>`;
-}
-
 function contestedHTML(){
-  const struckA = state.pick === 'b' ? ' struck' : '';
-  const struckB = state.pick === 'a' ? ' struck' : '';
+  const c = SC().contest;
+  if (!c) return '';
+  const strA = state.pick === 'b' ? ' struck' : '';
+  const strB = state.pick === 'a' ? ' struck' : '';
   return `<div class="contest" data-anchor="contest">
-    <div class="contest-row${struckA}"><span class="src">Source A</span><p>“Pomegranate is a high-C food — 28% DV per fruit.”<span class="chip">1</span></p></div>
-    <div class="contest-row${struckB}"><span class="src">Source B</span><p>“Per 100 g it carries 10.2 mg — low-C.”<span class="chip">2</span></p></div>
+    <div class="contest-row${strA}"><span class="src">Option A</span><p>${c.a}<span class="chip">${c.chipA}</span></p></div>
+    <div class="contest-row${strB}"><span class="src">Option B</span><p>${c.b}<span class="chip">${c.chipB}</span></p></div>
     <div class="contest-foot">
       <button class="btn-mini ${state.pick==='both'?'on':''}" data-pick="both">Keep both</button>
       <button class="btn-mini ${state.pick==='a'?'on':''}" data-pick="a">Pick A</button>
@@ -526,62 +797,117 @@ function contestedHTML(){
     </div>
   </div>`;
 }
-
 function gapHTML(){
+  const s = SC();
   if (state.gapFilled) {
-    return `<div class="gap-qualified" data-anchor="gap"><span class="label" style="color:var(--gray70)">Gap · qualified — withheld by design</span><p style="margin:0;font-size:10px;line-height:14px;letter-spacing:.16px;color:var(--gray70)">${S.s4.text}<span class="chip">4</span></p>
-      <div class="sent-foot"><span class="offset">${S.s4.src} · ${S.s4.offset}</span><span class="sent-actions"><button class="act" data-act="reselect" data-id="s4">↻ Re-select</button><button class="act danger" data-act="discard" data-id="s4">${S.s4.kept ? '× Discard' : '↩ Restore'}</button></span></div>
+    return `<div class="gap-qualified" data-anchor="gap"><span class="label" style="color:var(--gray70)">${s.gap.label} · qualified — withheld by design</span><p style="margin:0;font-size:10px;line-height:14px;letter-spacing:.16px;color:var(--gray70)">${s.sentences.s4 ? s.sentences.s4.text : ''}<span class="chip">4</span></p>
+      <div class="sent-foot"><span class="offset">${s.sentences.s4 ? s.sentences.s4.src : ''} · ${s.sentences.s4 ? s.sentences.s4.offset : ''}</span><span class="sent-actions"><button class="act" data-act="reselect" data-id="s4">↻ Re-select</button><button class="act danger" data-act="discard" data-id="s4">${s.sentences.s4 && s.sentences.s4.kept ? '× Discard' : '↩ Restore'}</button></span></div>
     </div>`;
   }
-  return `<div class="gapbox" data-anchor="gap"><span class="label" style="color:var(--red60)">Gap · berries &amp; heart</span><p><b>No sentence survived the gates</b> — 2 candidates rejected on relevance and support. Verdict withheld, not invented.</p><button class="btn-primary" id="fillGap">Fill route 4</button><span class="gap-note">Runs P5 only · routes 1–3 pinned</span></div>`;
+  return `<div class="gapbox" data-anchor="gap"><span class="label" style="color:var(--red60)">${s.gap.label}</span><p><b>No sentence survived the gates</b> — ${s.gap.rejected}. Verdict withheld, not invented.</p><button class="btn-primary" id="fillGap">Fill this route</button><span class="gap-note">${s.gap.note}</span></div>`;
 }
-
-function warHTML(){ return `<p style="margin:0;font-size:9px;line-height:13px;letter-spacing:.16px;color:var(--gray60)"><b style="color:var(--gray100)">Warrant</b> — %DV is the like-for-like yardstick; raw mg/mcg are not comparable.</p>`; }
+function routerHTML(){
+  const s = SC();
+  const ok = '<svg class="route-state" width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.2" fill="#24a148"/><path d="M5.2 9.4 8 12l4.8-5.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const warn = '<svg class="route-state" width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.6 17 16H1z" fill="#f1c21b"/><rect x="8.35" y="6.4" width="1.3" height="4.2" fill="#161616"/><rect x="8.35" y="12" width="1.3" height="1.3" fill="#161616"/></svg>';
+  const row = (r) => {
+    const on = r.on();
+    const v = r.v === 'gap'
+      ? (state.gapFilled ? '<span style="color:var(--gray100)">Qualified — withheld by design</span>' : '<span style="color:var(--red60)">Not answered</span> — candidates failed the gates')
+      : r.v();
+    return `<button class="route" data-anchor="${r.anchor}"><span class="route-id">R${r.num}</span><span class="route-body"><span class="route-q">${r.q}</span><span class="route-v">${v}</span></span>${on ? ok : warn}</button>`;
+  };
+  const answered = s.router.filter(r => r.on()).length;
+  return `<div class="router-wrap" role="navigation" aria-label="Decision router">
+    <div class="router-head"><span class="label" style="color:var(--gray70)">Decision router</span><span class="router-foot" style="border:0;padding:0">${answered} of ${s.router.length} answered</span></div>
+    ${s.router.map(row).join('')}
+    <div class="router-foot">Tap a route to jump · answered or marked missing</div>
+  </div>`;
+}
+function mapHTML(){
+  const s = SC();
+  const rows = s.map.map(g => `<div><div class="map-group-label">${g.group}</div>${g.items.map(it => `<div class="map-item${it.kept ? '' : ' off'}" data-map="${it.id}"><button class="check" aria-label="Keep or drop">✓</button><div><p>${it.text}<span class="chip">${it.chip}</span></p></div></div>`).join('')}</div>`).join('<div style="height:2px"></div>');
+  return `<div class="map-tree">${rows}</div>`;
+}
+function emptySlotHTML(){
+  const s = SC();
+  return `<div class="empty-slot"><span class="mono" style="font-family:var(--mono);font-size:8px;letter-spacing:.8px;color:var(--warn);text-transform:uppercase">0 survived · run ${s.runTag.split('#')[1]}</span>
+    <h4>No sentence earned the right to render.</h4>
+    <p>${s.retrieved} candidates were retrieved across the decomposed prompts. Every one failed relevance, support, or parsing. The honest answer is nothing — not silence with decoration.</p>
+    <div class="mono-block">P3 “proclaimed” — string absent from every source<br>P1 favorite color — no interview contains it<br>P5 Wikidata — property does not exist<br>verdict withheld, not invented</div>
+    <div class="sent-actions"><button class="act" id="rephrase">Edit the question</button><button class="act" id="runAgain">Run again</button></div></div>`;
+}
 
 function renderAnswer(){
-  const d = state.dir;
-  let html = blufHTML();
-  if (d === 'A') {
-    html += routerHTML();
-    html += `<div class="sec-head"><span class="label" style="color:var(--gray100)">R1 · Per fruit — the pomegranate side</span></div>` + sentenceHTML('s1');
-    html += `<div class="sec-head"><span class="label" style="color:var(--gray100)">R2 · Per 100 g — the berries side</span></div>` + sentenceHTML('s2');
-    html += `<div class="sec-head"><span class="label" style="color:var(--gray100)">R3 · Pomegranate &amp; heart</span></div>` + sentenceHTML('s3') + contestedHTML();
+  const s = SC();
+  let html = topBlockHTML();
+  if (s.lane === 'map') {
+    html += blufHTML();
+    html += `<div class="sec-head"><span class="label" style="color:var(--gray100)">The map · your syllabus</span></div>` + mapHTML();
     html += gapHTML();
-    html += warHTML();
-  } else if (d === 'B') {
-    html += routerHTML();
-    html += `<div class="sec-head"><span class="label" style="color:var(--blue70)">For pomegranate</span></div>` + sentenceHTML('s1');
-    html += `<div class="sec-head"><span class="label" style="color:var(--red60)">For berries</span></div>` + sentenceHTML('s2');
-    html += `<div class="sec-head"><span class="label" style="color:var(--gray100)">Conditions · when each wins</span></div>` + sentenceHTML('s3') + contestedHTML() + warHTML();
-    html += gapHTML();
-  } else { // C — corpus
-    const card = id => `<div class="card ${S[id].kept?'checked':''}"><button class="check" data-act="discard" data-id="${id}" aria-label="${S[id].kept?'Discard':'Restore'}">✓</button><p>${state.reselected[id] ? ALTS[id].text : S[id].text}${chipFor(id)}</p></div>`;
-    html += `<span class="label">Candidates · tap to keep / discard</span>`;
-    html += card('s1') + card('s2') + card('s3');
-    if (state.gapFilled) html += card('s4');
-    html += contestedHTML() + gapHTML();
-    html += `<div class="composebar"><b>KEPT ${keptN()}</b><span style="font-size:9px;opacity:.75">${state.gapFilled ? 'gap filled · qualified' : '1 gap open · berries & heart'}</span><button class="compose-btn" id="composeFromDoc">Compose brief ▸</button></div>`;
+  } else if (s.lane === 'total-gap') {
+    html += emptySlotHTML();
+    html += `<div class="sent-foot" style="border-top:1px solid var(--gray20);padding-top:6px"><span class="offset">retrieved · discogs (5) · interviews (2) · wikidata (1) — all rejected</span></div>`;
+  } else {
+    html += blufHTML();
+    if (state.dir === 'A') {
+      html += routerHTML();
+      for (const sec of s.sectionsA) html += `<div class="sec-head"><span class="label" style="color:var(--gray100)">${sec.label}</span></div>` + sec.ids.map(sentenceHTML).join('') + (sec.label.startsWith('R3') && s.contest ? contestedHTML() : '');
+      html += gapHTML();
+    } else if (state.dir === 'B') {
+      html += routerHTML();
+      for (const g of s.groups) {
+        if (g.withheld) {
+          html += `<div class="sec-head"><span class="label" style="color:${g.color}">${g.label}</span></div>`;
+          if (g.ids.length === 0) html += sentenceHTML('s4').replace('reselect', 'reselect').replace(/↻ Re-select/, '↻ Re-select');
+          else html += g.ids.map(sentenceHTML).join('');
+          continue;
+        }
+        html += `<div class="sec-head"><span class="label" style="color:${g.color}">${g.label}</span></div>` + g.ids.map(sentenceHTML).join('');
+      }
+      if (s.contest) html += contestedHTML();
+      html += gapHTML();
+    } else { // C
+      html += `<span class="label">Candidates · tap to keep / discard</span>`;
+      for (const id of ['s1','s2','s3','s4']) if (S.sentences[id]) html += `<div class="card ${S.sentences[id].kept?'checked':''}"><button class="check" data-act="discard" data-id="${id}">✓</button><p>${state.reselected[id] ? (SC().alts && SC().alts[id] ? SC().alts[id].text : S.sentences[id].text) : S.sentences[id].text}<span class="chip">${S.sentences[id].chip}</span></p></div>`;
+      if (s.contest) html += contestedHTML();
+      html += `<div class="composebar"><b>KEPT ${keptN()}</b><span style="font-size:8.5px;opacity:.75">${state.gapFilled ? 'gap filled · qualified' : '1 gap open · verdict withheld'}</span><button class="compose-btn" id="composeFromDoc">Compose brief ▸</button></div>`;
+    }
   }
   $('#docInner').innerHTML = html;
-  $('#tallyCount').textContent = 'Kept ' + keptN();
-  $('#tallyDetail').textContent = `${keptN()} sentence${keptN()===1?'':'s'} · ${state.gapFilled ? 'gap filled (qualified)' : '1 gap open'}`;
+  const total = Object.keys(S.sentences).filter(id => !S.sentences[id].gapfill || state.gapFilled).length || (s.map ? s.map.reduce((a,g)=>a+g.items.length,0) : 0);
+  $('#tallyCount').textContent = s.lane === 'map' ? 'Map · ' + s.map.reduce((a,g)=>a+g.items.filter(i=>i.kept).length,0) + ' kept' : 'Kept ' + keptN();
+  $('#tallyDetail').textContent = s.lane === 'map' ? 'nodes selected · gap open' : (state.gapFilled ? '1 gap filled (qualified)' : '1 gap open · withheld');
 }
-
-/* ============ sheet + brief ============ */
 function renderSheet(){
-  const rows = keptIds().map(id => `<div class="sheet-row"><p>${state.reselected[id] ? ALTS[id].text : S[id].text}<span class="chip">${S[id].chip}</span><br><span class="offset">${S[id].src} · ${state.reselected[id] ? ALTS[id].offset : S[id].offset}</span></p><button class="act danger" data-act="discard" data-id="${id}">× Remove</button></div>`).join('');
-  const gapRow = state.gapFilled
-    ? `<div class="sheet-row"><p>${S.s4.text}<span class="chip">4</span><br><span class="offset">QUALIFIED — verdict withheld by design</span></p></div>`
-    : `<div class="sheet-row"><p style="color:var(--gray50)"><b style="color:var(--red60)">GAP · Berries &amp; heart</b> — verdict withheld: no sentence survived the gates.</p></div>`;
-  $('#sheetBody').innerHTML = rows + gapRow;
+  const s = SC();
+  let rows = '';
+  if (s.lane === 'map') {
+    rows = s.map.flatMap(g => g.items.filter(i => i.kept).map(i => `<div class="sheet-row"><p>${i.text}<span class="chip">${i.chip}</span><br><span class="offset">${i.src} · ${i.offset}</span></p><button class="act danger" data-maptoggle="${i.id}">× Remove</button></div>`)).join('');
+  } else {
+    rows = keptIds().map(id => `<div class="sheet-row"><p>${state.reselected[id] && SC().alts && SC().alts[id] ? SC().alts[id].text : S.sentences[id].text}<span class="chip">${S.sentences[id].chip}</span><br><span class="offset">${S.sentences[id].src} · ${state.reselected[id] && SC().alts && SC().alts[id] ? SC().alts[id].offset : S.sentences[id].offset}</span></p><button class="act danger" data-act="discard" data-id="${id}">× Remove</button></div>`).join('');
+  }
+  const gapRow = (state.gapFilled && S.sentences.s4)
+    ? `<div class="sheet-row"><p>${S.sentences.s4.text}<span class="chip">4</span><br><span class="offset">QUALIFIED — verdict withheld by design</span></p></div>`
+    : `<div class="sheet-row"><p style="color:var(--gray50)"><b style="color:var(--red60)">GAP</b> — ${s.gap.label}: verdict withheld; no surviving sentence.</p></div>`;
+  $('#sheetBody').innerHTML = rows + gapRow + (s.top === 'disclaimer' ? '<div class="disclaimer"><b>NOT MEDICAL ADVICE.</b> These sentences describe associations in published cohorts. They are not treatment guidance and travel with every export.</div>' : '');
+  $('#sheetTitle').textContent = 'Take away · ' + s.runTag;
 }
 function renderBrief(){
-  const lines = ['RUN #4418 · COMPOSED BRIEF · SENTENCE SELECTION', ''];
-  lines.push('Q: Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?');
-  lines.push('');
-  keptIds().forEach(id => { lines.push(`- ${state.reselected[id] ? ALTS[id].text : S[id].text} [${S[id].chip}] (${S[id].src})`); });
-  if (!state.gapFilled) lines.push('- GAP · Berries & heart — verdict withheld; no sentence survived the gates.');
-  else lines.push(`- Qualified · Berries & heart — verdict withheld by design. [4]`);
+  const s = SC();
+  const lines = ['RUN ' + s.runTag.split('#')[1] + ' · COMPOSED BRIEF · SENTENCE SELECTION', '', 'Q: ' + s.query, ''];
+  if (s.lane === 'map') {
+    s.map.forEach(g => { lines.push(g.group.toUpperCase()); g.items.filter(i => i.kept).forEach(i => lines.push(`- ${i.text} [${i.chip}] (${i.src})`)); lines.push(''); });
+    lines.push('- GAP · difficulty ordering across sources — verdict withheld.');
+  } else if (s.lane === 'total-gap') {
+    lines.push('- GAP · every route — 9 retrieved, 0 survived, nothing selected.', '- Rephrase to continue: e.g. “Juan Atkins albums — list via Discogs”.');
+  } else {
+    keptIds().forEach(id => lines.push(`- ${state.reselected[id] && SC().alts && SC().alts[id] ? SC().alts[id].text : S.sentences[id].text} [${S.sentences[id].chip}] (${S.sentences[id].src})`));
+    if (!state.gapFilled) lines.push('- GAP · ' + s.gap.label + ' — verdict withheld; no sentence survived the gates.');
+    else lines.push('- Qualified · ' + s.gap.label + ' — verdict withheld by design. [4]');
+    if (s.top === 'disclaimer') lines.push('', 'NOT MEDICAL ADVICE. General information only; your neuro-oncology team owns tumor decisions.');
+    if (s.top === 'link') lines.push('', 'The linked x.com post was unreadable from here — its specific claims are not represented.');
+  }
   lines.push('', 'Citations and offsets travel with every sentence. Nothing here was written by a model.');
   $('#briefDoc').textContent = lines.join('\n');
 }
@@ -601,50 +927,62 @@ function hideToast(){ $('#toast').classList.remove('show'); }
 
 /* ============ interactions ============ */
 document.addEventListener('click', e => {
+  const scn = e.target.closest('[data-scn]');
+  if (scn){ setScenario(scn.dataset.scn); return; }
   const stepBtn = e.target.closest('[data-step]');
   if (stepBtn){ goStep(+stepBtn.dataset.step); return; }
-
   const dirBtn = e.target.closest('#dirSeg button');
-  if (dirBtn){ state.dir = dirBtn.dataset.dir; $$('#dirSeg button').forEach(b => b.classList.toggle('on', b === dirBtn)); renderAnswer(); gate(`render → <b>${state.dir}</b> · same kept set`); return; }
+  if (dirBtn){ state.dir = dirBtn.dataset.dir; $$('#dirSeg button').forEach(b => b.classList.toggle('on', b === dirBtn)); renderAnswer(); gate('render → <b>' + state.dir + '</b> · same kept set'); return; }
 
   const act = e.target.closest('[data-act]');
   if (act){
-    const id = act.dataset.id;
-    const kind = act.dataset.act;
+    const id = act.dataset.id, kind = act.dataset.act;
     if (kind === 'discard'){
-      const wasKept = S[id].kept;
-      S[id].kept = !wasKept;
+      const wasKept = S.sentences[id].kept;
+      S.sentences[id].kept = !wasKept;
       renderAnswer();
-      if (wasKept) toast(`Sentence ${id.toUpperCase()} discarded`, 'Undo', () => { S[id].kept = true; renderAnswer(); });
-      else toast(`Sentence ${id.toUpperCase()} restored`);
-      gate(`${wasKept ? 'discard' : 'restore'} ${id} → bluf+router <b>re-derived</b>`);
+      toast(wasKept ? ('Sentence ' + id.toUpperCase() + ' discarded') : ('Sentence ' + id.toUpperCase() + ' restored'), wasKept ? 'Undo' : null, wasKept ? (() => { S.sentences[id].kept = true; renderAnswer(); }) : null);
+      gate((wasKept ? 'discard ' : 'restore ') + id + ' → bluf+router <b>re-derived</b>');
     } else if (kind === 'reselect'){
+      if (!(SC().alts && SC().alts[id])) { toast('No alternates retrieved for this prompt'); return; }
       state.reselecting[id] = 'busy';
       renderAnswer();
-      gate(`re-select ${id} · P-${id.slice(1)} only · other routes <b>pinned</b>`);
+      gate('re-select ' + id + ' · this prompt only · others <b>pinned</b>');
       setTimeout(() => {
         delete state.reselecting[id];
         state.reselected[id] = !state.reselected[id];
         renderAnswer();
-        $('#blufBlock') && $('#blufBlock').classList.add('pulse');
-        gate(`re-select ${id} → candidate gates <b class="ok">pass</b> · bluf re-derived`);
+        const b = $('#blufBlock'); if (b) b.classList.add('pulse');
+        gate('re-select ' + id + ' → candidate gates <b class="ok">pass</b> · bluf re-derived');
       }, 1300);
     }
     return;
   }
 
-  const pickBtn = e.target.closest('[data-pick]');
-  if (pickBtn){ state.pick = pickBtn.dataset.pick; renderAnswer(); gate(`contest → <b>${state.pick}</b> · seam shown, not hidden`); return; }
+  const mapToggle = e.target.closest('[data-maptoggle]') || e.target.closest('.map-item .check');
+  if (mapToggle){
+    const host = mapToggle.closest('[data-map]');
+    const mid = host ? host.dataset.map : mapToggle.dataset.maptoggle;
+    const s = SC();
+    s.map.forEach(g => g.items.forEach(i => { if (i.id === mid) i.kept = !i.kept; }));
+    renderAnswer(); renderSheet();
+    gate('map ' + (mid || '') + ' → toggled · export re-derived');
+    return;
+  }
 
-  if (e.target.closest('#fillGap')){
-    const btn = e.target.closest('#fillGap');
-    btn.textContent = 'Filling route 4…'; btn.disabled = true;
-    gate('fill R4/P5 · P5 only · routes 1–3 <b>pinned</b>');
+  const pickBtn = e.target.closest('[data-pick]');
+  if (pickBtn){ state.pick = pickBtn.dataset.pick; renderAnswer(); gate('contest seam → <b>' + state.pick + '</b>'); return; }
+
+  const fillBtn = e.target.closest('#fillGap');
+  if (fillBtn){
+    fillBtn.textContent = 'Filling…'; fillBtn.disabled = true;
+    const s = SC();
+    gate('fill · ' + s.id + ' gap prompt only · kept routes <b>pinned</b>');
     setTimeout(() => {
-      state.gapFilled = true; S.s4.kept = true;
-      renderAnswer();
-      toast('Route 4 filled — qualified sentence kept', 'Undo', () => { state.gapFilled = false; S.s4.kept = false; renderAnswer(); });
-      gate('fill R4/P5 → candidates gates <b class="ok">pass ×1</b> · 1 kept (qualified)');
+      state.gapFilled = true; if (S.sentences.s4) S.sentences.s4.kept = true;
+      renderAnswer(); renderSheet();
+      toast('Route filled — qualified sentence kept', 'Undo', () => { state.gapFilled = false; if (S.sentences.s4) S.sentences.s4.kept = false; renderAnswer(); renderSheet(); });
+      gate('fill → candidates gates <b class="ok">pass ×1</b> · verdict withheld by design');
     }, 1900);
     return;
   }
@@ -658,78 +996,109 @@ document.addEventListener('click', e => {
 
   if (e.target.closest('#openSheet') || e.target.closest('#composeFromDoc')){ renderSheet(); $('#sheet').classList.add('open'); return; }
   if (e.target.closest('#closeSheet')){ $('#sheet').classList.remove('open'); return; }
-  if (e.target.closest('#composeBrief')){ $('#sheet').classList.remove('open'); goStep(5); gate('export → composed brief · kept set only'); return; }
-  if (e.target.closest('.export-btn[data-fmt]')){
-    toast(e.target.closest('.export-btn').dataset.fmt + ' drafted from the kept set');
-    return;
-  }
+  if (e.target.closest('#composeBrief')){ $('#sheet').classList.remove('open'); goStep(5); gate('export → brief · kept set only'); return; }
+  if (e.target.closest('.export-btn[data-fmt]')){ toast(e.target.closest('.export-btn').dataset.fmt + ' drafted from the kept set'); return; }
   if (e.target.closest('#copyBrief')){ copyText($('#briefDoc').textContent, 'Brief copied to clipboard'); return; }
-  if (e.target.closest('#copyQuery')){ copyText('Which has more vitamin C — pomegranate or berries — and is either meaningful for heart health?', 'Query copied'); return; }
+  if (e.target.closest('#copyQuery')){ copyText(SC().query, 'Query copied verbatim'); return; }
   if (e.target.closest('#backToAnswer')){ goStep(3); return; }
-  if (e.target.closest('#reset')){ resetScenario(); return; }
+  if (e.target.closest('#reset')){ setScenario(state.scenarioId); return; }
   if (e.target.closest('#sendBtn')){ startWork(); return; }
+  if (e.target.closest('#rephrase')){ goStep(1); toast('Question restored for editing'); return; }
+  if (e.target.closest('#runAgain')){ goStep(2); startWork(); return; }
 });
 
 function copyText(text, okMsg){
   const done = () => toast(okMsg);
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
-  else done();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done); else done();
 }
 
-/* ============ staged pipeline animation ============ */
+/* drill radios */
+$('#drillOpts').addEventListener('change', e => {
+  state.drill = e.target.value;
+  gate('failure drill → <b class="inj">' + state.drill.toUpperCase() + '</b> injected');
+});
+
+/* ============ staged pipeline ============ */
 function startWork(){
   goStep(2);
-  $$('.prompt-chip').forEach(c => c.classList.remove('show'));
-  $('#retrieveCount').textContent = 'Retrieved 0 / 16';
-  $('#gateStatus').textContent = 'Gates: pending';
-  $('#workBar').style.width = '4%';
-  $('#stampPass').classList.remove('show');
-  gate('submit · one standalone sentence');
-  const chips = $$('.prompt-chip');
-  chips.forEach((c, i) => setTimeout(() => { c.classList.add('show'); gate(`decompose → <b>P${i+1}</b> · standalone`); }, 350 + i * 260));
+  const s = SC();
+  const drill = state.drill;
+  setPhase('decompose');
+  let work = '<span class="work-title">Decomposing “' + s.query.slice(0, 64) + (s.query.length > 64 ? '…' : '') + '”…</span>';
+  if (s.top === 'link' || drill === 'link') work += '<div class="link-stage">LINK · x.com/macropaperr/status/2118750020023566760 → <b>UNREADABLE</b> · 403 · JS/login required · surrounding retrieval proceeds</div>';
+  work += '<div class="prompt-chip" data-i="0"><span class="pid">P1</span><p>' + s.prompts[0] + '</p></div>';
+  work += '<div class="prompt-chip" data-i="1"><span class="pid">P2</span><p>' + s.prompts[1] + '</p></div>';
+  work += '<div class="prompt-chip" data-i="2"><span class="pid">P3</span><p>' + s.prompts[2] + '</p></div>';
+  work += '<div class="prompt-chip" data-i="3"><span class="pid">P4</span><p>' + s.prompts[3] + '</p></div>';
+  work += '<div class="prompt-chip" data-i="4"><span class="pid">P5</span><p>' + s.prompts[4] + '</p></div>';
+  work += '<div class="counter"><span id="retrieveCount">Retrieved 0 / ' + s.retrieved + '</span><span id="gateStatus">Gates: pending</span></div>';
+  work += '<div class="work-bar"><i id="workBar"></i></div><span class="stamp" id="stampPass"></span>';
+  $('#workWrap').innerHTML = work;
+
+  gate('submit · ' + s.id + (drill !== 'none' ? ' · <b class="inj">DRILL: ' + drill.toUpperCase() + '</b>' : ''));
+  const chips = $$('#workWrap .prompt-chip');
+  chips.forEach((c, i) => setTimeout(() => { c.classList.add('show'); gate('decompose → <b>P' + (i+1) + '</b>'); }, 300 + i * 230));
+
+  if (drill === 'total'){
+    setTimeout(() => {
+      setPhase('gate', true);
+      $('#retrieveCount').textContent = 'Retrieved ' + s.retrieved + ' / ' + s.retrieved;
+      $('#gateStatus').textContent = 'Gates: 0 pass · all rejected';
+      $('#workBar').style.width = '100%';
+      const st = $('#stampPass'); st.textContent = 'All gates die — verdict withheld'; st.classList.add('fail','show');
+      gate('gates → <b class="inj">ALL DIE</b> · relevance · support · parse');
+      setTimeout(() => { setPhase('done', true); goStep(3); renderAnswer(); }, 900);
+    }, 1500);
+    return;
+  }
+
   let n = 0;
+  const step = () => Math.max(1, Math.round(s.retrieved / 12));
   const tick = setInterval(() => {
-    n += 2; if (n >= 16){ n = 16; clearInterval(tick); }
-    $('#retrieveCount').textContent = 'Retrieved ' + n + ' / 16';
-    $('#workBar').style.width = (4 + (n / 16) * 70) + '%';
-    if (n === 16){
-      gate('retrieve → <b>16</b> candidates · exa+tavily · parallel');
+    n += step(); if (n >= s.retrieved){ n = s.retrieved; clearInterval(tick); }
+    $('#retrieveCount').textContent = 'Retrieved ' + n + ' / ' + s.retrieved;
+    $('#workBar').style.width = (4 + (n / s.retrieved) * 70) + '%';
+    if (n === s.retrieved){
+      setPhase('retrieve');
+      gate('retrieve → <b>' + s.retrieved + '</b> candidates · parallel');
       $('#gateStatus').textContent = 'Gates: running…';
       setTimeout(() => {
-        $('#gateStatus').textContent = 'Gates: 3 pass · 1 reject · 1 gap';
+        setPhase('gate');
         $('#workBar').style.width = '100%';
-        $('#stampPass').classList.add('show');
-        gate('gates → <b class="ok">3 pass</b> · <b class="warn">1 reject</b> (relevance) · <b class="warn">1 gap</b> (berries &amp; heart)');
-        setTimeout(() => goStep(3), 900);
-      }, 750);
+        const st = $('#stampPass');
+        if (drill === 'partial'){
+          chips[4].classList.add('dead');
+          chips[4].innerHTML = '<span class="pid">P5</span><p>' + s.prompts[4] + ' <b style="color:var(--warn)">· rejected at gates</b></p>';
+          $('#gateStatus').textContent = 'Gates: partial · 1 dead';
+          st.textContent = 'One prompt dies — routes degrade to gaps'; st.style.color = '#b45309';
+          gate('gates → <b class="inj">partial failure</b> · P5 rejected · survivors pinned');
+          setTimeout(() => { setPhase('done'); goStep(3); renderAnswer(); }, 1000);
+          return;
+        }
+        if (s.lane === 'total-gap'){
+          $('#gateStatus').textContent = 'Gates: 0 pass · 5 rejected';
+          st.textContent = 'All gates die — verdict withheld'; st.classList.add('show'); st.style.color = '#b45309';
+          gate('gates → <b class="ok">0 pass</b> · verdict withheld');
+          setTimeout(() => { setPhase('done', true); goStep(3); renderAnswer(); }, 1100);
+          return;
+        }
+        $('#gateStatus').textContent = 'Gates: ' + s.gates.pass + ' pass · ' + s.gates.reject + ' reject · ' + s.gates.gap + ' gap';
+        st.innerHTML = s.initGates; st.classList.add('show');
+        gate(s.initGates);
+        setTimeout(() => { setPhase('done'); goStep(3); renderAnswer(); }, 900);
+      }, 700);
     }
-  }, 110);
-}
-
-function resetScenario(){
-  S.s1.kept = S.s2.kept = S.s3.kept = true; S.s4.kept = false;
-  state.gapFilled = false; state.pick = 'both'; state.reselected = {}; state.reselecting = {}; gateCount = 0;
-  Object.keys(S).forEach(id => delete state.reselecting[id]);
-  $('#gates').innerHTML = ''; $('#gate-count').textContent = '0';
-  $$('#dirSeg button').forEach(b => b.classList.toggle('on', b.dataset.dir === 'B'));
-  state.dir = 'B';
-  renderAnswer();
-  goStep(1);
+  }, 90);
 }
 
 /* ============ init ============ */
-renderSteps(); renderNotes(); renderAnswer();
-/* deep-link: #step=2|3|4|5&dir=A|B|C — for review screenshots */
+setScenario('pomegranate');
+/* deep links for review: ?scn=carbon|gfe|mobbin|linkq|sleepq|atkins&step=3&dir=A */
 (function(){
-  const h = new URLSearchParams(location.hash.replace(/^#/,''));
-  const dir = h.get('dir');
-  if (dir && ['A','B','C'].includes(dir)) {
-    state.dir = dir;
-    $$('#dirSeg button').forEach(b => b.classList.toggle('on', b.dataset.dir === dir));
-    renderAnswer();
-  }
-  const step = +h.get('step') || 1;
-  if (step === 2) startWork(); else if (step > 1 && step <= 5) goStep(step);
+  const h = new URLSearchParams(location.search);
+  const scn = h.get('scn'); if (scn && SCENARIOS[scn]) setScenario(scn);
+  const dir = h.get('dir'); if (dir && ['A','B','C'].includes(dir)) { state.dir = dir; $$('#dirSeg button').forEach(b => b.classList.toggle('on', b.dataset.dir === dir)); renderAnswer(); }
+  const step = +h.get('step') || 1; if (step === 2) startWork(); else if (step > 1 && step <= 5) goStep(step);
 })();
 </script>
 </body>
