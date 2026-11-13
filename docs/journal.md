@@ -105,3 +105,20 @@ Walk:
 Undo: git restore apps/ package.json; remove this journal entry.
 
 State: implemented.
+
+## 2026-11-13 — Answer surface mock
+
+Charter: the first deliverable is a throwaway HTML mock of the assistant response, before and after, on the existing tokens.
+
+Walk:
+
+- Before: the selected sentences sit in a `CONSOLIDATED` box, repeat as three quote cards, then 26 sources follow as a carousel; cited sources are not first and the response runs below the fold.
+- After: the three gated sentences are the answer; inline citation chips open a folded source rail that starts with the three cited sources; a tapped state opens the rail in place and marks the source.
+- Content is one live run (Groq + Exa + Tavily, 3/3 selected, 26 sources, 15.0s), not edited prose.
+- Backend untouched: the answer is `consolidateSelections(response)`; the source route keeps the exact offset.
+
+Mock: `docs/mocks/2026-11-13-answer-surface/mock.html`, screenshot `shot.png`.
+
+State: approved as the target; production untouched.
+
+Undo: delete the mock folder and this entry; no production code changed.
