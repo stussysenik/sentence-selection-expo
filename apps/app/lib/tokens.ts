@@ -6,6 +6,8 @@ export const colors = {
   muted: '#6B6B6B',
   line: '#D8D8D8',
   wash: '#F2F2F2',
+  blue: '#0F62FE',
+  error: '#DA1E28',
 } as const
 
 export const fonts = {
