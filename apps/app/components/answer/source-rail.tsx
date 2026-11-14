@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { formatHost } from '../lib/format'
-import { colors, fonts, layout, typeStyles } from '../lib/tokens'
+import { formatHost } from '../../lib/format'
+import { colors, layout, radii, typeStyles } from '../../lib/tokens'
+import { Chevron } from '../ui/chevron'
+import { Icon } from '../ui/icon'
 
 export type ReferenceRow = {
   readonly key: string
@@ -10,7 +12,7 @@ export type ReferenceRow = {
   readonly onOpen: () => void
 }
 
-type ReferencesListProps = {
+type SourceRailProps = {
   readonly expanded: boolean
   readonly onToggle: () => void
   readonly showAll: boolean
@@ -20,7 +22,7 @@ type ReferencesListProps = {
   readonly uncited: readonly ReferenceRow[]
 }
 
-export function ReferencesList({
+export function SourceRail({
   expanded,
   onToggle,
   showAll,
@@ -28,19 +30,21 @@ export function ReferencesList({
   activeCitation,
   cited,
   uncited,
-}: ReferencesListProps) {
+}: SourceRailProps) {
   return (
     <View style={styles.rail}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`References, ${cited.length} cited`}
+        accessibilityLabel={`Sources, ${cited.length} cited`}
         onPress={onToggle}
         style={styles.toggleRow}
       >
-        <Text style={styles.label}>REFERENCES</Text>
-        <Text style={styles.toggleCount}>{cited.length} CITED</Text>
-        <Text style={styles.caret}>{expanded ? '▾' : '▸'}</Text>
+        <Text style={styles.toggleLabel}>Sources</Text>
+        <Text style={styles.toggleCount}>{cited.length} cited</Text>
+        <View style={styles.chevronWrap}>
+          <Chevron expanded={expanded} />
+        </View>
       </Pressable>
 
       {expanded ? (
@@ -60,15 +64,13 @@ export function ReferencesList({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              showAll ? 'Show cited only' : `View ${uncited.length} more retrieved`
+              showAll ? 'Show cited only' : `View ${uncited.length} more sources`
             }
             onPress={onToggleShowAll}
             style={styles.more}
           >
             <Text style={styles.moreLabel}>
-              {showAll
-                ? 'SHOW CITED ONLY'
-                : `VIEW ${uncited.length} MORE RETRIEVED`}
+              {showAll ? 'Show cited only' : `View ${uncited.length} more sources`}
             </Text>
           </Pressable>
         </View>
@@ -102,7 +104,7 @@ function ReferenceRowView({ row, active }: { row: ReferenceRow; active: boolean 
           {formatHost(row.url)}
         </Text>
       </View>
-      <Text style={styles.arrow}>→</Text>
+      <Icon name="arrow-right" size={16} color={colors.action} />
     </Pressable>
   )
 }
@@ -110,22 +112,15 @@ function ReferenceRowView({ row, active }: { row: ReferenceRow; active: boolean 
 const styles = StyleSheet.create({
   rail: { borderTopWidth: 1, borderColor: colors.borderSubtle },
   toggleRow: {
-    height: 48,
+    minHeight: layout.control,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: layout.inner,
     paddingHorizontal: 2,
   },
-  label: {
-    ...typeStyles.label01,
-    fontFamily: fonts.sans.semibold,
-    color: colors.textPrimary,
-  },
-  toggleCount: {
-    ...typeStyles.code01,
-    color: colors.textHelper,
-  },
-  caret: { ...typeStyles.label01, marginLeft: 'auto', color: colors.textHelper },
+  toggleLabel: { ...typeStyles.heading01, color: colors.textPrimary },
+  toggleCount: { ...typeStyles.code01, color: colors.textHelper },
+  chevronWrap: { marginLeft: 'auto' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -133,7 +128,8 @@ const styles = StyleSheet.create({
     minHeight: layout.row,
     borderTopWidth: 1,
     borderColor: colors.borderSubtle,
-    padding: 12,
+    paddingVertical: layout.inner,
+    paddingHorizontal: 12,
     backgroundColor: colors.background,
   },
   rowActive: {
@@ -143,27 +139,25 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
   },
   index: {
-    width: 24,
-    height: 24,
+    width: layout.index,
+    height: layout.index,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.borderMuted,
+    borderRadius: radii.none,
   },
   indexActive: { backgroundColor: colors.action, borderColor: colors.action },
-  indexText: {
-    ...typeStyles.code01,
-    color: colors.textPrimary,
-  },
+  indexText: { ...typeStyles.code01, color: colors.textPrimary },
   indexTextActive: { color: colors.background },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
   title: { ...typeStyles.bodyCompact01, color: colors.textPrimary },
-  host: {
-    ...typeStyles.code01,
-    color: colors.textHelper,
+  host: { ...typeStyles.code01, color: colors.textHelper },
+  more: {
+    minHeight: layout.control,
+    justifyContent: 'center',
+    paddingHorizontal: 2,
   },
-  arrow: { ...typeStyles.code01, color: colors.action },
-  more: { height: layout.control, justifyContent: 'center', paddingHorizontal: 2 },
   moreLabel: {
     ...typeStyles.code01,
     color: colors.action,

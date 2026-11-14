@@ -1,22 +1,20 @@
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
-import {
-  AccessibilityInfo,
-  StyleSheet,
-  Text,
-  View,
-  type FlatList,
-} from 'react-native'
-import { consolidateSelections } from '@repo/core'
+import type { ComponentRef } from 'react'
+import { AccessibilityInfo, StyleSheet, View } from 'react-native'
 import type { SelectResponse } from '@repo/core/contracts'
 import { referenceList } from '../lib/citations'
-import { colors, fonts, radii, typeStyles } from '../lib/tokens'
+import type { ThreadMessage } from '@assistant-ui/core'
+import type { FlatList } from 'react-native'
+import { AnswerBlock } from './answer/answer-block'
+import { SourceRail, type ReferenceRow } from './answer/source-rail'
 import { Contents, type ContentsEntry } from './contents'
-import { ReferencesList, type ReferenceRow } from './references-list'
 
 type RetrievalDocumentProps = {
   response: SelectResponse
-  listRef: React.RefObject<FlatList | null>
+  listRef: React.RefObject<FlatList<ThreadMessage> | null>
+  listTopRef: React.RefObject<ComponentRef<typeof View> | null>
+  listOffset: React.RefObject<number>
 }
 
 const CONTENTS_ENTRIES: readonly ContentsEntry[] = [
@@ -25,9 +23,13 @@ const CONTENTS_ENTRIES: readonly ContentsEntry[] = [
   { id: 'references', label: 'References' },
 ]
 
-export function RetrievalDocument({ response, listRef }: RetrievalDocumentProps) {
+export function RetrievalDocument({
+  response,
+  listRef,
+  listTopRef,
+  listOffset,
+}: RetrievalDocumentProps) {
   const router = useRouter()
-  const consolidated = consolidateSelections(response)
   const references = referenceList(response)
   const [expanded, setExpanded] = useState(false)
   const [showAll, setShowAll] = useState(false)
@@ -45,12 +47,13 @@ export function RetrievalDocument({ response, listRef }: RetrievalDocumentProps)
       },
     })
 
-  const focusReference = (citation: number) => {
+  const jumpToCitation = (citation: number) => {
     setExpanded(true)
     setActiveCitation(citation)
     AccessibilityInfo.announceForAccessibility(
       `Reference ${citation} of ${references.cited.length}`,
     )
+    listRef.current?.scrollToEnd({ animated: true })
   }
 
   const jump = (part: ContentsEntry['id']) => {
@@ -70,10 +73,20 @@ export function RetrievalDocument({ response, listRef }: RetrievalDocumentProps)
   }
 
   const offsetByCitation = new Map(
-    consolidated.segments.map((segment) => [
-      segment.citation,
-      { sourceId: segment.sourceId, start: segment.start, end: segment.end },
-    ]),
+    response.results.flatMap((result) =>
+      result.status === 'selected'
+        ? [
+            [
+              result.selection.citation,
+              {
+                sourceId: result.selection.sourceId,
+                start: result.selection.start,
+                end: result.selection.end,
+              },
+            ] as const,
+          ]
+        : [],
+    ),
   )
 
   const rowsFor = (
@@ -97,39 +110,18 @@ export function RetrievalDocument({ response, listRef }: RetrievalDocumentProps)
 
   return (
     <View style={styles.container}>
-      <View style={styles.answerBlock}>
-        <Text style={styles.label}>ANSWER</Text>
-        {consolidated.segments.length > 0 ? (
-          <Text style={styles.answer}>
-            {consolidated.segments.map((segment, index) => (
-              <Text key={segment.id}>
-                {segment.text.replace(/\s+/g, ' ')}{' '}
-                <Text
-                  accessibilityRole="link"
-                  accessibilityLabel={`Citation ${segment.citation} of ${references.cited.length}, ${segment.sourceTitle}. Jump to reference`}
-                  onPress={() => focusReference(segment.citation)}
-                  style={styles.chip}
-                >
-                  {segment.citation}
-                </Text>
-                {index < consolidated.segments.length - 1 ? ' ' : ''}
-              </Text>
-            ))}
-          </Text>
-        ) : (
-          <Text style={styles.answerEmpty}>
-            No sentences cleared the gates for this run.
-          </Text>
-        )}
-        <Text style={styles.answerMeta}>
-          {response.meta.selected} SELECTED · {response.meta.rejected} REJECTED ·{' '}
-          {response.sources.length} RETRIEVED
-        </Text>
-      </View>
+      <AnswerBlock
+        response={response}
+        activeCitation={activeCitation}
+        listRef={listRef}
+        listTopRef={listTopRef}
+        listOffset={listOffset}
+        onJumpToCitation={jumpToCitation}
+      />
 
       <Contents entries={CONTENTS_ENTRIES} onJump={jump} />
 
-      <ReferencesList
+      <SourceRail
         expanded={expanded}
         onToggle={() => setExpanded((value) => !value)}
         showAll={showAll}
@@ -144,32 +136,4 @@ export function RetrievalDocument({ response, listRef }: RetrievalDocumentProps)
 
 const styles = StyleSheet.create({
   container: { gap: 16 },
-  answerBlock: { gap: 8 },
-  label: {
-    ...typeStyles.label01,
-    fontFamily: fonts.sans.semibold,
-    color: colors.textHelper,
-    textTransform: 'uppercase',
-  },
-  answer: {
-    ...typeStyles.body02,
-    color: colors.textPrimary,
-  },
-  answerEmpty: {
-    ...typeStyles.body01,
-    color: colors.textHelper,
-  },
-  chip: {
-    ...typeStyles.code01,
-    color: colors.action,
-    borderWidth: 1,
-    borderColor: colors.action,
-    borderRadius: radii.none,
-    paddingHorizontal: 4,
-  },
-  answerMeta: {
-    ...typeStyles.code01,
-    color: colors.textHelper,
-    textTransform: 'uppercase',
-  },
 })

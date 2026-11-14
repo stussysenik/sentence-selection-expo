@@ -3,18 +3,22 @@ import {
   useAuiState,
   type ThreadListItemState,
 } from '@assistant-ui/react-native'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'expo-router'
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  Easing,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Masthead } from '../components/masthead'
+import { Icon } from '../components/ui/icon'
+import { useReducedMotion } from '../lib/use-reduced-motion'
 import { colors, fonts, layout, radii, typeStyles } from '../lib/tokens'
 import { useContentWidth } from '../lib/use-content-width'
 
@@ -34,6 +38,33 @@ export default function ThreadsScreen() {
   const loadError = useAuiState((state) => state.threads.loadError)
   const switchError = useAuiState((state) => state.threads.switchError)
   const [openingId, setOpeningId] = useState<string | null>(null)
+  const reducedMotion = useReducedMotion()
+  const skeletonOpacity = useRef(new Animated.Value(1)).current
+
+  useEffect(() => {
+    if (reducedMotion || !(isLoading && items.length === 0)) {
+      skeletonOpacity.setValue(1)
+      return
+    }
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(skeletonOpacity, {
+          toValue: 0.35,
+          duration: 750,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(skeletonOpacity, {
+          toValue: 1,
+          duration: 750,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]),
+    )
+    pulse.start()
+    return () => pulse.stop()
+  }, [reducedMotion, isLoading, items.length, skeletonOpacity])
 
   const openThread = (threadId: string) => {
     if (openingId) return
@@ -67,7 +98,7 @@ export default function ThreadsScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <Masthead leading="back" />
       <ScrollView contentContainerStyle={[styles.content, contentWidth]}>
-        <Text style={styles.title}>PAST THREADS</Text>
+        <Text style={styles.title}>Past threads</Text>
         {/* <Text style={styles.subtitle}>SAVED THREADS</Text> */}
 
         {switchError || loadError ? (
@@ -99,10 +130,13 @@ export default function ThreadsScreen() {
         {isLoading && items.length === 0 ? (
           <View style={styles.list}>
             {[0, 1, 2].map((index) => (
-              <View key={index} style={styles.skeletonRow}>
+              <Animated.View
+                key={index}
+                style={[styles.skeletonRow, { opacity: skeletonOpacity }]}
+              >
                 <View style={styles.skeletonLineLong} />
                 <View style={styles.skeletonLineShort} />
-              </View>
+              </Animated.View>
             ))}
           </View>
         ) : items.length === 0 ? (
@@ -129,16 +163,20 @@ export default function ThreadsScreen() {
             ))}
           </View>
         )}
-
+      </ScrollView>
+      <View style={styles.newThreadBar}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Start a new thread"
           onPress={openNewThread}
-          style={styles.newThread}
+          style={({ pressed }) => [
+            styles.newThread,
+            pressed && styles.newThreadPressed,
+          ]}
         >
-          <Text style={styles.newThreadLabel}>NEW THREAD</Text>
+          <Text style={styles.newThreadLabel}>New thread</Text>
         </Pressable>
-      </ScrollView>
+      </View>
     </SafeAreaView>
   )
 }
@@ -162,15 +200,13 @@ function ThreadRow({
     typeof item.custom?.sources === 'number' ? item.custom.sources : undefined
 
   const facts = [
-    selected !== undefined ? `${selected} SELECTED` : null,
-    sources !== undefined
-      ? `${sources} ${sources === 1 ? 'SOURCE' : 'SOURCES'}`
-      : null,
+    selected !== undefined ? `${selected} selected` : null,
+    sources !== undefined ? `${sources} sources` : null,
   ]
     .filter(Boolean)
     .join(' · ')
 
-  const meta = [current ? 'CURRENT' : null, facts || 'NO RESULTS']
+  const meta = [current ? 'Current' : null, facts || 'no result']
     .filter(Boolean)
     .join(' · ')
 
@@ -182,11 +218,15 @@ function ThreadRow({
         busy ? `Opening ${query ?? item.title ?? 'thread'}` : undefined
       }
       onPress={onPress}
-      style={styles.row}
+      style={({ pressed }) => [
+        styles.row,
+        current && styles.rowCurrent,
+        pressed && styles.rowPressed,
+      ]}
     >
       <View style={styles.rowBody}>
         <Text
-          numberOfLines={1}
+          numberOfLines={2}
           style={[styles.rowTitle, current && styles.rowTitleCurrent]}
         >
           {query ?? item.title ?? 'New thread'}
@@ -194,9 +234,9 @@ function ThreadRow({
         <Text style={styles.rowMeta}>{meta}</Text>
       </View>
       {busy ? (
-        <ActivityIndicator size="small" color={colors.textPrimary} />
+        <ActivityIndicator size="small" color={colors.action} />
       ) : (
-        <Text style={styles.rowArrow}>→</Text>
+        <Icon name="arrow-right" size={16} color={colors.action} />
       )}
     </Pressable>
   )
@@ -231,17 +271,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    minHeight: 64,
+    minHeight: layout.row,
     paddingVertical: 12,
+    paddingRight: 4,
     borderBottomWidth: 1,
     borderColor: colors.borderSubtle,
+    borderLeftWidth: 3,
+    borderLeftColor: 'transparent',
   },
+  rowCurrent: {
+    backgroundColor: colors.layer,
+    borderLeftColor: colors.action,
+  },
+  rowPressed: { backgroundColor: colors.layer },
   rowBody: {
     flex: 1,
     gap: 4,
   },
   rowTitle: {
-    ...typeStyles.body01,
+    ...typeStyles.bodyCompact01,
     color: colors.textPrimary,
   },
   rowTitleCurrent: {
@@ -250,11 +298,6 @@ const styles = StyleSheet.create({
   rowMeta: {
     ...typeStyles.code01,
     color: colors.textHelper,
-    textTransform: 'uppercase',
-  },
-  rowArrow: {
-    ...typeStyles.code02,
-    color: colors.action,
   },
   empty: {
     marginTop: 16,
@@ -290,14 +333,22 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   skeletonRow: {
-    minHeight: 60,
+    minHeight: layout.row,
     paddingVertical: 12,
     gap: 8,
     borderBottomWidth: 1,
     borderColor: colors.borderSubtle,
   },
-  skeletonLineLong: { height: 16, width: '70%', backgroundColor: colors.layer },
-  skeletonLineShort: { height: 8, width: '35%', backgroundColor: colors.layer },
+  skeletonLineLong: {
+    height: 16,
+    width: '70%',
+    backgroundColor: colors.borderSubtle,
+  },
+  skeletonLineShort: {
+    height: 8,
+    width: '35%',
+    backgroundColor: colors.borderSubtle,
+  },
   emptyTitle: {
     ...typeStyles.body01,
     color: colors.textPrimary,
@@ -307,18 +358,24 @@ const styles = StyleSheet.create({
     marginTop: 4,
     color: colors.textHelper,
   },
+  newThreadBar: {
+    paddingHorizontal: layout.gutter,
+    paddingTop: layout.inner,
+    paddingBottom: 12,
+    borderTopWidth: 1,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.background,
+  },
   newThread: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: layout.control,
-    marginTop: 'auto',
+    minHeight: layout.control,
     borderRadius: radii.none,
     backgroundColor: colors.action,
   },
+  newThreadPressed: { backgroundColor: colors.actionPressed },
   newThreadLabel: {
-    ...typeStyles.label01,
-    fontFamily: fonts.sans.semibold,
+    ...typeStyles.heading01,
     color: colors.background,
-    textTransform: 'uppercase',
   },
 })

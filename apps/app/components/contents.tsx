@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, fonts, typeStyles } from '../lib/tokens'
+import { colors, typeStyles } from '../lib/tokens'
 import { padIndex } from '../lib/format'
+import { Chevron } from './ui/chevron'
 
 export type ContentsEntry = {
   readonly id: 'query' | 'answer' | 'references'
@@ -25,9 +26,11 @@ export function Contents({ entries, onJump }: ContentsProps) {
         onPress={() => setExpanded((value) => !value)}
         style={styles.toggleRow}
       >
-        <Text style={styles.label}>CONTENTS</Text>
-        <Text style={styles.toggleCount}>{entries.length} ENTRIES</Text>
-        <Text style={styles.caret}>{expanded ? '▾' : '▸'}</Text>
+        <Text style={styles.label}>Contents</Text>
+        <Text style={styles.toggleCount}>{entries.length} entries</Text>
+        <View style={styles.chevronWrap}>
+          <Chevron expanded={expanded} />
+        </View>
       </Pressable>
       {expanded ? (
         <View style={styles.list}>
@@ -59,16 +62,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   label: {
-    ...typeStyles.label01,
-    fontFamily: fonts.sans.semibold,
+    ...typeStyles.heading01,
     color: colors.textPrimary,
   },
   toggleCount: {
     ...typeStyles.code01,
     color: colors.textHelper,
-    marginLeft: 'auto',
   },
-  caret: { ...typeStyles.label01, color: colors.textHelper },
+  chevronWrap: { marginLeft: 'auto' },
   list: { borderTopWidth: 1, borderTopColor: colors.borderSubtle },
   entry: {
     height: 48,

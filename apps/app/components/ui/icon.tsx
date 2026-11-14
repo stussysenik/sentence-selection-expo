@@ -2,7 +2,14 @@ import type { ReactNode } from 'react'
 import { Circle, Path, Svg } from 'react-native-svg'
 
 export type IconName =
-  'menu' | 'back' | 'chevron' | 'arrow-right' | 'check' | 'error' | 'send-up'
+  | 'menu'
+  | 'back'
+  | 'chevron'
+  | 'arrow-right'
+  | 'check'
+  | 'error'
+  | 'send-up'
+  | 'copy'
 
 type IconProps = {
   name: IconName
@@ -70,6 +77,12 @@ const GEOMETRY: Record<
         {...STROKE}
         fill="none"
       />
+    ),
+  },
+  copy: {
+    grid: 16,
+    draw: (color) => (
+      <Path d="M5 2h9v9 M2 5h9v9H2z" stroke={color} {...STROKE} fill="none" />
     ),
   },
 }

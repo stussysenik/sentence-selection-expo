@@ -28,43 +28,43 @@
 
 ## 4. Answer Surface
 
-- [ ] 4.1 Split `retrieval-document.tsx` into `components/answer/answer-block.tsx`, `citation-chip.tsx`, `source-rail.tsx`, `run-status.tsx`, and `answer-error.tsx`
-- [ ] 4.2 Render the answer header: `Answer`, green check, `3 selected`; `label-01`; 16pt row
-- [ ] 4.3 Render the exact `consolidateSelections(response)` text at `body-02` 16/24 with no rewriting or re-splitting
+- [x] 4.1 Split `retrieval-document.tsx` into `components/answer/answer-block.tsx`, `citation-chip.tsx`, `source-rail.tsx`, `run-status.tsx`, and `answer-error.tsx`
+- [x] 4.2 Render the answer header: `Answer`, green check, `3 selected`; `label-01`; 16pt row
+- [x] 4.3 Render the exact `consolidateSelections(response)` text at `body-02` 16/24 with no rewriting or re-splitting
 - [ ] 4.4 Render the meta line at `code-01` Gray 60; confirm the final count copy with the owner
-- [ ] 4.5 Build the 20×20 citation chip: 1pt Blue 60, code-01, baseline alignment, active fill, accessible label
-- [ ] 4.6 Wire chip press to expand the rail, scroll the matching row into view, and set the active citation without navigating
-- [ ] 4.7 Build the folded rail: 48pt toggle, `Sources`, `3 cited`, 16pt chevron, no layout shift when opening
-- [ ] 4.8 Build the expanded rail: cited sources first, 64pt rows, 24pt index, two-line title, host, arrow, 3pt active rule, Gray 10 active background
-- [ ] 4.9 Build `View 23 more sources` and `Show cited only`; keep all 26 sources reachable
-- [ ] 4.10 Keep row press on the source detail route with the exact `start` and `end` offsets
-- [ ] 4.11 Anchor the viewport at the answer header after success; do not jump to the bottom of a long answer
+- [x] 4.5 Build the 20×20 citation chip: 1pt Blue 60, code-01, baseline alignment, active fill, accessible label
+- [x] 4.6 Wire chip press to expand the rail, scroll the matching row into view, and set the active citation without navigating
+- [x] 4.7 Build the folded rail: 48pt toggle, `Sources`, `3 cited`, 16pt chevron, no layout shift when opening
+- [x] 4.8 Build the expanded rail: cited sources first, 64pt rows, 24pt index, two-line title, host, arrow, 3pt active rule, Gray 10 active background
+- [x] 4.9 Build `View 23 more sources` and `Show cited only`; keep all 26 sources reachable
+- [x] 4.10 Keep row press on the source detail route with the exact `start` and `end` offsets
+- [x] 4.11 Anchor the viewport at the answer header after success; do not jump to the bottom of a long answer
 
 ## 5. Run States
 
-- [ ] 5.1 Move status out of the global strip and into the assistant slot with a 64pt minimum block
-- [ ] 5.2 Build searching: 16pt Blue 60 spinner plus `Searching sources`; after 8s add `Still searching` and 48pt `Cancel`
-- [ ] 5.3 Build retrying: `Retrying in 3s · attempt 2 of 3` plus `Cancel`
-- [ ] 5.4 Build cancelled: `Search cancelled` plus 48pt `Try again`; preserve the query
-- [ ] 5.5 Build the inline error: 3pt Red 60 rule, `Search didn't finish`, message, code, 48pt `Retry`; never print the API URL in the UI
-- [ ] 5.6 Wire the existing `runMachine` states to the surface; remove the old `RunStatusBar`
-- [ ] 5.7 Wire `Cancel` to the runtime abort and verify no partial answer is appended
-- [ ] 5.8 Add polite live regions for searching/retrying/cancelled and an assertive announcement for errors
-- [ ] 5.9 Add a completion announcement: `Answer ready. 3 sentences from 26 sources.`
+- [x] 5.1 Move status out of the global strip and into the assistant slot with a 64pt minimum block
+- [x] 5.2 Build searching: 16pt Blue 60 spinner plus `Searching sources`; after 8s add `Still searching` and 48pt `Cancel`
+- [x] 5.3 Build retrying: `Retrying in 3s · attempt 2 of 3` plus `Cancel`
+- [x] 5.4 Build cancelled: `Search cancelled` plus 48pt `Try again`; preserve the query
+- [x] 5.5 Build the inline error: 3pt Red 60 rule, `Search didn't finish`, message, code, 48pt `Retry`; never print the API URL in the UI
+- [x] 5.6 Wire the existing `runMachine` states to the surface; remove the old `RunStatusBar`
+- [x] 5.7 Wire `Cancel` to the runtime abort and verify no partial answer is appended
+- [x] 5.8 Add polite live regions for searching/retrying/cancelled and an assertive announcement for errors
+- [x] 5.9 Add a completion announcement: `Answer ready. 3 sentences from 26 sources.`
 - [ ] 5.10 Add state fixtures or tests for idle, searching, still searching, retrying, success, error, and cancelled
 
 ## 6. History
 
-- [ ] 6.1 Rebuild `threads.tsx` rows: 64pt minimum, two-line `body-compact-01` title, `code-01` meta, 16pt Blue 60 arrow
-- [ ] 6.2 Add current state: 3pt Blue 60 inset, Gray 10 background, `Current` meta
-- [ ] 6.3 Add pressed state and a 16pt Blue 60 spinner that replaces the arrow while opening
-- [ ] 6.4 Await the thread switch and history load before `router.back()`; keep the list on failure
-- [ ] 6.5 Show an inline error with `Retry` when opening fails; never show a blank thread as success
-- [ ] 6.6 Add three skeleton rows for a cold load; do not show `No threads yet` while loading
-- [ ] 6.7 Add the empty state only when the API confirms zero threads
-- [ ] 6.8 Add the error state when the list fails with no cache; show cached rows with an inline error when cache exists
-- [ ] 6.9 Replace the scrolling `NEW THREAD` footer with a fixed 48pt Blue 60 `New thread` action above the safe area
-- [ ] 6.10 Change the title to `Past threads` in `heading-03`; keep the `SAVED THREADS` line hidden
+- [x] 6.1 Rebuild `threads.tsx` rows: 64pt minimum, two-line `body-compact-01` title, `code-01` meta, 16pt Blue 60 arrow
+- [x] 6.2 Add current state: 3pt Blue 60 inset, Gray 10 background, `Current` meta
+- [x] 6.3 Add pressed state and a 16pt Blue 60 spinner that replaces the arrow while opening
+- [x] 6.4 Await the thread switch and history load before `router.back()`; keep the list on failure
+- [x] 6.5 Show an inline error with `Retry` when opening fails; never show a blank thread as success
+- [x] 6.6 Add three skeleton rows for a cold load; do not show `No threads yet` while loading
+- [x] 6.7 Add the empty state only when the API confirms zero threads
+- [x] 6.8 Add the error state when the list fails with no cache; show cached rows with an inline error when cache exists
+- [x] 6.9 Replace the scrolling `NEW THREAD` footer with a fixed 48pt Blue 60 `New thread` action above the safe area
+- [x] 6.10 Change the title to `Past threads` in `heading-03`; keep the `SAVED THREADS` line hidden
 
 ## 7. Source Detail
 
@@ -98,12 +98,12 @@
 
 ## 10. Reading Layer (amendment 2026-11-13)
 
-- [ ] 10.1 Add a failing test: citation chips, rail indices, and reference labels disagree on a selection-order≠id-order run; the test goes green only when all three read one `sourceId → citation` map
-- [ ] 10.2 Replace `SourcesCarousel` with the cited-first References list; rows carry the run identity (`runId`); no positional `index + 1` badges
-- [ ] 10.3 Add the `Contents` disclosure: folded 48pt row with chevron and entry count; entries for Query, each answer section, and References; jump scrolls and announces the target
-- [ ] 10.4 Add the query copy button: 16pt icon, 48pt target, verbatim clipboard write, polite `Copied` announcement and toast
+- [x] 10.1 Add a failing test: citation chips, rail indices, and reference labels disagree on a selection-order≠id-order run; the test goes green only when all three read one `sourceId → citation` map
+- [x] 10.2 Replace `SourcesCarousel` with the cited-first References list; rows carry the run identity (`runId`); no positional `index + 1` badges
+- [x] 10.3 Add the `Contents` disclosure: folded 48pt row with chevron and entry count; entries for Query, each answer section, and References; jump scrolls and announces the target
+- [x] 10.4 Add the query copy button: 16pt icon, 48pt target, verbatim clipboard write, polite `Copied` announcement and toast
 - [ ] 10.5 Apply the reading ramp on wide viewports: body-02 16/24, 65–75ch measure centered above 600pt; keep the native 16pt gutter below
 - [ ] 10.6 Add the toast primitive: Carbon inline-notification anatomy, top under the masthead, one visible at a time with a queue, 4s polite default, persistent assertive errors with action, no API URL; Reduce Motion respected
-- [ ] 10.7 Add haptics via `expo-haptics`: light on send, soft notification on completion, warning on error, light on copy; no haptics for ambient events
+- [x] 10.7 Add haptics via `expo-haptics`: light on send, soft notification on completion, warning on error, light on copy; no haptics for ambient events
 - [ ] 10.8 Extend the 9.1 screenshot matrix: Contents folded/expanded, reference numbering matching footnotes, copy toast visible, References list replacing the carousel; same 430pt width as the mock
 - [ ] 10.9 UI test decision recorded in the review: screenshot matrix is the gate for this change; Maestro smoke test for send→answer→references lands only if the owner approves it at review
