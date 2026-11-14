@@ -201,6 +201,7 @@ export function __resetSourceBlocksCacheForTests(): void {
 export async function getSourceBlocks(id: string): Promise<SourceBlocksResponse> {
   const cached = blocksCache.get(id)
   let serverEtag: string | null | undefined
+  let notModified = false
   const body = await requestJson<unknown>(
     API_URL,
     `/api/sources/${encodeURIComponent(id)}/blocks`,
@@ -208,12 +209,22 @@ export async function getSourceBlocks(id: string): Promise<SourceBlocksResponse>
       timeoutMs: 15_000,
       retries: 2,
       ...(cached?.etag ? { headers: { 'if-none-match': cached.etag } } : {}),
-      ...(cached ? { onNotModified: () => cached.body } : {}),
+      ...(cached
+        ? {
+            onNotModified: () => {
+              notModified = true
+              return cached.body
+            },
+          }
+        : {}),
       onResponseHeaders: (headers) => {
-        serverEtag = headers['etag'] ?? null
+        serverEtag = headers.etag ?? null
       },
     },
   )
+  // a 304 carries no body — the cached object is already validated; re-parsing
+  // would mint a fresh object and defeat the revalidation contract
+  if (notModified && cached) return cached.body
   const parsed = parse(SourceBlocksResponseSchema, body, 'Source blocks')
   blocksCache.set(id, { etag: serverEtag ?? cached?.etag ?? null, body: parsed })
   return parsed

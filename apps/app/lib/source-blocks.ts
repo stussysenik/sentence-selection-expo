@@ -2,6 +2,7 @@
 // Block ranges are absolute offsets into the RAW source text, so selection
 // anchors (computed on raw text) map onto blocks without translation.
 import { z } from 'zod'
+import type { SelectResponse } from '@repo/core/contracts'
 
 export const SourceBlockSchema = z
   .object({
@@ -57,6 +58,26 @@ export type CitedRange = {
   readonly citation: number
   readonly start: number
   readonly end: number
+}
+
+export type SelectedForSource = CitedRange & { readonly text: string }
+
+// All selected sentences of the stored run that belong to this source —
+// document order. The excerpt fallback renders these byte-identically; the
+// navigator cycles over their blocks.
+export function selectedForSource(
+  response: Pick<SelectResponse, 'results'>,
+  sourceId: string,
+): SelectedForSource[] {
+  return response.results
+    .flatMap((result) => {
+      if (result.status !== 'selected' || result.selection.sourceId !== sourceId) {
+        return []
+      }
+      const { citation, start, end, text } = result.selection
+      return [{ citation, start, end, text }]
+    })
+    .sort((a, b) => a.start - b.start)
 }
 
 // 11A navigator: the exact set of blocks carrying at least one citation chip

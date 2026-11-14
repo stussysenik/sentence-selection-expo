@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   citedBlockIndexes,
   coveringBlockIndex,
+  selectedForSource,
   SourceBlocksResponseSchema,
   type SourceBlock,
 } from './source-blocks'
@@ -57,6 +58,37 @@ describe('citedBlockIndexes', () => {
 
   test('no ranges → empty cycle', () => {
     expect(citedBlockIndexes(blocks, [])).toEqual([])
+  })
+})
+
+describe('selectedForSource', () => {
+  const results = [
+    {
+      status: 'selected' as const,
+      selection: { sourceId: 's1', citation: 2, start: 200, end: 260, text: 'two' },
+    },
+    {
+      status: 'rejected' as const,
+    },
+    {
+      status: 'selected' as const,
+      selection: { sourceId: 's1', citation: 1, start: 10, end: 40, text: 'one' },
+    },
+    {
+      status: 'selected' as const,
+      selection: { sourceId: 's2', citation: 3, start: 5, end: 9, text: 'other' },
+    },
+  ]
+
+  test('returns this source’s selected sentences in document order, with text', () => {
+    expect(selectedForSource({ results } as never, 's1')).toEqual([
+      { citation: 1, start: 10, end: 40, text: 'one' },
+      { citation: 2, start: 200, end: 260, text: 'two' },
+    ])
+  })
+
+  test('unknown source → empty', () => {
+    expect(selectedForSource({ results } as never, 'nope')).toEqual([])
   })
 })
 

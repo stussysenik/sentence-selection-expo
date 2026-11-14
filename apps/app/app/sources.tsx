@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
@@ -11,6 +11,9 @@ import {
 } from 'react-native'
 import type { SelectResponse } from '@repo/core/contracts'
 import { getRun } from '../lib/api'
+import { ANSWER_SURFACE_V2 } from '../lib/flags'
+import { selectedForSource } from '../lib/source-blocks'
+import { SourceContentV2 } from '../components/source-content-v2'
 import { useRetrieval } from '../lib/retrieval-context'
 import { Masthead } from '../components/masthead'
 import { colors, layout, radii, typeStyles } from '../lib/tokens'
@@ -66,6 +69,11 @@ export default function SourcesScreen() {
   const response = result?.requestId === runId ? result : stored
   const source = response?.sources.find((item) => item.id === id)
 
+  const selected = useMemo(
+    () => (response ? selectedForSource(response, id ?? '') : []),
+    [response, id],
+  )
+
   const start = Number(first(params.start))
   const end = Number(first(params.end))
   const hasRange =
@@ -81,36 +89,45 @@ export default function SourcesScreen() {
       <Masthead leading="back" />
 
       {source ? (
-        <ScrollView contentContainerStyle={[styles.content, contentWidth]}>
-          <Text style={styles.label}>Source</Text>
-          <Text style={styles.title}>{source.title}</Text>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={`Open source URL for ${source.title}`}
-            onPress={() => void Linking.openURL(source.url)}
-          >
-            <Text style={styles.url}>{source.url}</Text>
-          </Pressable>
-          {hasRange ? (
-            <Text style={styles.offset}>
-              Offset {start}–{end}
-            </Text>
-          ) : null}
-          <View style={styles.rule} />
-          <Text style={styles.sourceText}>
+        ANSWER_SURFACE_V2 ? (
+          <SourceContentV2
+            source={source}
+            selected={selected}
+            anchor={hasRange ? { start, end } : null}
+            contentWidth={contentWidth}
+          />
+        ) : (
+          <ScrollView contentContainerStyle={[styles.content, contentWidth]}>
+            <Text style={styles.label}>Source</Text>
+            <Text style={styles.title}>{source.title}</Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`Open source URL for ${source.title}`}
+              onPress={() => void Linking.openURL(source.url)}
+            >
+              <Text style={styles.url}>{source.url}</Text>
+            </Pressable>
             {hasRange ? (
-              <>
-                {source.text.slice(0, start)}
-                <Text style={styles.highlight}>
-                  {source.text.slice(start, end)}
-                </Text>
-                {source.text.slice(end)}
-              </>
-            ) : (
-              source.text
-            )}
-          </Text>
-        </ScrollView>
+              <Text style={styles.offset}>
+                Offset {start}–{end}
+              </Text>
+            ) : null}
+            <View style={styles.rule} />
+            <Text style={styles.sourceText}>
+              {hasRange ? (
+                <>
+                  {source.text.slice(0, start)}
+                  <Text style={styles.highlight}>
+                    {source.text.slice(start, end)}
+                  </Text>
+                  {source.text.slice(end)}
+                </>
+              ) : (
+                source.text
+              )}
+            </Text>
+          </ScrollView>
+        )
       ) : loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="small" color={colors.textPrimary} />
