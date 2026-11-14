@@ -4,10 +4,12 @@ import type { Candidate, GateFailure } from './types'
 const SENTENCE_ID = /^[a-z0-9][a-z0-9-]*_s_\d+$/
 
 export type ParseResult =
-  { ok: true; id: string } | { ok: false; failure: GateFailure }
+  | { ok: true; id: string }
+  | { ok: false; failure: GateFailure }
 
 export type GateResult =
-  { ok: true; candidate: Candidate } | { ok: false; failure: GateFailure }
+  | { ok: true; candidate: Candidate }
+  | { ok: false; failure: GateFailure }
 
 function failure(
   code: GateFailure['gate'],

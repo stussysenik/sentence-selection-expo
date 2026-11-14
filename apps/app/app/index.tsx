@@ -219,7 +219,7 @@ function AssistantMessage({
               />
             )
           }
-          return <></>
+          return null
         }}
       />
       {run.status === 'cancelled' ? (

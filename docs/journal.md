@@ -433,3 +433,25 @@ State: committed in reviewable steps; not device-verified; not archived. Undo: r
 ## 2026-11-14 — project AGENTS.md becomes delta-only from the global bases
 
 Owner rewrote AGENTS.md to a pointer + delta rule (global bases own the rules; this file wins on conflict). Committed as given; no project deltas recorded yet — candidates are proposed as diffs by the owner when needed. Undo: revert this commit.
+
+## 2026-11-14 — toolchain migration: pnpm + turborepo + biome
+
+Charter: owner asked for a project AGENTS.md plus pnpm, turborepo, and an oxc/biome evaluation. Bun was install + runtime + CI in one; this splits them: pnpm installs and orchestrates, Bun stays the API runtime, Node runs CI.
+
+Walk:
+
+- pnpm 12.18.0 pinned via `packageManager`; `pnpm-workspace.yaml` owns the workspace (apps/*, packages/*) with `allowBuilds: esbuild` (pnpm 10.26+ replaced onlyBuiltDependencies); root `workspaces` field removed; `bun.lock` deleted; `pnpm-lock.yaml` is the lockfile.
+- Turborepo 2.11.11 orchestrates + caches: `typecheck` as a per-package task (`^typecheck`), root tasks via `//#` mapping (`test:root`, `lint:root`, `format:check:root`) — package set is @repo/core, @repo/api, @repo/app; `dev` deliberately NOT a turbo task (each side is long-running, `scripts/dev-app.sh` owns the health-check handshake).
+- Biome 2.6.7 replaces ESLint + Prettier. Config at root `biome.json`: recommended preset, `useImportType: error`, organizeImports off, lineWidth 84 / single quotes / no semicolons (parity with the old Prettier config). Markdown and `docs/mocks` are excluded (prose and throwaway mocks are not code); `*.web.tsx` overrides `noReactNativeRawText`/`noComponentHookFactories` (web-only universal files render raw DOM; the assistant-ui inline-component pattern is intentional). `noNonNullAssertion` is OFF repo-wide — the old ESLint bar did not forbid it; mechanical removal adds risk, not safety.
+- Suppressions are narrow and reasoned (100vh→dvh duplicates, reduced-motion !important, retryTick as effect trigger, prompt+index key, a11y role=group button cluster); three source files changed behavior-neutral only (`<></>`→`null`, `!message`→`?.`, `30_000`→`30000`).
+- CI (`.github/workflows/ci.yml`) runs pnpm/action-setup + Node 24, `pnpm install --frozen-lockfile`, typecheck, lint, test. Bun is gone from CI; Bun is only the local API runtime.
+- README rewritten (stack/commands/quick start; stale SDK 54→58 / RN 0.81→0.88 fixed). `.gitignore` gains `.turbo/`.
+- Gates green: typecheck (turbo, 3/3), lint (`biome check --error-on-warnings`), tests 97/97, format:check, plus `expo export --platform web` succeeded on the pnpm isolated store.
+- Incident: a bad biome-ignore comment ({/* */} in JS position) corrupted strategy-control.web.tsx during the pass; caught by the formatter's parse error and rebuilt from HEAD + a `//` suppression; all gates re-verified after.
+- Advisory (owner decision, not blocking): `react-native-attributify@0.2.0` declares peer RN >=0.81 <0.82; installed RN is 0.88.1 — pnpm surfaces it, Bun/npm never did. Web export works, but the peer range wants revisiting.
+
+State: verified; awaiting owner approval for the AGENTS.md project-delta diff and the commit. Undo: revert the migration commit (pending).
+
+## 2026-11-14 — toolchain migration: approved, committed
+
+Owner yes on the AGENTS.md toolchain deltas (option: append exactly the quoted five). Committed as a single commit per owner pick. State: committed; undo = revert this commit.

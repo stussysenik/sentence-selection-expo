@@ -6,20 +6,20 @@ The model never writes prose. It only returns `{"selected":"<id>"}`.
 
 ## Stack
 
-- Bun workspaces, TypeScript 5.9, zod
+- pnpm 12 workspaces + Turborepo, TypeScript 5.9, zod (Bun 1.3.12 runs the API)
 - Hono API, OpenAI-compatible chat completions (Groq, NVIDIA NIM, OpenAI)
 - Drizzle ORM on libSQL, Turso for hosted storage
-- Expo SDK 54, Expo Router, React 19, React Native 0.81
+- Expo SDK 58, Expo Router, React 19, React Native 0.88
 - assistant-ui web and native runtimes
-- Vitest, ESLint, Prettier
+- Vitest, Biome 2
 
 ## Quick start
 
-Requires Bun 1.3.12.
+Requires pnpm 12 and Bun 1.3.12 (the API runs on Bun; everything else is pnpm).
 
 ```sh
-bun install
-bun run dev
+pnpm install
+pnpm dev
 ```
 
 Copy `.env.example` to `.env.local` and fill the keys you have. The API listens on `http://localhost:8787`. `LLM_PROVIDER=auto` checks `LLM_API_KEY`, then `GROQ_API_KEY`, then `NVIDIA_NIM_API_KEY`, then `GEMINI_API_KEY`; without a key it uses a deterministic mock provider. `SOURCE_ADAPTERS=exa,tavily` turns on live retrieval. `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` switch storage from the local libSQL file to Turso; migrations run at startup. Links inside the query are only fetched when `LINK_FETCH_ENABLED=true` (default false); either way they appear in `meta.links[]` with an explicit status.
@@ -27,13 +27,13 @@ Copy `.env.example` to `.env.local` and fill the keys you have. The API listens 
 Start the web app in a second terminal:
 
 ```sh
-bun run dev:web
+pnpm dev:web
 ```
 
 Or start the native app and press `i` for iOS or `a` for Android:
 
 ```sh
-bun run dev:app
+pnpm dev:app
 ```
 
 The native app derives the API host from Expo's `hostUri`. Set `EXPO_PUBLIC_API_URL` to override it. Expo inlines `EXPO_PUBLIC_*` variables at build time.
@@ -41,7 +41,7 @@ The native app derives the API host from Expo's `hostUri`. Set `EXPO_PUBLIC_API_
 For a static web build:
 
 ```sh
-bun run --cwd apps/app export:web
+pnpm -C apps/app export:web
 ```
 
 The output is `apps/app/dist`. Expo uses `web.output: "single"`, so the host must rewrite unknown paths to `index.html`. The generated asset paths are absolute (`/_expo/...`).
@@ -50,18 +50,17 @@ The output is `apps/app/dist`. Expo uses `web.output: "single"`, so the host mus
 
 | Command                | Effect                               |
 | ---------------------- | ------------------------------------ |
-| `bun run dev`          | API with watch mode                  |
-| `bun run dev:web`      | Expo web dev server                  |
-| `bun run dev:app`      | Expo native dev server               |
-| `bun run start`        | API without watch mode               |
-| `bun run benchmark`    | Strategy matrix over the mock corpus |
-| `bun run db:generate`  | Generate a Drizzle migration         |
-| `bun run test`         | Vitest suite                         |
-| `bun run typecheck`    | Core, API, and app typechecks        |
-| `bun run lint`         | ESLint, zero warnings                |
-| `bun run format`       | Prettier write                       |
-| `bun run format:check` | Prettier check                       |
-
+| `pnpm dev`          | API with watch mode                  |
+| `pnpm dev:web`      | Expo web dev server                  |
+| `pnpm dev:app`      | Expo native dev server               |
+| `pnpm start`        | API without watch mode               |
+| `pnpm benchmark`    | Strategy matrix over the mock corpus |
+| `pnpm db:generate`  | Generate a Drizzle migration         |
+| `pnpm test`         | Vitest suite                         |
+| `pnpm typecheck`    | Core, API, and app typechecks        |
+| `pnpm lint`           | Biome, zero warnings                |
+| `pnpm format`         | Biome write                         |
+| `pnpm format:check`   | Biome check                         |
 ## Architecture
 
 ```
@@ -237,7 +236,7 @@ Sentence one. Sentence two.
 ## Benchmark
 
 ```sh
-bun run benchmark
+pnpm benchmark
 ```
 
 The benchmark runs five queries through four mock modes and four strategies. The good-mode winner is the zero-rejection strategy with the smallest candidate set.
@@ -264,10 +263,10 @@ The interface is monochrome: black, white, one muted grey, and hairlines. Source
 ## Tests
 
 ```sh
-bun run test
-bun run typecheck
-bun run lint
-bun run format:check
+pnpm test
+pnpm typecheck
+pnpm lint
+pnpm format:check
 ```
 
 The suite covers decomposition (including fallback degradation), strategies, gates (including `G5_RUNTIME`), per-adapter fault isolation, per-prompt failure isolation, idempotent replay for inflight and stored runs, persist-failure semantics, link detection/fetching with SSRF guards, rejection logging, request validation, and exact source offsets.

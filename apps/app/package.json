@@ -8,7 +8,8 @@
     "web": "expo start --web",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@assistant-ui/core": "^0.3.32",

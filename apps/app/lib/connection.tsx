@@ -95,7 +95,7 @@ const connectionMachine = setup({
       },
     },
     online: {
-      after: { 30_000: { target: 'checking' } },
+      after: { 30000: { target: 'checking' } },
       on: {
         CHECK: { target: 'checking' },
         OFFLINE: { target: 'offline', actions: 'markOffline' },

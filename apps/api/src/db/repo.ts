@@ -93,8 +93,9 @@ export async function listThreads(
   options: { includeArchived?: boolean } = {},
 ): Promise<ThreadRecord[]> {
   const query = db.select().from(threads).$dynamic()
-  const rows = await (
-    options.includeArchived ? query : query.where(ne(threads.status, 'archived'))
+  const rows = await (options.includeArchived
+    ? query
+    : query.where(ne(threads.status, 'archived'))
   ).orderBy(desc(threads.updatedAt))
   return rows.map(toThreadRecord)
 }

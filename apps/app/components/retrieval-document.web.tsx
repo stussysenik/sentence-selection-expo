@@ -64,6 +64,7 @@ export function RetrievalDocument({ response }: RetrievalDocumentProps) {
 
       <ol className="result-list">
         {response.results.map((result, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: ordered heterogeneous results; prompt + position is the stable identity
           <li className="result" key={`${result.prompt}-${index}`}>
             <div className="result-index">{padIndex(index + 1)}</div>
             <div className="result-body">

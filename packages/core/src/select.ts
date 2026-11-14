@@ -19,7 +19,8 @@ export type SelectOneInput = {
 }
 
 export type SelectOneResult =
-  { ok: true; candidate: Candidate } | { ok: false; failure: GateFailure }
+  | { ok: true; candidate: Candidate }
+  | { ok: false; failure: GateFailure }
 
 export function buildSelectionPrompt(
   prompt: string,

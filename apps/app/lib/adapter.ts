@@ -45,7 +45,7 @@ function errorCode(error: unknown): string {
 function lastUserText(messages: readonly ThreadMessage[]): string | null {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index]
-    if (!message || message.role !== 'user') continue
+    if (message?.role !== 'user') continue
     const text = message.content
       .filter((part) => part.type === 'text')
       .map((part) => part.text)

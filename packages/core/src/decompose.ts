@@ -14,11 +14,7 @@ export type Decomposition = {
 }
 
 function errorReason(error: unknown): string {
-  if (
-    error instanceof Error &&
-    error.name &&
-    error.name !== 'Error'
-  ) {
+  if (error instanceof Error && error.name && error.name !== 'Error') {
     return error.name
   }
   return 'llm_error'

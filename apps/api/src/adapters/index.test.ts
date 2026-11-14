@@ -36,7 +36,10 @@ describe('per-adapter fault isolation', () => {
   })
 
   test('total provider failure yields zero sources and ok:false for each provider, without throwing', async () => {
-    const result = await searchAll([deadAdapter, { ...deadAdapter, name: 'paste' }], request)
+    const result = await searchAll(
+      [deadAdapter, { ...deadAdapter, name: 'paste' }],
+      request,
+    )
 
     expect(result.sources).toEqual([])
     expect(result.adapters).toEqual([

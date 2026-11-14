@@ -24,4 +24,4 @@ while ! curl -s -f -o /dev/null http://localhost:8787/health; do
 done
 
 echo "dev-app: API healthy on :8787 — starting the app (Ctrl-C stops Metro; the API keeps running)"
-exec bun run --cwd apps/app start --lan --port 8082
+exec pnpm -C apps/app start --lan --port 8082

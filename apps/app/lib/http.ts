@@ -61,7 +61,8 @@ export function isAbortError(error: unknown): boolean {
 
 export function newRequestId(): string {
   const cryptoObject = globalThis.crypto as
-    { randomUUID?: () => string } | undefined
+    | { randomUUID?: () => string }
+    | undefined
   if (typeof cryptoObject?.randomUUID === 'function') {
     return cryptoObject.randomUUID()
   }
@@ -173,7 +174,10 @@ export async function requestJson<T>(
   options: HttpOptions = {},
 ): Promise<T> {
   const url = `${baseUrl}${path}`
-  const maxAttempts = Math.max(1, (options.retries ?? RETRY_POLICY.maxAttempts - 1) + 1)
+  const maxAttempts = Math.max(
+    1,
+    (options.retries ?? RETRY_POLICY.maxAttempts - 1) + 1,
+  )
   const random = options.random ?? Math.random
   const wait = options.sleep ?? sleep
   const budgetStarted = Date.now()

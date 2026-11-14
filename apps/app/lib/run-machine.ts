@@ -2,7 +2,12 @@ import { assign, setup } from 'xstate'
 import { RETRY_POLICY } from './http'
 
 export type RunStatus =
-  'idle' | 'requesting' | 'retrying' | 'succeeded' | 'failed' | 'cancelled'
+  | 'idle'
+  | 'requesting'
+  | 'retrying'
+  | 'succeeded'
+  | 'failed'
+  | 'cancelled'
 
 export type RunContext = {
   readonly requestId: string | null

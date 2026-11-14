@@ -37,6 +37,7 @@ export default function SourcesScreen() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [retryTick, setRetryTick] = useState(0)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: retryTick re-runs the fetch when the user retries
   useEffect(() => {
     if (!runId) {
       setLoading(false)

@@ -56,12 +56,7 @@ const EnvSchema = z.object({
     .default('false')
     .transform((value) => value === 'true'),
   LINK_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8_000),
-  LINK_MAX_BYTES: z.coerce
-    .number()
-    .int()
-    .min(1024)
-    .max(1_048_576)
-    .default(32_768),
+  LINK_MAX_BYTES: z.coerce.number().int().min(1024).max(1_048_576).default(32_768),
 })
 
 export type Config = z.infer<typeof EnvSchema> & {

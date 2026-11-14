@@ -23,7 +23,8 @@ const MAX_ERROR_MESSAGE = 4_000
 const DEFAULT_SINK_MAX_PENDING = 50
 
 export type SearchSourcesResult =
-  Source[] | { sources: Source[]; adapters?: AdapterReport[] }
+  | Source[]
+  | { sources: Source[]; adapters?: AdapterReport[] }
 
 export type SearchSources = (
   prompt: string,

@@ -5,6 +5,7 @@ export function StrategyControl() {
   const { strategy, setStrategy } = useRetrieval()
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: button group with aria-label; a fieldset would change the layout contract
     <div className="strategy" role="group" aria-label="Strategy">
       <span className="strategy-label">Strategy</span>
       {STRATEGY_OPTIONS.map((option) => {

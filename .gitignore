@@ -7,5 +7,6 @@ coverage/
 *.jsonl
 *.log
 .DS_Store
+.turbo/
 
 data/
