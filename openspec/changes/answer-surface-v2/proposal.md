@@ -42,3 +42,11 @@ The answer surface today renders retrieved sentences as undifferentiated text �
 - Math engines, sandbox, COMPUTED-class generation — owned by `math-engine`.
 - Offline layers — owned by `math-engine` (`offline-threads`).
 - Composer math keyboard (decision 3), mhchem, KaTeX-on-RN renderer choice, Option 1 — all pending; none ships without a recorded yes.
+
+## Amendment — 2026-11-14: additive blocks endpoint (GET /api/sources/:id/blocks)
+
+Adds one read-only endpoint; every existing `/api/select`, `/api/threads`, and `/sources` response is byte-untouched. The effective path carries the repository's `/api` prefix convention (all consumer routes mount under `/api`); the design note's bare `/sources/:id/blocks` is read with that prefix.
+
+Response: `{ source: { id, title, url, fetchedAt? }, blocks: [...] }` where each block is `{ id: 'b<N>', kind: 'paragraph' | 'list' | 'table' | 'figure' | 'heading', level?, html, text, start, end }`. `html` is sanitized server-side (sanitize-html strict allowlist: http/https-only `a[href]`/`img[src]`, no class/style/event attributes, script/style/iframe discarded with contents); `text` is plain text; `start`/`end` are absolute offsets into the RAW source text so selection anchors map onto blocks without translation (design D4). ETag = `sha256(id:raw)`; `Cache-Control: private, max-age=3600`; `If-None-Match` → 304. Source lookup scans recent persisted runs (newest first, limit 200, corrupt rows skipped) because the pipeline keeps no separate source store; a miss returns `404 { error: 'source_not_found' }`. Raw markup never round-trips; storage contract 4.3 unchanged.
+
+Blocks are derived at request time (no cache table); 10B anchored scroll consumes `[start, end)` to locate the tapped citation's block. 12B's one deviation from "renderer only typesets" is carried here: block derivation rewrites markup to sanitized HTML; storage keeps raw; verdict text never re-enters. Recorded as the single exception in the specs.

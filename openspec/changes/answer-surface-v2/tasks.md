@@ -7,10 +7,10 @@
 
 ## 2. Server — source blocks endpoint
 
-- [ ] 2.1 `apps/api/src/sanitize.ts` — `sanitize-html` with the allowlist from design D3 + payload-corpus tests (`<script>`, event handlers, iframes removed; `a[href]`/`img[src]` http/https only; relative rejected)
-- [ ] 2.2 `apps/api/src/blocks.ts` — derivation from raw markup to `{ paragraph | list | table | figure | heading }` blocks; stable ids `bN`; per-block char ranges carried
-- [ ] 2.3 `GET /sources/:id/blocks` — Response with blocks + offset ranges; ETag; cache headers keyed `sourceId + sha(raw)`; tests incl. script-payload neutralization
-- [ ] 2.4 Append `## Amendment — 2026-11-14: additive blocks endpoint (GET /sources/:id/blocks)` to `proposal.md` (additive; existing `/sources` untouched)
+- [x] 2.1 `apps/api/src/sanitize.ts` — `sanitize-html` with the allowlist from design D3 + payload-corpus tests (`<script>`, event handlers, iframes removed; `a[href]`/`img[src]` http/https only; relative rejected)
+- [x] 2.2 `apps/api/src/blocks.ts` — derivation from raw markup to `{ paragraph | list | table | figure | heading }` blocks; stable ids `bN`; per-block char ranges carried
+- [x] 2.3 `GET /api/sources/:id/blocks` (/api prefix convention; 404 honest miss) — Response with blocks + offset ranges; ETag; cache headers keyed `sourceId + sha(raw)`; tests incl. script-payload neutralization
+- [x] 2.4 Append `## Amendment — 2026-11-14: additive blocks endpoint (GET /api/sources/:id/blocks)` to `proposal.md` (additive; existing `/sources` untouched)
 
 ## 3. Adaptive answer surface
 
