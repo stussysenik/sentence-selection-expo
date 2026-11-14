@@ -1,0 +1,44 @@
+## 1. Foundation & flags
+
+- [ ] 1.1 Add `ANSWER_SURFACE_V2` build-time constant + legacy branch (design D11)
+- [ ] 1.2 Add `react-native-webview`; vendor KaTeX CSS + fonts under `apps/app/assets/katex/` (no runtime CDN)
+- [ ] 1.3 `<MathFragment>` — one measured WebView/fragment, inline HTML template, `fontScale` cap 1.5x, `onError` → mono plain-TeX row with accessible label
+- [ ] 1.4 Component tests for `<MathFragment>` (renders valid LaTeX; fallback row on bad LaTeX)
+
+## 2. Server — source blocks endpoint
+
+- [ ] 2.1 `apps/api/src/sanitize.ts` — `sanitize-html` with the allowlist from design D3 + payload-corpus tests (`<script>`, event handlers, iframes removed; `a[href]`/`img[src]` http/https only; relative rejected)
+- [ ] 2.2 `apps/api/src/blocks.ts` — derivation from raw markup to `{ paragraph | list | table | figure | heading }` blocks; stable ids `bN`; per-block char ranges carried
+- [ ] 2.3 `GET /sources/:id/blocks` — Response with blocks + offset ranges; ETag; cache headers keyed `sourceId + sha(raw)`; tests incl. script-payload neutralization
+- [ ] 2.4 Append `## Amendment — 2026-11-14: additive blocks endpoint (GET /sources/:id/blocks)` to `proposal.md` (additive; existing `/sources` untouched)
+
+## 3. Adaptive answer surface
+
+- [ ] 3.1 Refactor `retrieval-document.tsx` behind the flag: one labeled section per decomposed sub-question in decompose order; selected sentences byte-identical (4.3); chips at sentence ends
+- [ ] 3.2 Numbered steps + rule-separated ∴ line component; VoiceOver label `therefore, <value>`; ∴ glyph `accessibilityElementsHidden`
+- [ ] 3.3 Density grading from `math_complexity` (absent → `complex`); `simple` inline without chrome; `complex` full 01A skeleton
+- [ ] 3.4 Consume `derived[]`: checked/failed affordances with a11y names; COMPUTED label chrome; UNVERIFIED labels distinct from citation chips (D10)
+- [ ] 3.5 Tests: section ordering, steps render, ∴ label, both density paths, flag-off renders legacy unchanged
+
+## 4. Evidence states
+
+- [ ] 4.1 07A not-found state: header `Nothing in your sources answers this.` + up to 3 closest sources unselected, refs never auto-selected; retry affordance; zero synthesized sentences
+- [ ] 4.2 08A subjective state: `FOR` / `AGAINST` tagged groups with per-side citation chips; missing side renders `no rebuttal in your sources`; no verdict pill rendered anywhere
+- [ ] 4.3 a11y audit: computed chrome exposes no citation roles; not-found state passes VoiceOver order (header → rows → retry)
+
+## 5. Source page
+
+- [ ] 5.1 09A header anatomy: title, host, date, license, type; literal `unknown` for absent slots; order fixed
+- [ ] 5.2 Native rendering of blocks from `/sources/:id/blocks`; in-memory cache keyed `sourceId + sha`; ETag revalidation
+- [ ] 5.3 10B anchored scroll: offset→block map; chip tap scrolls in place; flash rule on target block; single-block fallback on split failure; 10A flag (default off)
+- [ ] 5.4 11A navigator: `<position> of <count>`; prev/next over cited blocks only; wrap announced (first/last); not rendered for <2 citations
+- [ ] 5.5 04C figure mirror: source page renders figure blocks from endpoint; answer figure chip lands on the figure block; 05A mono caption (number, license, host); `license unknown` when absent; 06C press-to-reveal derived tag with VoiceOver announcement
+- [ ] 5.6 VoiceOver traversal = block order; link targets http/https open externally; blocks announced with roles (paragraph/heading/table/figure)
+
+## 6. Verification & gates
+
+- [ ] 6.1 vitest fixtures: response with and without `derived[]`; block-split failures; offset drift corpus
+- [ ] 6.2 Screenshot review against `docs/mocks/2026-11-14-answer-structure/shot.png` and `docs/mocks/2026-11-14-math-figures-sources/shot.png` (documented diff; production never imports mocks)
+- [ ] 6.3 VoiceOver + Dynamic Type 200% device pass (blocked: disk full — owner)
+- [ ] 6.4 Maestro flows for answer surface + source page navigation/scroll (requires owner yes on the `.maestro` anchored-match fix)
+- [ ] 6.5 Archive change after owner sign-off (`openspec archive answer-surface-v2`)
