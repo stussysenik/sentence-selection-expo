@@ -42,8 +42,20 @@ def test_known_answers_bank_passes():
     bank = json.loads(_BANK.read_text())
     assert bank["engine_version"], "bank must record engine version"
     items = bank["items"]
-    assert len(items) >= 40, "bank floor of 40 items (design D6)"
+    assert len(items) >= 55, "bank floor of 55 items (45 original + 19 compute)"
     for item in items:
+        if "expression" in item:
+            job = {"op": item["kind"], "expression": item["expression"], "variable": item["variable"]}
+            res = run_worker(job)
+            assert res["status"] == item["expected"], (
+                f"{item['id']}: {item['kind']} {item['expression']!r} — expected {item['expected']}, got {res}"
+            )
+            steps = res.get("steps") or []
+            assert steps, f"{item['id']}: compute response must carry steps"
+            assert steps[-1]["status"] == item["final_step"], (
+                f"{item['id']}: final step expected {item['final_step']}, got {steps[-1]}"
+            )
+            continue
         job = {"op": item["kind"], "lhs": item["lhs"], "rhs": item["rhs"]}
         res = run_worker(job)
         assert res["status"] == item["expected"], (

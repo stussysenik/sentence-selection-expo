@@ -178,10 +178,9 @@ def _parse_expression(job):
     from engine.sandbox import validate_expression
 
     src = job["expression"]
-    validate_expression(src)
     # bare '=' splits into sides; '=='/'!='/'<=' etc. are comparisons, kept whole-ish by splitting on single '='
     if "=" in src and not any(op in src for op in ("==", "!=", "<=", ">=")):
-        lhs_src, rhs_src = src.split("=", 1)
+        lhs_src, rhs_src = (part.strip() for part in src.split("=", 1))
         validate_expression(lhs_src)
         validate_expression(rhs_src)
         trans = standard_transformations + (implicit_multiplication_application,)
@@ -190,6 +189,7 @@ def _parse_expression(job):
             parse_expr(rhs_src.strip(), transformations=trans),
         )
     trans = standard_transformations + (implicit_multiplication_application,)
+    validate_expression(src)
     return parse_expr(src, transformations=trans)
 
 
@@ -214,7 +214,13 @@ def _compute_solve(job):
         solutions = sp_solve(equation, var)
     except Exception as err:
         return {"status": "unchecked", "tier": "symbolic", "detail": f"solve failed: {err}"}
-    checked = all(simplify(residual.subs(var, s)) == 0 for s in solutions)
+    verdicts = [simplify(residual.subs(var, s)).is_zero for s in solutions]
+    if verdicts and all(v is True for v in verdicts):
+        step_status = "checked"
+    elif any(v is False for v in verdicts):
+        step_status = "failed"
+    else:
+        step_status = "unchecked"
     return {
         "status": "ok",
         "steps": [
@@ -222,7 +228,7 @@ def _compute_solve(job):
             {"latex": _sympy_latex(equation), "status": "unchecked"},
             {
                 "latex": ", ".join(_sympy_latex(s) for s in solutions) or "no solution",
-                "status": "checked" if checked else "failed",
+                "status": step_status,
             },
         ],
         "solution_latex": ", ".join(_sympy_latex(s) for s in solutions) or "no solution",
@@ -249,7 +255,7 @@ def _compute_diff(job):
 
 
 def _compute_integrate(job):
-    from sympy import integrate, symbols
+    from sympy import diff, integrate, symbols, simplify
 
     var = symbols(job.get("variable") or "x")
     expr = _parse_expression(job)
@@ -257,11 +263,17 @@ def _compute_integrate(job):
         integ = integrate(expr, var)
     except Exception as err:
         return {"status": "unchecked", "tier": "symbolic", "detail": f"integrate failed: {err}"}
+    # an antiderivative is a claim too — verify by differentiating it back
+    try:
+        verdict = simplify(diff(integ, var) - expr)
+        step_status = "checked" if verdict.is_zero is True else ("failed" if verdict.is_zero is False else "unchecked")
+    except Exception:
+        step_status = "unchecked"
     return {
         "status": "ok",
         "steps": [
             {"latex": rf"\int {_sympy_latex(expr)} \, d{var.name}", "status": "unchecked"},
-            {"latex": _sympy_latex(integ) + " + C", "status": "checked"},
+            {"latex": _sympy_latex(integ) + " + C", "status": step_status},
         ],
         "solution_latex": _sympy_latex(integ) + " + C",
     }

@@ -201,6 +201,28 @@ export async function getRun(
   return row ? (JSON.parse(row.response) as SelectResponse) : undefined
 }
 
+export async function findSourceInRecentRuns(
+  db: Db,
+  sourceId: string,
+  limit = 200,
+): Promise<import('@repo/core').Source | undefined> {
+  const rows = await db
+    .select({ response: runs.response })
+    .from(runs)
+    .orderBy(desc(runs.createdAt))
+    .limit(limit)
+  for (const row of rows) {
+    try {
+      const parsed = JSON.parse(row.response) as SelectResponse
+      const source = parsed.sources?.find((candidate) => candidate.id === sourceId)
+      if (source) return source
+    } catch {
+      // corrupt row — keep scanning; the reader route must not go down
+    }
+  }
+  return undefined
+}
+
 export async function listRuns(
   db: Db,
   threadId: string,

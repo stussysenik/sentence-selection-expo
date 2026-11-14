@@ -64,6 +64,7 @@ export type GateCode =
   | 'G3_UNIQUENESS'
   | 'G4_GROUNDING'
   | 'G5_RUNTIME'
+  | 'G6_ENGINE'
 
 export type AdapterReport = {
   name: string
@@ -88,7 +89,7 @@ export type LinkOutcome = {
 }
 
 export type DegradedNote = {
-  stage: 'decompose' | 'select' | 'search' | 'persist'
+  stage: 'decompose' | 'select' | 'search' | 'persist' | 'engine'
   reason: string
 }
 

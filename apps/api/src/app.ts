@@ -20,10 +20,12 @@ import type { Db } from './db/client'
 import { getRun, saveRun } from './db/repo'
 import { createBackupRoutes } from './backup'
 import { createThreadRoutes } from './threads'
+import { createSourcesRoutes } from './sources'
 import { ProviderError } from './llm'
 import type { Llm } from './llm'
 import { SourceProviderError } from './adapters/types'
 import { resolveLinks } from './links'
+import { applyVerification } from './verify'
 
 const MAX_BODY_BYTES = 64 * 1024
 
@@ -132,6 +134,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
   )
 
   if (deps.db) {
+    app.route('/api', createSourcesRoutes({ db: deps.db }))
     app.route('/api', createThreadRoutes({ db: deps.db }))
     const backup = createBackupRoutes({ db: deps.db })
     app.route('/api', backup)
@@ -272,6 +275,9 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
           metaExtras: { links: linkOutcomes },
           extraSources: linkSources,
         })
+
+        // additive annotation only: selections, gates, citations untouched
+        await applyVerification(response, input.query, runId, deps.rejectionLog)
 
         if (deps.db && input.threadId) {
           response.meta.persisted = true

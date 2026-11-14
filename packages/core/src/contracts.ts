@@ -37,6 +37,7 @@ export const GateCodeSchema = z.enum([
   'G3_UNIQUENESS',
   'G4_GROUNDING',
   'G5_RUNTIME',
+  'G6_ENGINE',
 ])
 
 const AdapterReportSchema = z
@@ -66,8 +67,24 @@ const LinkOutcomeSchema = z
 
 const DegradedNoteSchema = z
   .object({
-    stage: z.enum(['decompose', 'select', 'search', 'persist']),
+    stage: z.enum(['decompose', 'select', 'search', 'persist', 'engine']),
     reason: z.string().min(1).max(200),
+  })
+  .strict()
+
+const DerivedStepSchema = z
+  .object({
+    latex: z.string().max(2000),
+    status: z.enum(['unchecked', 'checked', 'failed']),
+    citeIndex: z.number().int().positive().optional(),
+  })
+  .strict()
+
+const DerivedBlockSchema = z
+  .object({
+    class: z.enum(['computed', 'verified']),
+    label: z.string().max(200).optional(),
+    steps: z.array(DerivedStepSchema).max(30),
   })
   .strict()
 
@@ -120,6 +137,7 @@ export const SelectResponseSchema = z
       ]),
     ),
     sources: z.array(SourceSchema),
+    derived: z.array(DerivedBlockSchema).max(20).optional(),
     meta: z
       .object({
         provider: z.string(),
@@ -140,6 +158,8 @@ export const SelectResponseSchema = z
   .strict()
 
 export type SelectResponse = z.infer<typeof SelectResponseSchema>
+export type DerivedStep = z.infer<typeof DerivedStepSchema>
+export type DerivedBlock = z.infer<typeof DerivedBlockSchema>
 
 export function isStrategyName(value: unknown): value is StrategyName {
   return StrategyNameSchema.safeParse(value).success

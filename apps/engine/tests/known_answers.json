@@ -362,6 +362,158 @@
       "rhs": "5 m",
       "variable": null,
       "expected": "unchecked"
+    },
+    {
+      "id": "compute_solve-046",
+      "kind": "compute_solve",
+      "expression": "x**2 - 4*x + 3 = 0",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_solve-047",
+      "kind": "compute_solve",
+      "expression": "x**2 - 4 = 0",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_solve-048",
+      "kind": "compute_solve",
+      "expression": "2*x - 6 = 0",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_solve-049",
+      "kind": "compute_solve",
+      "expression": "x**2 + 1 = 0",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_solve-050",
+      "kind": "compute_solve",
+      "expression": "3*x = 9",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_diff-051",
+      "kind": "compute_diff",
+      "expression": "x**3",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_diff-052",
+      "kind": "compute_diff",
+      "expression": "sin(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_diff-053",
+      "kind": "compute_diff",
+      "expression": "exp(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_diff-054",
+      "kind": "compute_diff",
+      "expression": "log(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_diff-055",
+      "kind": "compute_diff",
+      "expression": "x**2 * cos(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_diff-056",
+      "kind": "compute_diff",
+      "expression": "sqrt(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_diff-057",
+      "kind": "compute_diff",
+      "expression": "1/x",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_integrate-058",
+      "kind": "compute_integrate",
+      "expression": "x**3",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_integrate-059",
+      "kind": "compute_integrate",
+      "expression": "sin(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_integrate-060",
+      "kind": "compute_integrate",
+      "expression": "cos(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_integrate-061",
+      "kind": "compute_integrate",
+      "expression": "exp(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_integrate-062",
+      "kind": "compute_integrate",
+      "expression": "1/x",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_integrate-063",
+      "kind": "compute_integrate",
+      "expression": "sqrt(x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
+    },
+    {
+      "id": "compute_integrate-064",
+      "kind": "compute_integrate",
+      "expression": "cos(2*x)",
+      "variable": "x",
+      "expected": "ok",
+      "final_step": "checked"
     }
   ]
 }

@@ -16,10 +16,13 @@
     "@repo/core": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.16",
+    "htmlparser2": "^12.0.0",
+    "sanitize-html": "^2.18.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
+    "@types/sanitize-html": "^2.16.2",
     "drizzle-kit": "^0.31.11",
     "vitest": "^5.1.0"
   }

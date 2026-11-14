@@ -5,6 +5,7 @@ and sign off on any expectation changes. Never used at runtime.
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -63,8 +64,38 @@ CANDIDATES = [
     ("units", "zorp", "5 m", None, "unchecked"),
 ]
 
+# (op, expression, variable, expected response status, expected final-step status)
+# Ground truth from math, not from the engine; final step is the engine's verdict step.
+COMPUTE_CANDIDATES = [
+    # solve — substitution-back-checked by the worker
+    ("compute_solve", "x**2 - 4*x + 3 = 0", "x", "ok", "checked"),
+    ("compute_solve", "x**2 - 4 = 0", "x", "ok", "checked"),
+    ("compute_solve", "2*x - 6 = 0", "x", "ok", "checked"),
+    ("compute_solve", "x**2 + 1 = 0", "x", "ok", "checked"),
+    ("compute_solve", "3*x = 9", "x", "ok", "checked"),
+    # diff — deterministic
+    ("compute_diff", "x**3", "x", "ok", "checked"),
+    ("compute_diff", "sin(x)", "x", "ok", "checked"),
+    ("compute_diff", "exp(x)", "x", "ok", "checked"),
+    ("compute_diff", "log(x)", "x", "ok", "checked"),
+    ("compute_diff", "x**2 * cos(x)", "x", "ok", "checked"),
+    ("compute_diff", "sqrt(x)", "x", "ok", "checked"),
+    ("compute_diff", "1/x", "x", "ok", "checked"),
+    # integrate — worker differentiates the antiderivative back
+    ("compute_integrate", "x**3", "x", "ok", "checked"),
+    ("compute_integrate", "sin(x)", "x", "ok", "checked"),
+    ("compute_integrate", "cos(x)", "x", "ok", "checked"),
+    ("compute_integrate", "exp(x)", "x", "ok", "checked"),
+    ("compute_integrate", "1/x", "x", "ok", "checked"),
+    ("compute_integrate", "sqrt(x)", "x", "ok", "checked"),
+    ("compute_integrate", "cos(2*x)", "x", "ok", "checked"),
+]
+
 _ROOT = Path(__file__).resolve().parents[1]
 _WORKER = _ROOT / "src" / "engine" / "worker.py"
+
+
+_WORKER_ENV = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")}
 
 
 def run_item(kind: str, lhs: str, rhs: str, variable: str | None) -> dict:
@@ -78,6 +109,21 @@ def run_item(kind: str, lhs: str, rhs: str, variable: str | None) -> dict:
         text=True,
         timeout=15,
         cwd=str(_ROOT),
+        env=_WORKER_ENV,
+    )
+    return json.loads(out.stdout)
+
+
+def run_compute_item(op: str, expression: str, variable: str) -> dict:
+    job = {"op": op, "expression": expression, "variable": variable}
+    out = subprocess.run(
+        [sys.executable, str(_WORKER)],
+        input=json.dumps(job),
+        capture_output=True,
+        text=True,
+        timeout=15,
+        cwd=str(_ROOT),
+        env=_WORKER_ENV,
     )
     return json.loads(out.stdout)
 
@@ -101,6 +147,25 @@ def main() -> None:
             "rhs": rhs,
             "variable": variable,
             "expected": expected,
+        })
+    for op, expression, variable, expected, expected_final in COMPUTE_CANDIDATES:
+        res = run_compute_item(op, expression, variable)
+        status = res.get("status", "unchecked")
+        steps = res.get("steps") or []
+        final = steps[-1]["status"] if steps else None
+        match = status == expected and final == expected_final
+        if not match:
+            mismatches += 1
+            print(f"MISMATCH [{op}] {expression!r}: expected {expected}/{expected_final}, got {status}/{final} (detail={res.get('detail')})")
+        else:
+            print(f"ok       [{op}] {expression}")
+        items.append({
+            "id": f"{op}-{len(items) + 1:03d}",
+            "kind": op,
+            "expression": expression,
+            "variable": variable,
+            "expected": expected,
+            "final_step": expected_final,
         })
     from engine.__init__ import CODATA_VERSION, ENGINE_VERSION
 
