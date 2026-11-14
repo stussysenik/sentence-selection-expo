@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { useFonts } from 'expo-font'
 import {
   IBMPlexSans_400Regular,
+  IBMPlexSans_400Regular_Italic,
   IBMPlexSans_600SemiBold,
 } from '@expo-google-fonts/ibm-plex-sans'
 import { IBMPlexMono_400Regular } from '@expo-google-fonts/ibm-plex-mono'
@@ -16,6 +17,7 @@ import { colors } from '../lib/tokens'
 export function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     IBMPlexSans_400Regular,
+    IBMPlexSans_400Regular_Italic,
     IBMPlexSans_600SemiBold,
     IBMPlexMono_400Regular,
   })

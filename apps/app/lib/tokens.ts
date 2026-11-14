@@ -36,6 +36,7 @@ export const fonts = {
   sans: {
     regular: 'IBMPlexSans_400Regular',
     semibold: 'IBMPlexSans_600SemiBold',
+    italic: 'IBMPlexSans_400Regular_Italic',
   },
   mono: {
     regular: 'IBMPlexMono_400Regular',

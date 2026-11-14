@@ -24,6 +24,12 @@ export type HttpOptions = {
   readonly onRetry?: (info: RetryInfo) => void
   readonly random?: () => number
   readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>
+  /** extra request headers (e.g. if-none-match for ETag revalidation) */
+  readonly headers?: Record<string, string>
+  /** response headers (lower-cased keys) — fires for 2xx and 304 alike */
+  readonly onResponseHeaders?: (headers: Record<string, string>) => void
+  /** called when the server answers 304; its value becomes the return */
+  readonly onNotModified?: () => unknown | Promise<unknown>
 }
 
 export class HttpError extends Error {
@@ -202,10 +208,25 @@ export async function requestJson<T>(
     try {
       const response = await fetch(url, {
         method: options.method ?? 'GET',
-        headers: options.body ? { 'content-type': 'application/json' } : undefined,
+        headers: {
+          ...(options.body ? { 'content-type': 'application/json' } : {}),
+          ...options.headers,
+        },
         body: options.body ? JSON.stringify(options.body) : undefined,
         signal: limit.signal,
       })
+
+      if (options.onResponseHeaders) {
+        const flat: Record<string, string> = {}
+        response.headers.forEach((value, key) => {
+          flat[key.toLowerCase()] = value
+        })
+        options.onResponseHeaders(flat)
+      }
+
+      if (response.status === 304 && options.onNotModified !== undefined) {
+        return (await options.onNotModified()) as T
+      }
 
       if (!response.ok) {
         const failure = await errorFromResponse(response)

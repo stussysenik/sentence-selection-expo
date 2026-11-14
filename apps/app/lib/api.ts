@@ -4,6 +4,10 @@ import { z } from 'zod'
 import { SelectResponseSchema, type SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
 import { newRequestId, requestJson, RETRY_POLICY, type RetryInfo } from './http'
+import {
+  SourceBlocksResponseSchema,
+  type SourceBlocksResponse,
+} from './source-blocks'
 
 function defaultBaseUrl(): string {
   if (Platform.OS === 'web') return 'http://localhost:8787'
@@ -180,6 +184,39 @@ export async function getRun(id: string): Promise<SelectResponse> {
     { timeoutMs: 15_000, retries: 2 },
   )
   return parse(SelectResponseSchema, body, 'Run')
+}
+
+// In-memory per session, keyed by sourceId; the server ETag (sha256 of
+// id:raw) revalidates on every call — fresh hits answer 304 and reuse the
+// cached object. On transport failure the error propagates: stale blocks
+// are never served silently (offline source reads are the math-engine
+// change, not this one).
+type BlocksCacheEntry = { etag: string | null; body: SourceBlocksResponse }
+const blocksCache = new Map<string, BlocksCacheEntry>()
+
+export function __resetSourceBlocksCacheForTests(): void {
+  blocksCache.clear()
+}
+
+export async function getSourceBlocks(id: string): Promise<SourceBlocksResponse> {
+  const cached = blocksCache.get(id)
+  let serverEtag: string | null | undefined
+  const body = await requestJson<unknown>(
+    API_URL,
+    `/api/sources/${encodeURIComponent(id)}/blocks`,
+    {
+      timeoutMs: 15_000,
+      retries: 2,
+      ...(cached?.etag ? { headers: { 'if-none-match': cached.etag } } : {}),
+      ...(cached ? { onNotModified: () => cached.body } : {}),
+      onResponseHeaders: (headers) => {
+        serverEtag = headers['etag'] ?? null
+      },
+    },
+  )
+  const parsed = parse(SourceBlocksResponseSchema, body, 'Source blocks')
+  blocksCache.set(id, { etag: serverEtag ?? cached?.etag ?? null, body: parsed })
+  return parsed
 }
 
 export async function deleteMessage(id: string, messageId: string): Promise<void> {
