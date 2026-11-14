@@ -14,6 +14,7 @@
       "!.maestro",
       "!docs/mocks",
       "!apps/api/drizzle",
+      "!apps/app/lib/katex-generated.ts",
       "!**/dist",
       "!**/coverage",
       "!**/.expo"

@@ -1,9 +1,9 @@
 ## 1. Foundation & flags
 
-- [ ] 1.1 Add `ANSWER_SURFACE_V2` build-time constant + legacy branch (design D11)
-- [ ] 1.2 Add `react-native-webview`; vendor KaTeX CSS + fonts under `apps/app/assets/katex/` (no runtime CDN)
-- [ ] 1.3 `<MathFragment>` — one measured WebView/fragment, inline HTML template, `fontScale` cap 1.5x, `onError` → mono plain-TeX row with accessible label
-- [ ] 1.4 Component tests for `<MathFragment>` (renders valid LaTeX; fallback row on bad LaTeX)
+- [x] 1.1 Done — `apps/app/lib/flags.ts` exports `ANSWER_SURFACE_V2` build-time constant, default `false`; flip is the owner's device-review gate (D11). Delta: legacy branch itself arrives with the 3.x/4.x/5.x work behind the flag.
+- [x] 1.2 Done, with delta — `react-native-webview@14.0.1` + `katex@0.19.1` added; KaTeX CSS+fonts+JS ship as a generated, committed TS module (`apps/app/lib/katex-generated.ts`, script `apps/app/scripts/vendor-katex.mjs`, ~662KB) instead of `apps/app/assets/katex/`: a WebView `source={{html}}` cannot reach metro assets. Fonts inlined as base64 data URIs (~260K raw, 20 woff2); untouched `katex.min.js`. No runtime CDN; re-run script after any katex bump (hard-fails on dist-layout drift or a payload script/style tag).
+- [x] 1.3 Done, with deltas — `<MathFragment>` (`components/math-fragment.tsx`, web sibling `math-fragment.web.tsx`); one measured fragment; inline HTML template (`lib/math-fragment-html.ts`); `fontScale` from `PixelRatio.getFontScale()` capped at 1.5× (D1); WebView-level `onError` AND page-reported `error` postMessage (katex `throwOnError`) both swap in the mono plain-TeX row with accessible label = raw TeX (D1). Deltas vs the letter: (a) measurement is one mechanism for iOS+Android — the page posts rendered height over the JS bridge after render (`size:<px>`, re-posted on window resize); `onContentSizeChange` is Android-only and absent from the public d.ts. (b) Web has no react-native-webview target; the web build renders the mono fallback row. (c) Fonts capped at 1.5× via code, not metro config — the 200% Dynamic Type device pass remains 6.3.
+- [x] 1.4 Done, with delta — pure-TS vitest on the HTML builder (`lib/math-fragment-html.test.ts`, 8 assertions: JSON embedding, `</script>` breakout escape, displayMode flag, fontScale cap/bounds, no `url()`/`@import`/`<link`/network refs, `throwOnError` + postMessage contract, cappedFontScale guards). Delta vs the letter: no component tests — the repo has no RNTL (pure-TS vitest only), so the WebView component path is exercised only on device (6.x); stated here, not hidden.
 
 ## 2. Server — source blocks endpoint
 
