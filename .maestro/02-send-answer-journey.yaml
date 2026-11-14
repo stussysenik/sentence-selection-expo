@@ -1,0 +1,57 @@
+appId: host.exp.Exponent
+---
+- launchApp
+- openLink: exp://192.168.31.215:8082
+- extendedWaitUntil:
+    visible: 'DETERMINISTIC SELECTION'
+    timeout: 90000
+
+- tapOn: 'What do you want to know?'
+- inputText: 'Why is the sky blue?'
+- tapOn: 'Send search query'
+- extendedWaitUntil:
+    visible: 'ANSWER'
+    timeout: 60000
+
+- assertVisible: 'ANSWER'
+- assertVisible:
+    text: '.* selected'
+- assertNotVisible: 'sentences ·'
+- takeScreenshot: 02-answer
+
+- tapOn: 'Contents'
+- assertVisible: 'Jump to Query'
+- assertVisible: 'Jump to Answer'
+- assertVisible: 'Jump to References'
+- takeScreenshot: 02-contents
+
+- tapOn: 'Contents'
+- tapOn:
+    text: 'Sources,'
+- extendedWaitUntil:
+    visible:
+      text: '.* more sources|Show cited only'
+    timeout: 10000
+- assertVisible:
+    text: 'Reference 1:'
+
+- tapOn:
+    text: 'Reference 1:'
+- extendedWaitUntil:
+    visible: 'Offset'
+    timeout: 10000
+- assertVisible: 'Source'
+- assertVisible:
+    text: 'Offset'
+- takeScreenshot: 02-source-detail
+
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'ANSWER'
+    timeout: 10000
+
+- tapOn: 'Copy query'
+- assertVisible: 'Copied'
+- extendedWaitUntil:
+    notVisible: 'Copied'
+    timeout: 8000

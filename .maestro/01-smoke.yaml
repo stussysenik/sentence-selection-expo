@@ -1,0 +1,11 @@
+appId: host.exp.Exponent
+---
+- launchApp
+- openLink: exp://192.168.31.215:8082
+- extendedWaitUntil:
+    visible: 'DETERMINISTIC SELECTION'
+    timeout: 90000
+- assertVisible: 'DETERMINISTIC SELECTION'
+- assertVisible: 'Search query input'
+- assertVisible: 'Open past threads'
+- takeScreenshot: 01-smoke

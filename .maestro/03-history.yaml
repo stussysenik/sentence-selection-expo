@@ -1,0 +1,39 @@
+appId: host.exp.Exponent
+---
+- launchApp
+- openLink: exp://192.168.31.215:8082
+- extendedWaitUntil:
+    visible: 'DETERMINISTIC SELECTION'
+    timeout: 90000
+
+- tapOn: 'What do you want to know?'
+- inputText: 'Why is the sky blue?'
+- tapOn: 'Send search query'
+- extendedWaitUntil:
+    visible: 'ANSWER'
+    timeout: 60000
+
+- tapOn: 'Open past threads'
+- extendedWaitUntil:
+    visible: 'Past threads'
+    timeout: 10000
+- assertVisible:
+    text: '[0-9]+ selected'
+- takeScreenshot: 03-history
+
+- tapOn: 'Start a new thread'
+- extendedWaitUntil:
+    visible: 'DETERMINISTIC SELECTION'
+    timeout: 10000
+
+- tapOn: 'Open past threads'
+- extendedWaitUntil:
+    visible: 'Past threads'
+    timeout: 10000
+- tapOn:
+    text: '[0-9]+ selected'
+- extendedWaitUntil:
+    visible: 'ANSWER'
+    timeout: 15000
+- assertVisible: 'ANSWER'
+- takeScreenshot: 03-thread-reopened

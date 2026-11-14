@@ -1,0 +1,9 @@
+appId: host.exp.Exponent
+---
+- launchApp
+- openLink: exp://192.168.31.215:8082
+- waitForAnimationToEnd
+- tapOn:
+    point: 91%,21%
+- waitForAnimationToEnd
+- takeScreenshot: 00-menu-closed
