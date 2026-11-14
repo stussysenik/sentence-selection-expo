@@ -495,3 +495,13 @@ Regression guard: `apps/app/lib/babel-props.test.ts` compiles the real `masthead
 Gates: typecheck 3/3, lint clean, `pnpm test` green (103 tests incl. the new guard). Simulator screenshot confirms masthead menu and composer send-up.
 
 State: committed separately; carbon device gates still open. Undo: revert this commit; icons go invisible again.
+
+## 2026-11-14 — task 5.10: run-state fixtures, and the retry wait stops re-rolling
+
+Charter: close 5.10 by giving every run state a test — idle, searching, still searching, retrying, success, error, cancelled — and check the surface still reads them right.
+
+The states already existed in `run-machine.ts`, but the retrying label was the one place with a real defect: `RunStatus` computed the wait from `retryDelay()`, which is jittered, so each re-render silently re-rolled the number the user was told to expect. Fix: `RETRY` now carries `waitMs` from the adapter's `onRetry` (the actual scheduled delay), `RunContext.retryWaitMs` stores it, `ATTEMPT`/`begin` clear it.
+
+Presentation moved to `lib/run-status-view.ts` — a pure function of `(run, slow)` returning `{label, showSpinner, showCancel, showTryAgain}` or null; `run-status.tsx` is now a renderer. `retryDelay` remains only as the fallback for a snapshot without `waitMs`. 8 new cases in `run-status-view.test.ts` (idle null, searching, still searching + cancel, retry from scheduled wait, retry fallback, cancelled + try again, succeeded null, failed null) plus a machine case asserting `RETRY` sets and `ATTEMPT` clears the wait.
+
+Tasks.md 5.10 checked. Gates: typecheck 3/3 · 112/112 tests (19 files) · lint/format clean. Device pass for the retry banner still grouped with 9.1. Undo: revert this commit; the retry label re-rolls per render again.

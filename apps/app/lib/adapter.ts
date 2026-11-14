@@ -102,8 +102,8 @@ export function createRetrievalAdapter({
           signal: abortSignal,
           onAttempt: (attempt, maxAttempts) =>
             actor.send({ type: 'ATTEMPT', attempt, maxAttempts }),
-          onRetry: ({ attempt, maxAttempts }) =>
-            actor.send({ type: 'RETRY', attempt, maxAttempts }),
+          onRetry: ({ attempt, maxAttempts, delayMs }) =>
+            actor.send({ type: 'RETRY', attempt, maxAttempts, waitMs: delayMs }),
         })
         actor.send({ type: 'SUCCEED' })
         onResult(result, unstable_threadId)

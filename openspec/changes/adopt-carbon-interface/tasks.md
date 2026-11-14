@@ -51,7 +51,7 @@
 - [x] 5.7 Wire `Cancel` to the runtime abort and verify no partial answer is appended
 - [x] 5.8 Add polite live regions for searching/retrying/cancelled and an assertive announcement for errors
 - [x] 5.9 Add a completion announcement: `Answer ready. 3 sentences from 26 sources.`
-- [ ] 5.10 Add state fixtures or tests for idle, searching, still searching, retrying, success, error, and cancelled
+- [x] 5.10 Add state fixtures or tests for idle, searching, still searching, retrying, success, error, and cancelled
 
 ## 6. History
 

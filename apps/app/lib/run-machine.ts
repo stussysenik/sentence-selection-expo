@@ -14,12 +14,13 @@ export type RunContext = {
   readonly attempt: number
   readonly maxAttempts: number
   readonly error: string | null
+  readonly retryWaitMs: number | null
 }
 
 export type RunEvent =
   | { type: 'START'; requestId: string }
   | { type: 'ATTEMPT'; attempt: number; maxAttempts: number }
-  | { type: 'RETRY'; attempt: number; maxAttempts: number }
+  | { type: 'RETRY'; attempt: number; maxAttempts: number; waitMs: number }
   | { type: 'SUCCEED' }
   | { type: 'FAIL'; error: string }
   | { type: 'CANCEL' }
@@ -32,6 +33,7 @@ export const initialRunView: RunViewState = {
   attempt: 0,
   maxAttempts: RETRY_POLICY.maxAttempts,
   error: null,
+  retryWaitMs: null,
 }
 
 export const runMachine = setup({
@@ -46,17 +48,20 @@ export const runMachine = setup({
       attempt: 0,
       maxAttempts: RETRY_POLICY.maxAttempts,
       error: null,
+      retryWaitMs: null,
     }),
     attempt: assign({
       attempt: ({ event }) => (event.type === 'ATTEMPT' ? event.attempt : 0),
       maxAttempts: ({ event }) =>
         event.type === 'ATTEMPT' ? event.maxAttempts : RETRY_POLICY.maxAttempts,
       error: null,
+      retryWaitMs: null,
     }),
     retry: assign({
       attempt: ({ event }) => (event.type === 'RETRY' ? event.attempt : 0),
       maxAttempts: ({ event }) =>
         event.type === 'RETRY' ? event.maxAttempts : RETRY_POLICY.maxAttempts,
+      retryWaitMs: ({ event }) => (event.type === 'RETRY' ? event.waitMs : null),
     }),
     fail: assign({
       error: ({ event }) => (event.type === 'FAIL' ? event.error : 'Unknown'),
@@ -71,6 +76,7 @@ export const runMachine = setup({
     attempt: 0,
     maxAttempts: RETRY_POLICY.maxAttempts,
     error: null,
+    retryWaitMs: null,
   },
   states: {
     // Per-state maps only; unlisted events are ignored (XState default).
@@ -134,6 +140,7 @@ export function runView(status: string, context: RunContext): RunViewState {
       attempt: context.attempt,
       maxAttempts: context.maxAttempts,
       error: context.error,
+      retryWaitMs: context.retryWaitMs,
     }
   }
   return {
@@ -142,5 +149,6 @@ export function runView(status: string, context: RunContext): RunViewState {
     attempt: context.attempt,
     maxAttempts: context.maxAttempts,
     error: 'RUNTIME_STATE',
+    retryWaitMs: null,
   }
 }
