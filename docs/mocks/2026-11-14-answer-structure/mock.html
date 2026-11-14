@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1500">
+<title>Answer structure — three candidates</title>
+<style>
+  :root{
+    --ink:#161616; --paper:#fff; --layer:#f4f4f4; --line:#e0e0e0; --hairline:#c6c6c6;
+    --helper:#6f6f6f; --blue:#0f62fe; --blue-dark:#0043ce; --green:#24a148;
+    --sans:"IBM Plex Sans",-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:"IBM Plex Mono","SFMono-Regular",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#DEDCD6;color:var(--ink);font-family:var(--sans)}
+  body{width:1500px}
+  .canvas{padding:36px 44px 44px}
+  .top{border-bottom:1px solid #B9B6AF;padding-bottom:14px}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#4A4843}
+  h1{margin:8px 0 0;font-size:24px;line-height:30px;font-weight:500;letter-spacing:-.2px}
+  .sub{margin:10px 0 0;font-size:13px;line-height:19px;color:#3F3D39;max-width:880px}
+  .sub b{color:#161616}
+  .row{display:flex;gap:30px;margin-top:26px;align-items:flex-start}
+  .col{width:434px}
+  .frame-label{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#2B2925;margin:0 0 8px 4px}
+  .frame-label i{display:block;width:8px;height:8px;background:#161616}
+  .frame-label span{color:#4A4843}
+  .device{width:434px;height:820px;background:#0B0B0B;border-radius:46px;padding:7px;box-shadow:0 2px 4px rgba(0,0,0,.14),0 18px 40px rgba(0,0,0,.18)}
+  .screen{position:relative;width:420px;height:806px;background:var(--paper);border-radius:40px;overflow:hidden;display:flex;flex-direction:column}
+  .masthead{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);flex:none}
+  .burger{display:flex;flex-direction:column;justify-content:center;gap:4px;width:16px}
+  .burger i{display:block;height:1.5px;background:var(--ink)}
+  .threads{font-family:var(--mono);font-size:9px;color:#161616;letter-spacing:.6px}
+  .thread{flex:1;min-height:0;padding:14px 16px 12px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+  .label{font-size:10px;line-height:14px;letter-spacing:1.1px;text-transform:uppercase;color:var(--helper)}
+  .user{border-left:1px solid var(--ink);padding-left:12px;display:flex;flex-direction:column;gap:4px}
+  .query{font-size:16px;line-height:22px;margin:0;font-weight:400}
+  .ans-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .ans-left{display:flex;align-items:baseline;gap:8px}
+  .check{color:var(--green);font-size:12px}
+  .sel{font-size:11px;color:var(--helper);letter-spacing:.4px}
+  .prose{font-size:14px;line-height:21px;margin:0;color:var(--ink)}
+  .chip{font-family:var(--mono);font-size:10px;color:var(--blue);vertical-align:1px;margin-left:1px}
+  .rule{border:0;border-top:1px solid var(--line);margin:2px 0}
+  .section{display:flex;flex-direction:column;gap:6px;padding:10px 0 0;border-top:1px solid var(--line)}
+  .sec-label{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--ink);font-weight:600;display:flex;justify-content:space-between}
+  .sec-meta{font-family:var(--mono);font-size:9px;color:var(--helper)}
+  .host{font-family:var(--mono);font-size:9px;color:var(--helper);margin-top:1px}
+  .claim{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);background:var(--paper)}
+  .claim p{margin:0;font-size:12px;line-height:17px}
+  .claim .host{margin-top:2px;padding-top:4px;border-top:1px solid var(--layer)}
+  .srcs{display:flex;justify-content:space-between;align-items:center;min-height:36px;border-top:1px solid var(--ink);padding:6px 0 2px;margin-top:auto}
+  .srcs b{font-size:12px}
+  .srcs span{font-family:var(--mono);font-size:10px;color:var(--helper)}
+  .chev{color:var(--helper);font-size:12px}
+  .foot{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line);flex:none}
+  .field{flex:1;background:var(--layer);border-bottom:1px solid var(--hairline);display:flex;align-items:center;padding:0 12px;min-height:44px;font-size:13px;color:var(--helper)}
+  .send{width:44px;height:44px;background:var(--layer);display:flex;align-items:center;justify-content:center;color:var(--helper);font-size:18px}
+  .cost{margin:12px 4px 0;font-size:11px;line-height:16px;color:#2B2925}
+  .cost b{letter-spacing:.4px}
+  .cost em{color:#8a2513;font-style:normal}
+  .cost u{color:#134E13;text-decoration:none}
+  .legend{margin-top:22px;border-top:1px solid #B9B6AF;padding-top:12px;display:flex;gap:26px}
+  .legend div{font-size:11px;line-height:17px;color:#2B2925;max-width:430px}
+  .legend b{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="top">
+    <div class="kicker">Answer structure · candidate designs · <span style="color:#161616">pick one, nothing ships yet</span></div>
+    <h1>One question, three answers: <span style="font-weight:400">“Is kombucha healthy — and is it better or worse than kefir?”</span></h1>
+    <p class="sub"><b>What changes between the frames</b> is only how the <b>sources</b> are structured into the answer — same cited sentences in all three. The bottom row says what each one buys and costs. Answer-position decisions (chips, rail, contents) intentionally untouched.</p>
+  </div>
+
+  <div class="row">
+
+    <!-- ============ A — FLAT (current) ============ -->
+    <div class="col">
+      <div class="frame-label"><i></i>A · FLAT <span>— current build</span></div>
+      <div class="device"><div class="screen">
+        <div class="masthead">
+          <div class="burger"><i></i><i></i><i></i></div>
+          <div class="threads">THREADS</div>
+        </div>
+        <div class="thread">
+          <div class="user">
+            <div class="label">Query</div>
+            <p class="query">Is kombucha healthy — and is it better or worse than kefir?</p>
+          </div>
+          <div class="ans-head">
+            <div class="ans-left"><span class="label">Answer</span><span class="check">✓</span></div>
+            <span class="sel">3 selected</span>
+          </div>
+          <p class="prose">Kombucha contains live cultures and organic acids, but the evidence for direct health benefits in humans is limited, mostly short-term studies of gut transit.<span class="chip">1</span> Two small trials report modest reductions in post-meal blood glucose with regular consumption.<span class="chip">2</span> Kefir carries a larger body of evidence, including randomized trials for cholesterol and lactose digestion.<span class="chip">3</span></p>
+          <div class="srcs"><b>Sources</b><span>3 cited&nbsp;&nbsp;<span class="chev">›</span></span></div>
+        </div>
+        <div class="foot"><div class="field">Follow up…</div><div class="send">↑</div></div>
+      </div></div>
+      <p class="cost"><b>BASELINE.</b> <u>Cheapest to build and already implemented.</u> <em>Loses the nesting</em> the pipeline already produces (two sub-prompts ran) — the compound question reads as one strand, and a deep question gets no signposts.</p>
+    </div>
+
+    <!-- ============ B — SECTIONS ============ -->
+    <div class="col">
+      <div class="frame-label"><i></i>B · SECTIONS <span>— grouped by sub-question</span></div>
+      <div class="device"><div class="screen">
+        <div class="masthead">
+          <div class="burger"><i></i><i></i><i></i></div>
+          <div class="threads">THREADS</div>
+        </div>
+        <div class="thread">
+          <div class="user">
+            <div class="label">Query</div>
+            <p class="query">Is kombucha healthy — and is it better or worse than kefir?</p>
+          </div>
+          <div class="ans-head">
+            <div class="ans-left"><span class="label">Answer</span><span class="check">✓</span></div>
+            <span class="sel">3 selected</span>
+          </div>
+
+          <div class="section" style="border-top:0;padding-top:2px">
+            <div class="sec-label"><span>Is kombucha healthy?</span><span class="sec-meta">2/2</span></div>
+            <p class="prose" style="font-size:13px;line-height:19px">Live cultures and organic acids, but human evidence is limited to short-term gut-transit studies.<span class="chip">1</span> Small trials report modest, post-meal glucose drops.<span class="chip">2</span></p>
+          </div>
+
+          <div class="section">
+            <div class="sec-label"><span>How does kefir compare?</span><span class="sec-meta">1/1</span></div>
+            <p class="prose" style="font-size:13px;line-height:19px">A larger evidence base — randomized trials for cholesterol handling and lactose digestion.<span class="chip">3</span></p>
+          </div>
+
+          <div class="srcs"><b>Sources</b><span>3 cited&nbsp;&nbsp;<span class="chev">›</span></span></div>
+        </div>
+        <div class="foot"><div class="field">Follow up…</div><div class="send">↑</div></div>
+      </div></div>
+      <p class="cost"><b>NESTED.</b> <u>Mirrors the decompose step 1:1 — every sub-prompt gets a labeled, sourced block, so compound questions read as questions.</u> <em>Weaker when a sub-query returns zero selected sentences</em> (needs an explicit “not in sources” stub), and simple single-fact questions pay a section header for nothing.</p>
+    </div>
+
+    <!-- ============ C — CLAIM MAP ============ -->
+    <div class="col">
+      <div class="frame-label"><i></i>C · CLAIM MAP <span>— one card per assertion</span></div>
+      <div class="device"><div class="screen">
+        <div class="masthead">
+          <div class="burger"><i></i><i></i><i></i></div>
+          <div class="threads">THREADS</div>
+        </div>
+        <div class="thread">
+          <div class="user">
+            <div class="label">Query</div>
+            <p class="query">Is kombucha healthy — and is it better or worse than kefir?</p>
+          </div>
+          <div class="ans-head">
+            <div class="ans-left"><span class="label">Answer</span><span class="check">✓</span></div>
+            <span class="sel">3 selected</span>
+          </div>
+          <div class="claim">
+            <p>Live cultures and organic acids, but human evidence is limited to short-term gut-transit studies.<span class="chip">1</span></p>
+            <div class="host">pubmed.ncbi.nlm.nih.gov</div>
+          </div>
+          <div class="claim">
+            <p>Two small trials report modest reductions in post-meal blood glucose.<span class="chip">2</span></p>
+            <div class="host">sciencedirect.com</div>
+          </div>
+          <div class="claim">
+            <p>Kefir has a larger evidence base, including cholesterol and lactose-digestion trials.<span class="chip">3</span></p>
+            <div class="host">pubmed.ncbi.nlm.nih.gov</div>
+          </div>
+          <div class="srcs"><b>Sources</b><span>3 cited&nbsp;&nbsp;<span class="chev">›</span></span></div>
+        </div>
+        <div class="foot"><div class="field">Follow up…</div><div class="send">↑</div></div>
+      </div></div>
+      <p class="cost"><b>CARD DECK.</b> <u>The most aggressive traceability — every claim stands alone with its host; nothing blends.</u> <em>Loses the prose thread</em> — reads like evidence exhibits, not an answer; longer queries overflow even faster; feels nothing like Perplexity.</p>
+    </div>
+
+  </div>
+
+  <div class="legend">
+    <div><b>1 · Compound queries</b><br>The decompose step already runs per sub-question — B exposes it, A hides it, C fragments it.</div>
+    <div><b>2 · Single-fact queries</b><br>{Is the sky blue?} — A and B render identically; C still feels like a pile.</div>
+    <div><b>3 · Unanswerable / subjective</b><br>{“most good looking celebrity”} — none of the three rescues it. A “not in the sources” state is a separate decision (mocked next, if you want it).</div>
+  </div>
+</div>
+</body>
+</html>

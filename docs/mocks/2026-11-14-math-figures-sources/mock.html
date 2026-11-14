@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1500">
+<title>Math, figures &amp; the source page — candidate decisions</title>
+<!--
+  THROWAWAY DECISION MOCK. Interactive: flip each toggle, the PICK: label
+  updates. Nothing ships. Not imported by the app. Undo = delete this folder.
+  KaTeX over CDN is mock-only; RN renderer choice is a separate decision.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('../2026-11-13-carbon-system/fonts/plex-mono-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('../2026-11-13-carbon-system/fonts/plex-mono-500.woff2') format('woff2');font-weight:500;font-display:block}
+
+  :root{
+    --paper:#ffffff; --layer:#f4f4f4; --line:#e0e0e0; --hairline:#c6c6c6;
+    --helper:#6f6f6f; --helper2:#8d8d8d; --ink:#161616;
+    --blue:#0f62fe; --blue-dark:#0043ce; --blue-tint:#edf5ff;
+    --green:#24a148; --red:#da1e28;
+    --sans:'IBM Plex Sans',-apple-system,'Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono','SFMono-Regular',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#DEDCD6;color:var(--ink);font-family:var(--sans)}
+  body{width:1500px}
+  .canvas{padding:36px 44px 56px}
+
+  .top{border-bottom:1px solid #B9B6AF;padding-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+  .kicker{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#4A4843}
+  h1{margin:8px 0 0;font-size:24px;line-height:30px;font-weight:500;letter-spacing:-.2px}
+  .run{font-family:var(--mono);font-size:11px;line-height:17px;letter-spacing:.32px;color:#4A4843;text-align:right}
+  .sub{margin:12px 0 0;font-size:13px;line-height:19px;color:#3F3D39;max-width:940px}
+  .sub b{color:#161616}
+
+  section.block{margin-top:40px}
+  .block-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px;background:var(--paper);padding:10px 14px;border:1px solid var(--line);border-bottom:0}
+  .block-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
+  .block-head .tag{font-family:var(--mono);font-size:12px;line-height:20px;letter-spacing:.32px;color:var(--blue-dark)}
+  .block-head .pick{margin-left:auto;font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.32px;color:#007a35;font-weight:500}
+  .block-head .exhibit{margin-left:auto;font-family:var(--mono);font-size:11px;line-height:18px;letter-spacing:.32px;color:var(--helper)}
+  .question{font-size:13px;line-height:19px;color:#3F3D39;max-width:940px;margin:0 0 14px;padding:0 14px}
+
+  .opts{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap;padding:0 14px}
+  .opt{height:32px;padding:0 12px;border:1px solid var(--hairline);background:var(--paper);font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:#3F3D39;cursor:pointer;border-radius:0}
+  .opt:hover{border-color:var(--blue);color:var(--blue-dark)}
+  .opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+  /* device grammar (same bezel as other 2026-11-14 mocks) */
+  .device{width:446px;background:#0b0b0b;border-radius:52px;padding:8px;box-shadow:0 2px 4px rgba(0,0,0,.14),0 22px 48px rgba(0,0,0,.18);flex:none}
+  .screen{position:relative;width:430px;min-height:700px;background:var(--paper);border-radius:45px;overflow:hidden;display:flex;flex-direction:column}
+  .status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:600;letter-spacing:.2px}
+  .app{flex:1;display:flex;flex-direction:column;min-height:0}
+  .masthead{height:46px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);flex:none}
+  .burger{display:flex;flex-direction:column;justify-content:center;gap:3px;width:16px}
+  .burger i{display:block;height:1.5px;background:var(--ink)}
+  .masthead .word{font-size:12px;font-weight:600;letter-spacing:.16px}
+  .back{display:flex;align-items:center;justify-content:center;width:32px;height:46px;color:var(--ink);font-size:20px}
+  .body{flex:1;min-height:0;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
+  .label{font-size:10px;line-height:14px;letter-spacing:1.1px;text-transform:uppercase;color:var(--helper)}
+  .query{font-size:17px;line-height:23px;margin:2px 0 0;font-weight:400}
+  .divider{height:1px;background:var(--line)}
+  .answer-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .verified{display:flex;align-items:center;gap:5px;font-size:10px;letter-spacing:1px;color:#3F3D39;font-weight:500;text-transform:uppercase}
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 3px;margin:0 2px;border:1px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:10px;line-height:1;font-weight:500;vertical-align:1px}
+  .sec{display:flex;flex-direction:column;gap:5px;padding:8px 0 0;border-top:1px solid var(--line)}
+  .sec-label{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+  .sec-meta{font-family:var(--mono);font-size:9px;color:var(--helper);letter-spacing:.4px}
+  .prose{font-size:13px;line-height:19px;margin:0}
+  .math-block{padding:6px 10px;background:var(--layer);border-left:2px solid var(--hairline);overflow-x:auto}
+  .math-block .katex{font-size:1em}
+  .steps{display:flex;flex-direction:column;gap:8px}
+  .step{display:flex;flex-direction:column;gap:4px}
+  .step-h{display:flex;align-items:baseline;gap:8px}
+  .step-n{font-family:var(--mono);font-size:11px;width:18px;height:18px;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+  .step-t{font-size:12px;line-height:17px;font-weight:600}
+  .align-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--layer)}
+  .align-row:last-child{border-bottom:0}
+  .align-why{font-family:var(--mono);font-size:9px;color:var(--helper);max-width:120px;text-align:right;letter-spacing:.2px}
+  .final{display:flex;align-items:center;gap:10px;border:1px solid var(--ink);padding:10px 12px;background:var(--paper)}
+  .final .k{font-family:var(--mono);font-size:9px;letter-spacing:1.4px;color:var(--helper)}
+  .sources{display:flex;justify-content:space-between;align-items:center;min-height:36px;border-top:1px solid var(--ink);padding:6px 0 0;margin-top:auto;font-size:12px;font-weight:500}
+  .sources span{font-family:var(--mono);font-size:10px;color:var(--helper)}
+  .markmode-note{padding:0 14px;font-family:var(--mono);font-size:10px;letter-spacing:.32px;color:#4A4843;margin:-6px 0 14px}
+  .vg-mark.picked{outline:2px solid var(--green);outline-offset:3px}
+  .vg-mark{position:relative}
+  .picked-badge{position:absolute;top:-12px;right:-12px;background:var(--green);color:var(--paper);font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:4px 8px;display:none;z-index:5}
+  .picked > .picked-badge{display:block}
+  .vg.picked{outline:2px solid var(--green);outline-offset:4px}
+
+  .verdict{font-size:12px;line-height:17px;color:#3F3D39;max-width:520px;margin:0;padding:0 14px}
+  .cols{display:flex;gap:28px;align-items:flex-start;padding:0 14px}
+  .cost{font-size:11px;line-height:16px;color:#2B2925;max-width:520px;padding:0 14px;margin:12px 0 0}
+  .cost b{letter-spacing:.3px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);background:var(--paper);margin:0 0 4px}
+  .legend div{display:flex;flex-direction:column;gap:3px;max-width:300px}
+  .legend .k{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--helper)}
+  .legend .v{font-size:11px;line-height:15px;color:#3F3D39}
+
+  /* source-page grammar */
+  .src-label{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--helper)}
+  .src-title{font-size:18px;line-height:24px;font-weight:400;overflow-wrap:anywhere}
+  .src-url{font-size:12px;line-height:17px;color:var(--blue);text-decoration:underline;overflow-wrap:anywhere}
+  .offset-row{display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:#3F3D39}
+  .offset-chip{border:1px solid var(--hairline);padding:3px 7px;letter-spacing:.3px}
+  .offset-chip.active{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+  .hl{background:#fff3b8;padding:0 1px}
+  .junk{color:var(--helper2);font-family:var(--mono);font-size:10px;line-height:15px;background:var(--layer);padding:6px 8px;overflow:hidden}
+  .junk b{color:#6f6f6f;font-weight:500}
+  .src-text{font-size:12px;line-height:18px;margin:0}
+  .action-row{display:flex;gap:8px;margin-top:auto}
+  .btn48{height:40px;padding:0 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
+  .btn48.primary{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+  .collapse{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:#3F3D39;background:var(--layer);border:1px dashed var(--hairline);padding:6px 8px;letter-spacing:.2px}
+  .fade{position:absolute;left:0;right:0;height:56px;background:linear-gradient(#ffffff00,#ffffff);pointer-events:none}
+  .navrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:40px;padding:6px 0}
+  .navrow .pos{font-family:var(--mono);font-size:10px;color:#3F3D39;letter-spacing:.6px;white-space:nowrap}
+  .navbtn{width:40px;height:40px;border:1px solid var(--hairline);background:var(--paper);font-size:16px;cursor:pointer}
+  .excerpt{border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--blue-tint);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+  .excerpt .k{font-family:var(--mono);font-size:9px;letter-spacing:1.2px;color:var(--blue-dark);text-transform:uppercase}
+  .excerpt p{margin:0;font-size:12px;line-height:18px}
+  .scroll-spacer{height:72px;background:repeating-linear-gradient(#ffffff,#ffffff 10px,#faf9f6 10px,#faf9f6 20px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:var(--helper2);letter-spacing:1px}
+  .table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);font-size:12px}
+  .table th,.table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .table th{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--helper);font-weight:500;text-transform:uppercase}
+  .table td:first-child{font-family:var(--mono);white-space:nowrap;font-size:11px}
+  .table .pickcell{font-family:var(--mono);color:#007a35;font-weight:500}
+  .fig-caption{font-family:var(--mono);font-size:9px;letter-spacing:.6px;color:#3F3D39;border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+  .fig-frame{border:1px solid var(--line);background:var(--layer);padding:10px;display:flex;justify-content:center}
+  .kbars{display:flex;flex-direction:column;gap:8px}
+  .kbar{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;font-size:11px}
+  .kbar .track{height:10px;background:var(--layer);position:relative}
+  .kbar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--blue);opacity:.85}
+  .kbar .num{font-family:var(--mono);font-size:10px;text-align:right;color:#3F3D39}
+  .prov{font-family:var(--mono);font-size:8px;letter-spacing:.8px;color:var(--helper);margin-top:2px}
+  .foot{margin-top:44px;border-top:1px solid #B9B6AF;padding-top:14px;font-family:var(--mono);font-size:10px;line-height:16px;letter-spacing:.32px;color:#4A4843}
+  .device.dmark{width:340px;padding:5px;border-radius:38px}
+  .dmark .screen{width:330px;min-height:660px;border-radius:33px}
+  .dmark .status{padding:0 14px}
+  .dmark .body{padding:10px 12px}
+  .offset-chip{white-space:nowrap}
+  .math-block{position:relative;padding-right:36px}
+  .math-block .chip{position:absolute;right:8px;bottom:8px;margin:0}
+  .kbar{grid-template-columns:86px 1fr 52px}
+  .markrow{padding:0 8px;gap:12px}
+  .navrow .offset-chip{font-size:8px;padding:2px 5px;letter-spacing:0}
+  .navrow .pos{font-size:9px}
+  .navrow{gap:6px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+<header class="top">
+  <div>
+    <div class="kicker">DOCS/MOCKS · 2026-11-14 · THROWAWAY DECISION MOCK</div>
+    <h1>Math, figures &amp; the source page</h1>
+  </div>
+  <div class="run">430PT DEVICE · REAL TOKENS<br>NOT PRODUCTION · PICK PER SECTION</div>
+</header>
+<p class="sub">Interactive — flip each toggle; the <b>PICK:</b> label in the section head follows your cursor. Sections <b>01–09</b> show one frame at a time; sections <b>10–12</b> show <b>all options side by side</b> (you asked to explore) and the pick outlines one. Section <b>02</b> is an exhibit, not a decision. Content is the README example run shape and the actual Britannica page from your screenshot — the Britannica frame is byte-close to what the app rendered at 20:13. <b>Nothing here ships.</b> Answer the picker as <b>“01A · 03A · 04A · …”</b>.</p>
+
+<!-- ═══════════ 01 · DERIVATION LAYOUT ═══════════ -->
+<section class="block" id="s01" data-mode="swap">
+  <div class="block-head"><span class="tag">01</span><h2>Derivation layout</h2><span class="pick" data-picklabel="s01">PICK: A</span></div>
+  <p class="question">ThetaWise-style problem, rendered without generation: every line is a selected sentence from a cited page. Which skeleton for the sectioned answer (B)? Content is byte-identical across variants — same LaTeX, same citations.</p>
+  <div class="opts" data-pickgroup="s01">
+    <button class="opt" data-pick="A" aria-pressed="true">A — NUMBERED STEPS</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — PROSE + BLOCK MATH</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — ALIGNED TWO-COLUMN</button>
+  </div>
+
+  <div class="cols">
+
+    <!-- 01A numbered steps -->
+    <div class="device vg" data-vg="s01" data-var="A"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">Solve 3x² − 5x = 0</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>3 SELECTED</span></div>
+          <div class="sec">
+            <div class="sec-label"><span>Steps</span><span class="sec-meta">2/2 · BOTH SUB-QUESTIONS</span></div>
+            <div class="steps">
+              <div class="step">
+                <div class="step-h"><span class="step-n">1</span><span class="step-t">Factor out the common term</span></div>
+                <div class="math-block">$$x(3x - 5) = 0$$<span class="chip">1</span></div>
+              </div>
+              <div class="step">
+                <div class="step-h"><span class="step-n">2</span><span class="step-t">Apply the zero-product property</span></div>
+                <div class="math-block">$$a \cdot b = 0 \;\Rightarrow\; a = 0 \;\text{or}\; b = 0$$<span class="chip">2</span></div>
+              </div>
+              <div class="step">
+                <div class="step-h"><span class="step-n">3</span><span class="step-t">Solve each factor</span></div>
+                <div class="math-block">$$x = 0, \qquad 3x - 5 = 0 \;\Rightarrow\; x = \tfrac{5}{3}$$<span class="chip">2</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="final"><span class="k">ANSWER</span><span class="prose">$$x = 0, \; x = \tfrac{5}{3}$$</span></div>
+          <div class="sources"><b>Sources</b><span>2 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- 01B prose + block math -->
+    <div class="device vg" data-vg="s01" data-var="B" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">Solve 3x² − 5x = 0</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>3 SELECTED</span></div>
+          <p class="prose">Factor out the common term<span class="chip">1</span></p>
+          <div class="math-block">$$x(3x - 5) = 0$$</div>
+          <p class="prose">A product is zero only when one of its factors is zero, so split it into two equations<span class="chip">2</span></p>
+          <div class="math-block">$$a \cdot b = 0 \;\Rightarrow\; a = 0 \;\text{or}\; b = 0$$</div>
+          <p class="prose">Solving the second factor gives the non-zero solution<span class="chip">2</span></p>
+          <div class="math-block">$$x = 0, \qquad 3x - 5 = 0 \;\Rightarrow\; x = \tfrac{5}{3}$$</div>
+          <div class="final"><span class="k">ANSWER</span><span class="prose">$$x = 0, \; x = \tfrac{5}{3}$$</span></div>
+          <div class="sources"><b>Sources</b><span>2 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- 01C aligned two-column -->
+    <div class="device vg" data-vg="s01" data-var="C" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">Solve 3x² − 5x = 0</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>3 SELECTED</span></div>
+          <div class="align-row"><span>$$x(3x - 5) = 0$$</span><span class="align-why">FACTOR OUT GCF <span class="chip">1</span></span></div>
+          <div class="align-row"><span>$$x = 0 \;\text{or}\; 3x - 5 = 0$$</span><span class="align-why">ZERO-PRODUCT <span class="chip">2</span></span></div>
+          <div class="align-row"><span>$$3x = 5$$</span><span class="align-why">ADD 5 <span class="chip">2</span></span></div>
+          <div class="align-row"><span>$$x = \tfrac{5}{3}$$</span><span class="align-why">DIVIDE BY 3 <span class="chip">2</span></span></div>
+          <div class="final"><span class="k">ANSWER</span><span class="prose">$$x = 0, \; x = \tfrac{5}{3}$$</span></div>
+          <div class="sources"><b>Sources</b><span>2 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Numbered steps — mirrors the decompose step 1:1 (sub-question → block of steps → chips), gives VoiceOver ordinal semantics for free, and reads top-to-bottom like the source walkthrough it came from.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Prose + block math — least new machinery; weakest "follow the derivation" scanning; chips attach to sentences as today, steps unnumbered.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Aligned two-column — most "solver"-like (ThetaWise photo-solver look); densest to lay out at 430pt; mono why-column competes with chips; Dynamic Type will wrap hard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 · SCIENCE EXHIBIT ═══════════ -->
+<section class="block" id="s02">
+  <div class="block-head"><span class="tag">02</span><h2>Science &amp; units — exhibit</h2><span class="exhibit">EXHIBIT · NO PICK</span></div>
+  <p class="question">Proof the coverage is engineering-grade, not algebra-only: a units-bearing physics answer. Same skeleton as 01 (whichever wins); τ, R, C render as real KaTeX, not unicode-ish text.</p>
+  <div class="cols">
+    <div class="device"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">What is the time constant of an RC circuit?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>2 SELECTED</span></div>
+          <div class="sec">
+            <div class="sec-label"><span>Definition</span><span class="sec-meta">1/1</span></div>
+            <p class="prose">The time constant τ is the time for the capacitor's voltage to reach ≈63.2% of its final value<span class="chip">3</span></p>
+            <div class="math-block">$$\tau = R \cdot C$$<span class="chip">3</span></div>
+          </div>
+          <div class="sec">
+            <div class="sec-label"><span>Worked example</span><span class="sec-meta">1/1</span></div>
+            <p class="prose">For R = 1 kΩ and C = 10 µF, the capacitor charges in milliseconds<span class="chip">4</span></p>
+            <div class="math-block">$$\tau = (1{\times}10^3\;\Omega)(10{\times}10^{-6}\;\text{F}) = 10\;\text{ms}$$<span class="chip">4</span></div>
+          </div>
+          <div class="final"><span class="k">ANSWER</span><span class="prose">$$\tau = RC \;(= 10\;\text{ms}\;\text{here})$$</span></div>
+          <div class="sources"><b>Sources</b><span>2 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0">Units carry the engineering meaning — <b>Ω, µF, ms</b>, scientific notation with \times, and \; spacing are all inside KaTeX-class coverage. Chemistry rides the same subset (subscripts, charge states).</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>Not here:</b> mhchem (\ce, reaction arrows) — needs the mhchem extension, a separate dependency decision. Flagged, not assumed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 03 · FINAL ANSWER TREATMENT ═══════════ -->
+<section class="block" id="s03" data-mode="swap">
+  <div class="block-head"><span class="tag">03</span><h2>Final-answer treatment</h2><span class="pick" data-picklabel="s03">PICK: A</span></div>
+  <p class="question">The moment the derivation resolves. One question, three candidates — the content underneath never changes.</p>
+  <div class="opts" data-pickgroup="s03">
+    <button class="opt" data-pick="A" aria-pressed="true">A — BOXED</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — RULE-SEPARATED LINE</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — BOLD INLINE</button>
+  </div>
+  <div class="cols">
+    <div class="vg" data-vg="s03" data-var="A" style="width:446px"><div class="fig-frame" style="padding:26px 18px"><div style="width:100%"><div class="final"><span class="k">ANSWER</span><span class="prose">$$x = 0, \; x = \tfrac{5}{3}$$</span></div></div></div></div>
+    <div class="vg" data-vg="s03" data-var="B" hidden style="width:446px"><div class="fig-frame" style="padding:26px 18px"><div style="width:100%;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);padding:14px 4px;text-align:center"><span class="prose" style="font-size:15px">$$\therefore\quad x = 0, \; x = \tfrac{5}{3}$$</span></div></div></div>
+    <div class="vg" data-vg="s03" data-var="C" hidden style="width:446px"><div class="fig-frame" style="padding:26px 18px"><div style="width:100%"><p class="prose" style="font-size:14px">Solving the two factors gives <b>x = 0</b> and <b>x = 5/3</b>.<span class="chip">2</span></p></div></div></div>
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Boxed — ThetaWise's resolution moment; gives the eye one unambiguous landing; screen-reader reads "ANSWER" then the math. Needs no new component — hairline + ink border, token-clean.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Rule-separated ∴ line — quietest; the ∴ symbol is ambiguous to VoiceOver without a label; elegance costs an announcement contract.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Bold inline — cheapest; kills the ritual; the answer can scroll by unnoticed. Not in keeping with "the answer is the page".</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 04 · FIGURE PLACEMENT ═══════════ -->
+<section class="block" id="s04" data-mode="swap">
+  <div class="block-head"><span class="tag">04</span><h2>Where figures live</h2><span class="pick" data-picklabel="s04">PICK: A</span></div>
+  <p class="question">The Britannica page your screenshot showed carries the real thing: a labeled periodic-tile diagram of carbon. A source-bound figure is pulled from the cited page — where does the reader meet it?</p>
+  <div class="opts" data-pickgroup="s04">
+    <button class="opt" data-pick="A" aria-pressed="true">A — INLINE IN THE ANSWER</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — FIGURES ROW (LIKE SOURCES)</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — INLINE + ALSO ON SOURCE PAGE</button>
+  </div>
+  <div class="cols">
+
+    <div class="device vg" data-vg="s04" data-var="A"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">What is carbon?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>2 SELECTED</span></div>
+          <p class="prose">Carbon is the elemental basis of all organic life, with atomic number 6<span class="chip">4</span></p>
+          <div class="fig-frame" style="padding:8px"><svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Periodic tile for carbon: atomic number 6, symbol C, atomic weight 12.011">
+            <rect x="6" y="6" width="138" height="138" fill="none" stroke="#161616" stroke-width="2.4"/>
+            <text x="20" y="36" font-family="IBM Plex Mono" font-size="17" fill="#161616">6</text>
+            <text x="130" y="36" font-family="IBM Plex Mono" font-size="10" fill="#6f6f6f" text-anchor="end">12.011</text>
+            <text x="75" y="104" font-family="IBM Plex Sans" font-weight="600" font-size="64" fill="#161616" text-anchor="middle">C</text>
+            <text x="75" y="132" font-family="IBM Plex Mono" font-size="9.5" letter-spacing="1.6" fill="#161616" text-anchor="middle">CARBON</text>
+          </svg></div>
+          <div class="fig-caption">FIG. 1 — CARBON, PERIODIC TILE · BRITANNICA.COM · <span class="chip">4</span></div>
+          <p class="prose">It forms long-chain organics and the allotropes graphite and diamond<span class="chip">5</span></p>
+          <div class="sources"><b>Sources</b><span>2 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s04" data-var="B" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">What is carbon?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>2 SELECTED</span></div>
+          <p class="prose">Carbon is the elemental basis of all organic life, with atomic number 6<span class="chip">4</span></p>
+          <p class="prose">It forms long-chain organics and the allotropes graphite and diamond<span class="chip">5</span></p>
+          <div class="sources" style="border-top-color:var(--line)"><b style="font-weight:500">Figures</b><span>1 · TAP TO VIEW ›</span></div>
+          <div class="sources"><b>Sources</b><span>2 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s04" data-var="C" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">What is carbon?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>2 SELECTED</span></div>
+          <p class="prose">Carbon is the elemental basis of all organic life, with atomic number 6<span class="chip">4</span></p>
+          <div class="fig-frame" style="padding:8px"><svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Periodic tile for carbon">
+            <rect x="6" y="6" width="138" height="138" fill="none" stroke="#161616" stroke-width="2.4"/>
+            <text x="20" y="36" font-family="IBM Plex Mono" font-size="17" fill="#161616">6</text>
+            <text x="130" y="36" font-family="IBM Plex Mono" font-size="10" fill="#6f6f6f" text-anchor="end">12.011</text>
+            <text x="75" y="104" font-family="IBM Plex Sans" font-weight="600" font-size="64" fill="#161616" text-anchor="middle">C</text>
+            <text x="75" y="132" font-family="IBM Plex Mono" font-size="9.5" letter-spacing="1.6" fill="#161616" text-anchor="middle">CARBON</text>
+          </svg></div>
+          <div class="fig-caption">FIG. 1 — CARBON, PERIODIC TILE · BRITANNICA.COM · <span class="chip">4</span></div>
+          <p class="prose">It forms long-chain organics and the allotropes graphite and diamond<span class="chip">5</span></p>
+          <div class="sources"><b>Sources</b><span>2 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Inline — the figure lands beside the sentence that cites it; strongest adjacency; same reading order as the evidence; matches "the answer is the page".</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Figures row — tidy, but severs image from claim; reader must spend a tap to learn the shape of the thing the sentence describes.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Inline + source page mirror — same as A, with the figure also rendered on the source content page (needs the reader-render path, §12B). Pleasant symmetry, doubles the render surface. Note: A's caption already carries the citation, so C is redundant unless §12 ships as reader-render.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 05 · FIGURE PROVENANCE ═══════════ -->
+<section class="block" id="s05" data-mode="swap">
+  <div class="block-head"><span class="tag">05</span><h2>Figure provenance mark</h2><span class="pick" data-picklabel="s05">PICK: A</span></div>
+  <p class="question">Inline figures can lie (a model could paste any image). The trust contract needs the reader to see the image is from the source, not decorative. One question: how loud is the mark?</p>
+  <div class="opts" data-pickgroup="s05">
+    <button class="opt" data-pick="A" aria-pressed="true">A — MONO CAPTION + CHIP</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — CHIP PINNED TO FIGURE</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — NO MARK (HOST IMPLICIT)</button>
+  </div>
+  <div class="cols">
+    <div class="vg" data-vg="s05" data-var="A" style="width:446px"><div class="fig-frame" style="padding:14px;flex-direction:column;gap:6px"><div style="width:100%;display:flex;justify-content:center"><svg width="130" height="130" viewBox="0 0 150 150"><rect x="6" y="6" width="138" height="138" fill="none" stroke="#161616" stroke-width="2.4"/><text x="20" y="36" font-family="IBM Plex Mono" font-size="17" fill="#161616">6</text><text x="130" y="36" font-family="IBM Plex Mono" font-size="10" fill="#6f6f6f" text-anchor="end">12.011</text><text x="75" y="104" font-family="IBM Plex Sans" font-weight="600" font-size="64" fill="#161616" text-anchor="middle">C</text></svg></div><div class="fig-caption" style="width:100%">FIG. 1 — CARBON, PERIODIC TILE · BRITANNICA.COM · <span class="chip">4</span></div></div></div>
+    <div class="vg" data-vg="s05" data-var="B" hidden style="width:446px"><div class="fig-frame" style="padding:14px"><div style="position:relative;width:130px"><svg width="130" height="130" viewBox="0 0 150 150"><rect x="6" y="6" width="138" height="138" fill="none" stroke="#161616" stroke-width="2.4"/><text x="20" y="36" font-family="IBM Plex Mono" font-size="17" fill="#161616">6</text><text x="130" y="36" font-family="IBM Plex Mono" font-size="10" fill="#6f6f6f" text-anchor="end">12.011</text><text x="75" y="104" font-family="IBM Plex Sans" font-weight="600" font-size="64" fill="#161616" text-anchor="middle">C</text></svg><span class="chip" style="position:absolute;bottom:-8px;right:-8px;background:var(--paper)">4</span></div></div></div>
+    <div class="vg" data-vg="s05" data-var="C" hidden style="width:446px"><div class="fig-frame" style="padding:14px;flex-direction:column;gap:6px"><svg width="130" height="130" viewBox="0 0 150 150"><rect x="6" y="6" width="138" height="138" fill="none" stroke="#161616" stroke-width="2.4"/><text x="20" y="36" font-family="IBM Plex Mono" font-size="17" fill="#161616">6</text><text x="130" y="36" font-family="IBM Plex Mono" font-size="10" fill="#6f6f6f" text-anchor="end">12.011</text><text x="75" y="104" font-family="IBM Plex Sans" font-weight="600" font-size="64" fill="#161616" text-anchor="middle">C</text></svg><div style="font-size:11px;color:#3F3D39">FIG. 1 — Carbon, periodic tile</div></div></div>
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Caption + chip — one glance answers "where's this from?"; host is printed, so a lookalike image from anywhere else is visibly marked; VoiceOver reads caption as one stop.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Chip only — cheapest; chip is 20pt visual trigger; the host vanishes — provenance reduced to a number.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> No mark — silently converts sourced imagery into decoration; breaks the contract. Shown to be rejected, not as a contender.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 06 · DERIVED VISUAL PROVENANCE ═══════════ -->
+<section class="block" id="s06" data-mode="swap">
+  <div class="block-head"><span class="tag">06</span><h2>Derived visual — provenance tag</h2><span class="pick" data-picklabel="s06">PICK: A</span></div>
+  <p class="question">Bars parsed from a table in a kept sentence (the 2026-11-13 composition-mock move). The parser is deterministic, but the picture is drawn, not quoted. How explicit is "derived"?</p>
+  <div class="opts" data-pickgroup="s06">
+    <button class="opt" data-pick="A" aria-pressed="true">A — MONO TAG LINE</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — NO TAG</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — TAG ON PRESS</button>
+  </div>
+  <div class="cols">
+    <div class="vg" data-vg="s06" data-var="A" style="width:446px"><div class="fig-frame" style="padding:16px;flex-direction:column;gap:8px;align-items:stretch"><div class="kbars"><div class="kbar"><span>Kombucha</span><div class="track"><div class="fill" style="width:88%"></div></div><span class="num">208 kcal</span></div><div class="kbar"><span>Kefir</span><div class="track"><div class="fill" style="width:66%;opacity:.65"></div></div><span class="num">155 kcal</span></div></div><div class="prov">PARSED FROM THE KEPT SENTENCE · DV 208/100 = 88 · [3]</div></div></div>
+    <div class="vg" data-vg="s06" data-var="B" hidden style="width:446px"><div class="fig-frame" style="padding:16px;flex-direction:column;gap:8px;align-items:stretch"><div class="kbars"><div class="kbar"><span>Kombucha</span><div class="track"><div class="fill" style="width:88%"></div></div><span class="num">208 kcal</span></div><div class="kbar"><span>Kefir</span><div class="track"><div class="fill" style="width:66%;opacity:.65"></div></div><span class="num">155 kcal</span></div></div></div></div>
+    <div class="vg" data-vg="s06" data-var="C" hidden style="width:446px"><div class="fig-frame" style="padding:16px;flex-direction:column;gap:8px;align-items:stretch"><div class="kbars"><div class="kbar"><span>Kombucha</span><div class="track"><div class="fill" style="width:88%"></div></div><span class="num">208 kcal</span></div><div class="kbar"><span>Kefir</span><div class="track"><div class="fill" style="width:66%;opacity:.65"></div></div><span class="num">155 kcal</span></div></div><div class="prov" style="opacity:.55">HOLD THE BARS TO SEE THE PARSE · [3]</div></div></div>
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Tag line — provenance is prose, not chrome; one line, mono, token-cheap; matches the footnote discipline of the rest of the answer.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> No tag — the bars start impersonating measurement; a reader can't distinguish "drawn from the sentence" from "the app computed".</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Press-to-reveal — honest but hidden; provenance that only experts press for is provenance no one reads.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 07 · ZERO-SELECTION ═══════════ -->
+<section class="block" id="s07" data-mode="swap">
+  <div class="block-head"><span class="tag">07</span><h2>Unanswerable — zero selected</h2><span class="pick" data-picklabel="s07">PICK: A</span></div>
+  <p class="question">The pipeline selects nothing (G0/G5, or every candidate rejected). Never a fabricated answer — the question is what the honest screen says, and whether it shows the near-miss sources.</p>
+  <div class="opts" data-pickgroup="s07">
+    <button class="opt" data-pick="A" aria-pressed="true">A — CLOSEST SOURCES, UNVERIFIED</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — MINIMAL STATEMENT</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — "RELATED" SUGGESTIONS</button>
+  </div>
+  <div class="cols">
+
+    <div class="device vg" data-vg="s07" data-var="A"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">What will the Fed do at the December FOMC?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified" style="color:var(--red)"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M3 7h8" stroke="#da1e28" stroke-width="1.6" stroke-linecap="square"/></svg>0 SELECTED</span></div>
+          <div class="sec">
+            <div class="sec-label"><span>Not in the sources</span></div>
+            <p class="prose">Nothing retrieves this — it isn't knowable yet. No sentence can be cited, so none is shown.</p>
+          </div>
+          <div class="sec">
+            <div class="sec-label"><span>Closest, unselected</span><span class="sec-meta">2</span></div>
+            <p class="prose" style="color:var(--helper)">Markets pricing November CPI alongside the Dec meeting<span style="font-family:var(--mono);font-size:10px"> · pinterest.com · [unselected]</span></p>
+            <p class="prose" style="color:var(--helper)">FOMC statement calendar, published schedule · [unselected]</p>
+          </div>
+          <div class="sources"><b>Sources</b><span>0 cited · 26 retrieved ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s07" data-var="B" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">What will the Fed do at the December FOMC?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified" style="color:var(--red)"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M3 7h8" stroke="#da1e28" stroke-width="1.6" stroke-linecap="square"/></svg>0 SELECTED</span></div>
+          <div class="sec" style="margin-top:24px">
+            <div class="sec-label"><span>Not in the sources</span></div>
+            <p class="prose">Nothing retrieves this. Try a narrower question or check back after the event.</p>
+          </div>
+          <div class="sources"><b>Sources</b><span>0 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s07" data-var="C" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">What will the Fed do at the December FOMC?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified" style="color:var(--red)"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M3 7h8" stroke="#da1e28" stroke-width="1.6" stroke-linecap="square"/></svg>0 SELECTED</span></div>
+          <div class="sec">
+            <div class="sec-label"><span>You may also ask</span></div>
+            <p class="prose">What did the Fed do in November? What is the FOMC's dot plot? What is the current fed funds rate?</p>
+          </div>
+          <div class="sources"><b>Sources</b><span>0 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Closest-unselected — zero-citation honesty with full transparency: near-miss sentences shown grayed and labeled <b>unselected</b>, never styled as evidence. The reader sees <i>why</i> nothing was cited.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Minimal — cheapest, quietest; loses the one useful thing a retrieval trace can honestly offer.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> "You may also ask" — a suggestion list is generated direction; the product's promise is no invented content. Shown to be rejected.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 08 · SUBJECTIVE ═══════════ -->
+<section class="block" id="s08" data-mode="swap">
+  <div class="block-head"><span class="tag">08</span><h2>Subjective questions</h2><span class="pick" data-picklabel="s08">PICK: A</span></div>
+  <p class="question">"Is pineapple on pizza good?" — sources exist; a verdict doesn't. The product's promise is cited evidence, not manufactured consensus. Which rendering keeps that true?</p>
+  <div class="opts" data-pickgroup="s08">
+    <button class="opt" data-pick="A" aria-pressed="true">A — TWO SIDES, CITED</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — SINGLE PARAGRAPH</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — VERDICT PILL</button>
+  </div>
+  <div class="cols">
+
+    <div class="device vg" data-vg="s08" data-var="A"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">Is pineapple on pizza good?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>3 SELECTED</span></div>
+          <div class="sec">
+            <div class="sec-label"><span>What supporters say</span><span class="sec-meta">2/2</span></div>
+            <p class="prose">Sweet acidity cuts through the fat of cheese and cured meat<span class="chip">6</span></p>
+            <p class="prose">The Hawaiian is among the most-ordered pizzas in delivery apps<span class="chip">7</span></p>
+          </div>
+          <div class="sec">
+            <div class="sec-label"><span>What critics say</span><span class="sec-meta">1/1</span></div>
+            <p class="prose">Fruit has no place on pizza — a position long argued in Italian food writing<span class="chip">8</span></p>
+          </div>
+          <p class="prose" style="color:var(--helper);font-size:11px;letter-spacing:.2px">SOURCES DISAGREE — no evidence-verdict exists to give.</p>
+          <div class="sources"><b>Sources</b><span>3 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s08" data-var="B" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">Is pineapple on pizza good?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>3 SELECTED</span></div>
+          <p class="prose">Supporters point to sweetness balancing the cheese and meat<span class="chip">6</span><span class="chip">7</span>, while critics hold that fruit doesn't belong on pizza<span class="chip">8</span> — an argument that remains unresolved in the sources.</p>
+          <div class="sources"><b>Sources</b><span>3 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s08" data-var="C" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">Is pineapple on pizza good?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span></div>
+          <div style="align-self:flex-start;border:1px solid var(--hairline);padding:14px 18px;font-family:var(--mono);letter-spacing:2px;font-size:15px">MIXED</div>
+          <p class="prose">Opinions split across the sources<span class="chip">6</span><span class="chip">8</span>.</p>
+          <div class="sources"><b>Sources</b><span>3 cited ›</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Two sides, cited — the B sections skeleton with side labels; disagreement is the honest content; no consensus invented; VoiceOver reads the two groups in order.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Single paragraph — fine for light cases; sides blur; the "no verdict" line comes from the reader's goodwill.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Verdict pill — invents a verdict class the product does not have; a rating, not evidence. Rejected by design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 09 · SOURCE PAGE HEADER ═══════════ -->
+<section class="block" id="s09" data-mode="swap">
+  <div class="block-head"><span class="tag">09</span><h2>Source content page — header anatomy</h2><span class="pick" data-picklabel="s09">PICK: A</span></div>
+  <p class="question">What the reader meets before the page body. Your screenshot showed title + URL and nothing else — no offset, no actions. Three candidate structures.</p>
+  <div class="opts" data-pickgroup="s09">
+    <button class="opt" data-pick="A" aria-pressed="true">A — FULL ANATOMY</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — MINIMAL (CURRENT)</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — EXCERPT-FIRST</button>
+  </div>
+  <div class="cols">
+    <div class="device vg" data-vg="s09" data-var="A"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body">
+          <div class="src-label">Source · Cited 3×</div>
+          <div class="src-title">Carbon | Facts, Uses, &amp; Properties | Britannica</div>
+          <a class="src-url" href="#">https://www.britannica.com/science/carbon-chemical-element</a>
+          <div class="offset-row"><span class="offset-chip active">1646–1674</span><span class="offset-chip">2982–3011</span><span class="offset-chip">4102–4140</span></div>
+          <div class="action-row"><button class="btn48 primary">Open page ↗</button><button class="btn48">Copy link</button></div>
+          <div class="divider"></div>
+          <p class="src-text" style="color:var(--helper)">Carbon is the key ingredient of all known life on Earth…</p>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s09" data-var="B" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body">
+          <div class="src-label">Source</div>
+          <div class="src-title">Carbon | Facts, Uses, &amp; Properties | Britannica</div>
+          <a class="src-url" href="#">https://www.britannica.com/science/carbon-chemical-element</a>
+          <div class="divider"></div>
+          <p class="src-text" style="color:var(--helper)">Carbon is the key ingredient of all known life on Earth…</p>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="device vg" data-vg="s09" data-var="C" hidden><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body">
+          <div class="excerpt">
+            <span class="k">Cited passage — Offset 1646–1674</span>
+            <p>Carbon is the key ingredient of all known life on Earth and the second most abundant element in the human body by mass.</p>
+            <div class="fig-caption" style="border-top:0;padding-top:0">BRITANNICA.COM · 1 OF 3 CITED HERE</div>
+          </div>
+          <div class="src-title" style="font-size:15px;line-height:21px">Carbon | Facts, Uses, &amp; Properties | Britannica</div>
+          <a class="src-url" href="#">britannica.com/science/carbon-chemical-element</a>
+          <div class="action-row"><button class="btn48 primary">Open page ↗</button></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div style="max-width:460px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Full anatomy — the page opens as a trust instrument: kind, title, host, <b>all offsets this source is cited at</b> (chips, active = tapped one), and two explicit actions. Answer for the missing offset row in your screenshot: it must never be absent when the range is known.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Minimal — today; the offset row and actions vanish; reader dead-ends at a wall of raw text (your screenshot, verbatim).</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Excerpt-first — the §10A excerpt pinned above the identity block; strongest "you tapped a citation" continuity; title/URL pushed below the fold of the first screen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 10 · HIGHLIGHT BEHAVIOR (EXPLORE ALL) ═══════════ -->
+<section class="block" id="s10" data-mode="mark">
+  <div class="block-head"><span class="tag">10</span><h2>Highlight on open — explore all three</h2><span class="pick" data-picklabel="s10">PICK: A</span></div>
+  <p class="question">You said explore everything — all three stay on screen; the pick outlines one. Same Britannica passage throughout; the in-page highlight position is illustrative.</p>
+  <div class="opts" data-pickgroup="s10" data-mode="mark">
+    <button class="opt" data-pick="A" aria-pressed="true">A — PINNED EXCERPT + IN-PLACE</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — IN-PLACE, ANCHORED SCROLL</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — EXCERPT ONLY</button>
+  </div>
+  <div class="cols markrow">
+    <div class="vg vg-mark picked" data-vg="s10" data-var="A"><div class="picked-badge">PICKED</div><div class="device dmark"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body" style="gap:10px">
+          <div class="excerpt">
+            <span class="k">Cited passage — Offset 1646–1674</span>
+            <p>Carbon is the key ingredient of <span class="hl">all known life on Earth</span> and the second most abundant element in the human body by mass.</p>
+            <div class="fig-caption" style="border-top:0;padding-top:0">BRITANNICA.COM · 1 OF 3 HERE</div>
+          </div>
+          <div class="scroll-spacer">… 1,640 CHARACTERS …</div>
+          <p class="src-text">Earlier sections: electron configuration, isotopes, allotropes —<span class="hl">&nbsp;all known life on Earth&nbsp;</span>— industrial uses, graphite, diamond…</p>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div class="vg vg-mark" data-vg="s10" data-var="B"><div class="picked-badge">PICKED</div><div class="device dmark"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body" style="gap:10px;position:relative;padding-top:2px">
+          <div class="fade" style="top:0"></div>
+          <p class="src-text" style="margin-top:34px">…organics and bonding; the element that anchors every known biology —</p>
+          <div style="display:flex;justify-content:flex-start"><span class="offset-chip active" style="font-size:9px">1646–1674</span></div>
+          <p class="src-text"><span class="hl">Carbon is the key ingredient of all known life on Earth</span> and the second most abundant element in the human body by mass.</p>
+          <p class="src-text">It forms the long molecular chains of organic chemistry, the lattices of graphite and diamond, and the compounds of everyday fuel and food.</p>
+          <p class="src-text" style="color:var(--helper);font-family:var(--mono);font-size:9px;letter-spacing:1px">PAGE OPENS SCROLLED · HIGHLIGHT AT READING LINE</p>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div class="vg vg-mark" data-vg="s10" data-var="C"><div class="picked-badge">PICKED</div><div class="device dmark"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body" style="justify-content:center;gap:14px">
+          <div class="excerpt">
+            <span class="k">Cited passage — Offset 1646–1674</span>
+            <p>Carbon is the key ingredient of <span class="hl">all known life on Earth</span> and the second most abundant element in the human body by mass.</p>
+            <div class="fig-caption" style="border-top:0;padding-top:0">BRITANNICA.COM · 1 OF 3 HERE</div>
+          </div>
+          <div class="action-row" style="margin-top:0"><button class="btn48 primary">View full page in browser ↗</button></div>
+          <p class="src-text" style="color:var(--helper);font-size:11px">The page text is not stored on device — the cited passage is the whole contract.</p>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div style="max-width:250px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Pinned excerpt + in-place — excerpt is always present (your words); the full page stays for context, highlight band inside it; no scroll math needed to see the citation.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Anchored scroll — most "reading document" feel; needs block-splitting layout to land the offset precisely; a bad aim lands mid-sentence; offset chips on tap still work as fallback.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Excerpt only — lightest; loses the surrounding argument — the paragraph before/after the citation is often the claim's qualifier.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 11 · CITATIONS NAVIGATOR (EXPLORE ALL) ═══════════ -->
+<section class="block" id="s11" data-mode="mark">
+  <div class="block-head"><span class="tag">11</span><h2>Multiple citations, one source</h2><span class="pick" data-picklabel="s11">PICK: A</span></div>
+  <p class="question">A source cited at three offsets. What do the other two citations get? All three panels stay visible; the pick outlines one.</p>
+  <div class="opts" data-pickgroup="s11" data-mode="mark">
+    <button class="opt" data-pick="A" aria-pressed="true">A — CITED PASSAGES NAVIGATOR</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — SHOWN-ONCE ONLY</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — PAGE PER CITATION</button>
+  </div>
+  <div class="cols markrow">
+    <div class="vg vg-mark picked" data-vg="s11" data-var="A" style="width:380px"><div class="picked-badge">PICKED</div><div style="border:1px solid var(--line);background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="navrow"><button class="navbtn">‹</button><span class="pos">CITED 1 OF 3</span><div class="offset-row" style="flex-wrap:nowrap"><span class="offset-chip active">1646–1674</span><span class="offset-chip">2982–3011</span><span class="offset-chip">4102–4140</span></div><button class="navbtn">›</button></div>
+      <p class="src-text" style="color:var(--helper)">Carbon is the key ingredient of <span class="hl">all known life on Earth</span>…</p>
+      <p class="prov">TAPPING A CHIP RE-PINS THE EXCERPT · SCROLLS THE IN-PLACE HIGHLIGHT · ONE PAGE</p>
+    </div></div>
+
+    <div class="vg vg-mark" data-vg="s11" data-var="B" style="width:380px"><div class="picked-badge">PICKED</div><div style="border:1px solid var(--line);background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="offset-row"><span class="offset-chip active">OFFSET 1646–1674</span></div>
+      <p class="src-text" style="color:var(--helper)">Carbon is the key ingredient of <span class="hl">all known life on Earth</span>…</p>
+      <p class="prov">THE OTHER TWO OFFSETS ARE UNREACHABLE FROM THIS SCREEN · SIMPLEST · DEAD END</p>
+    </div></div>
+
+    <div class="vg vg-mark" data-vg="s11" data-var="C" style="width:380px"><div class="picked-badge">PICKED</div><div style="display:flex;flex-direction:column;gap:8px">
+      <div style="border:1px solid var(--line);background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:4px"><span class="src-label">Source · Offset 1646–1674</span><span style="font-size:13px">Carbon | Facts, Uses, &amp; Properties | Britannica</span></div>
+      <div style="border:1px solid var(--line);background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:4px"><span class="src-label">Source · Offset 2982–3011</span><span style="font-size:13px">Carbon | Facts, Uses, &amp; Properties | Britannica</span></div>
+      <div style="border:1px solid var(--line);background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:4px"><span class="src-label">Source · Offset 4102–4140</span><span style="font-size:13px">Carbon | Facts, Uses, &amp; Properties | Britannica</span></div>
+      <p class="prov" style="padding:0 2px">THREE PAGES · DUPLICATED IDENTITY · EACH ANSWER-CHIP SPAWNS ONE</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ═══════════ 12 · MARKUP-JUNK ON THE SOURCE PAGE (EXPLORE ALL) ═══════════ -->
+<section class="block" id="s12" data-mode="mark">
+  <div class="block-head"><span class="tag">12</span><h2>Source page — markup junk treatment</h2><span class="pick" data-picklabel="s12">PICK: A</span></div>
+  <p class="question">The 20:13 screenshot: raw Britannica dump, junk-image links inline, highlight buried. Three treatments, all on screen; the pick outlines one. Sentence cited at offset 1646–1674 stays byte-identical in all three.</p>
+  <div class="opts" data-pickgroup="s12" data-mode="mark">
+    <button class="opt" data-pick="A" aria-pressed="true">A — COLLAPSE + DIM JUNK</button>
+    <button class="opt" data-pick="B" aria-pressed="false">B — READER RENDER</button>
+    <button class="opt" data-pick="C" aria-pressed="false">C — DIM-ONLY, NOTHING HIDDEN</button>
+  </div>
+  <div class="cols markrow">
+    <div class="vg vg-mark picked" data-vg="s12" data-var="A"><div class="picked-badge">PICKED</div><div class="device dmark"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body" style="gap:8px;font-size:12px">
+          <div class="src-label">Source · Cited 1× · Offset 1646–1674</div>
+          <div class="src-title" style="font-size:14px;line-height:19px">Carbon | Facts, Uses, &amp; Properties | Britannica</div>
+          <div class="collapse">▸ NAV + 7 INLINE IMAGE LINKS <b>· COLLAPSED</b> — EXPAND</div>
+          <p class="src-text" style="opacity:.42">…isotopes, electron configuration, allotropes, natural abundance, industrial extraction…</p>
+          <p class="src-text"><span class="hl">Carbon is the key ingredient of all known life on Earth</span> and the second most abundant element in the human body by mass.</p>
+          <p class="src-text" style="opacity:.42">…graphite, diamond, fullerenes; uses in steel and fuel…</p>
+          <div class="collapse">▸ SECTIONS &amp; FIGURES CONTINUE BELOW <b>· COLLAPSED</b></div>
+          <p class="prov">JUNK COLLAPSED, NOT DELETED · VERBATIM CONTRACT INTACT · [4]</p>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div class="vg vg-mark" data-vg="s12" data-var="B"><div class="picked-badge">PICKED</div><div class="device dmark"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body" style="gap:8px">
+          <div class="src-label">Source · Cited 1× · Offset 1646–1674</div>
+          <div class="src-title" style="font-size:16px;line-height:21px;font-weight:600">Carbon</div>
+          <div class="fig-frame" style="padding:6px"><svg width="110" height="110" viewBox="0 0 150 150"><rect x="6" y="6" width="138" height="138" fill="none" stroke="#161616" stroke-width="2.4"/><text x="20" y="36" font-family="IBM Plex Mono" font-size="17" fill="#161616">6</text><text x="130" y="36" font-family="IBM Plex Mono" font-size="10" fill="#6f6f6f" text-anchor="end">12.011</text><text x="75" y="104" font-family="IBM Plex Sans" font-weight="600" font-size="64" fill="#161616" text-anchor="middle">C</text></svg></div>
+          <div class="fig-caption">FIG. 1 — CARBON, PERIODIC TILE · BRITANNICA.COM · <span class="chip">4</span></div>
+          <p class="src-text"><span class="hl">Carbon is the key ingredient of all known life on Earth</span> and the second most abundant element in the human body by mass.</p>
+          <p class="src-text">It forms the long molecular chains of organic chemistry.</p>
+          <p class="prov" style="color:var(--red)">REWRITES MARKUP (NOT SENTENCES) · NEEDS SANITIZER + SPEC · [4]</p>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div class="vg vg-mark" data-vg="s12" data-var="C"><div class="picked-badge">PICKED</div><div class="device dmark"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="back">‹</div><div class="word" style="font-weight:500;color:var(--helper)">Source</div></div>
+        <div class="body" style="gap:8px;font-family:var(--mono)">
+          <div class="src-label" style="font-family:var(--mono)">Source · Offset 1646–1674</div>
+          <div style="font-size:10px;line-height:16px;opacity:.42">![Encyclopedia Britannica](https://cdn.britannica.com/mendel/eb-logo/MendelNewThistleLogo.png) ![A labeled diagram of the periodic table entry for carbon — atomic number 6, symbol C, electron configuration, atomic weight range, solid physical state, hexagonal crystal structure, weakly acidic oxide properties…](https://cdn.britannica.com/94/22394-004-DCF40612/…) ![Why is carbon called the element of life?](https://cdn.britannica.com/36/187036-138-81…) ![bituminous coal](…) ![fullerene](…) ![Explore an interactive periodic table](…) ![kimberlite](…)</div>
+          <div style="font-size:11px;line-height:18px;font-family:var(--sans)"><span class="hl">Carbon is the key ingredient of all known life on Earth</span></div>
+          <p class="prov">NOTHING COLLAPSED · NOTHING DELETED · MOST FAITHFUL, LEAST READABLE · [4]</p>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div style="max-width:250px;display:flex;flex-direction:column;gap:10px;padding-top:4px">
+      <p class="verdict" style="padding:0"><b>A.</b> Collapse + dim — junk exists but is folded to a tappable marker (nothing deleted; verbatim contract holds); cited span at full ink; density stays readable on a 430pt screen.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>B.</b> Reader render — best reading experience; <b>rewrites markup</b> — needs a parser, sanitizer, new spec, and a provenance rule for re-serialized content; strongest candidate to merge with the §04C figure mirror.</p>
+      <p class="verdict" style="padding:0;color:#6f6f6f"><b>C.</b> Dim-only — most literal; a wall of gray; the cited sentence is findable but the page is hostile; keep as the fallback style under every option.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 13 · DECISION INDEX ═══════════ -->
+<section class="block" id="s13">
+  <div class="block-head"><span class="tag">13</span><h2>Decision index</h2><span class="exhibit">LIVE — FOLLOWS YOUR PICKS</span></div>
+  <table class="table"><thead><tr><th>#</th><th>Decision</th><th>Your pick</th></tr></thead>
+  <tbody id="indexBody"></tbody></table>
+  <div style="margin-top:16px;border:1px solid var(--line);background:var(--paper);padding:14px;display:flex;flex-direction:column;gap:8px">
+    <div class="src-label">Cross-cutting — not this mock</div>
+    <p style="margin:0;font-size:12px;line-height:17px;color:#3F3D39"><b>Option 1</b> — markup-dominated candidates dropped in <span style="font-family:var(--mono)">indexSources</span> (selection-side fix for the same disease; your yes/no is still pending and is NOT decided by this mock).</p>
+    <p style="margin:0;font-size:12px;line-height:17px;color:#3F3D39"><b>KaTeX on device</b> — RN renderer choice (native katex port vs WebView vs MathJax); docs check happens at implementation, not here. This mock's KaTeX is CDN for HTML only.</p>
+    <p style="margin:0;font-size:12px;line-height:17px;color:#3F3D39"><b>mhchem</b> — \ce{} reaction notation needs the mhchem extension; flagged in §02, not assumed.</p>
+    <p style="margin:0;font-size:12px;line-height:17px;color:#3F3D39"><b>Offset row missing</b> — your 20:13 screenshot showed no <span style="font-family:var(--mono)">Offset</span> line on the source page. The range route exists in code; the absence means that entry path didn't carry it (or hasRange failed). Candidate bug — file at implementation time, don't guess now.</p>
+    <p style="margin:0;font-size:12px;line-height:17px;color:#3F3D39"><b>Verbatim contract (4.3)</b> — unchanged by all options except §12B (reader render), which rewrites markup and would need a spec entry. Content sentences are never rewritten in any option.</p>
+  </div>
+</section>
+
+<p class="foot">DELETE THIS FOLDER TO UNDO · NOTHING HERE IS IMPORTED BY THE APP · KATEX VIA CDN (MOCK ONLY) · CONTENT: README EXAMPLE SHAPES + THE 20:13 BRITANNICA SCREENSHOT (ILLUSTRATIVE OFFSETS) · 2026-11-14</p>
+
+</div>
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+/* Interactive picks — swap sections show one frame; mark sections outline one. */
+const OPTION_NAMES = {
+  s01: { A:'A — Numbered steps', B:'B — Prose + block math', C:'C — Aligned two-column' },
+  s03: { A:'A — Boxed final answer', B:'B — Rule-separated ∴ line', C:'C — Bold inline' },
+  s04: { A:'A — Inline in the answer', B:'B — Figures row (like Sources)', C:'C — Inline + source-page mirror' },
+  s05: { A:'A — Mono caption + chip', B:'B — Chip pinned to figure', C:'C — No mark (rejected)' },
+  s06: { A:'A — Mono tag line', B:'B — No tag (rejected)', C:'C — Tag on press' },
+  s07: { A:'A — Closest sources, unselected', B:'B — Minimal statement', C:'C — “You may also ask” (rejected)' },
+  s08: { A:'A — Two sides, cited', B:'B — Single paragraph', C:'C — Verdict pill (rejected)' },
+  s09: { A:'A — Full anatomy (label + title + URL + offsets + actions)', B:'B — Minimal (current)', C:'C — Excerpt-first' },
+  s10: { A:'A — Pinned excerpt + in-place highlight', B:'B — In-place, anchored scroll', C:'C — Excerpt only' },
+  s11: { A:'A — Cited navigator (1 of 3 chips + prev/next)', B:'B — Shown-once only', C:'C — Page per citation' },
+  s12: { A:'A — Collapse + dim junk (verbatim intact)', B:'B — Reader render (needs parser + spec)', C:'C — Dim-only, nothing hidden' },
+};
+const SECTION_TITLES = {
+  s01:'Derivation layout', s03:'Final-answer treatment', s04:'Figure placement',
+  s05:'Figure provenance mark', s06:'Derived visual tag', s07:'Unanswerable (zero selected)',
+  s08:'Subjective questions', s09:'Source page — header anatomy', s10:'Highlight on open',
+  s11:'Multiple citations, one source', s12:'Source page — markup junk',
+};
+
+function applyPick(sectionId, letter, mode){
+  document.querySelectorAll('[data-pickgroup="' + sectionId + '"] .opt').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.pick === letter));
+  });
+  if (mode === 'mark') {
+    document.querySelectorAll('.vg-mark[data-vg="' + sectionId + '"]').forEach(v => {
+      v.classList.toggle('picked', v.dataset.var === letter);
+    });
+  } else {
+    document.querySelectorAll('.vg[data-vg="' + sectionId + '"]').forEach(v => {
+      v.hidden = v.dataset.var !== letter;
+    });
+  }
+  const label = document.querySelector('[data-picklabel="' + sectionId + '"]');
+  if (label) label.textContent = 'PICK: ' + letter;
+  const cell = document.getElementById('idx-' + sectionId);
+  if (cell) cell.textContent = OPTION_NAMES[sectionId][letter];
+}
+
+document.querySelectorAll('[data-pickgroup]').forEach(group => {
+  const sectionId = group.dataset.pickgroup;
+  const section = group.closest('section');
+  const mode = (section && section.dataset.mode) || group.dataset.mode || 'swap';
+  group.querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => applyPick(sectionId, btn.dataset.pick, mode));
+  });
+});
+
+/* Live decision index — follows picks; s02 is an exhibit, not listed. */
+const indexBody = document.getElementById('indexBody');
+Object.keys(OPTION_NAMES).forEach(sectionId => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + sectionId.slice(1) + '</td><td>' + SECTION_TITLES[sectionId] + '</td><td class="pickcell" id="idx-' + sectionId + '"></td>';
+  indexBody.appendChild(tr);
+});
+Object.keys(OPTION_NAMES).forEach(sectionId => {
+  const current = document.querySelector('[data-pickgroup="' + sectionId + '"] .opt[aria-pressed="true"]');
+  applyPick(sectionId, current ? current.dataset.pick : 'A', (document.getElementById(sectionId) || {}).dataset ? document.getElementById(sectionId).dataset.mode || 'swap' : 'swap');
+});
+
+/* KaTeX — mock-only CDN; ≥ / ≤ delimiters $$…$$ (display) and \(…\) (inline). */
+renderMathInElement(document.body, {
+  delimiters: [
+    { left: '$$', right: '$$', display: true },
+    { left: '\\(', right: '\\)', display: false },
+  ],
+  throwOnError: false,
+});
+</script>
+</html>
