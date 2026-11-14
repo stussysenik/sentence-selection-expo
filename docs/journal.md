@@ -455,3 +455,11 @@ State: verified; awaiting owner approval for the AGENTS.md project-delta diff an
 ## 2026-11-14 — toolchain migration: approved, committed
 
 Owner yes on the AGENTS.md toolchain deltas (option: append exactly the quoted five). Committed as a single commit per owner pick. State: committed; undo = revert this commit.
+
+## 2026-11-14 — decision-breakdown mock for the open adopt-carbon-interface items
+
+Charter: owner said "turn all these design problems into an interactive mockup breakdown" after the decision queue was enumerated.
+
+`docs/mocks/2026-11-14-open-decisions/mock.html` (+ shot.png) — throwaway, not production. Six live sections on real Carbon White tokens: 01 meta-line copy (A specced / B short / C none, shown in the real answer-block position), 02 wide-viewport measure (640pt centered vs ≈560pt 65–75ch — the B cap is computed live via canvas measure of Plex Sans, with a pixel ruler), 03 toast primitive (A1 banner vs A2 pill; live queue demo, polite 4s auto-dismiss, assertive persistent with Retry; contract forbids URL-shaped bodies), 04 AA contrast field computed live from tokens.ts hexes — it surfaced Green 50 / White at 3.35:1 (graphic-only bar, not text) and the Gray 50 placeholder on Gray 10 at 3.02:1 (the specced deviation); 05 `overflow-wrap` verdict computed from layout (`anywhere` wins on the 430pt column), 06 the five implemented run states switchable for the 5.10 fixture question. 07 is the full decision index: every open item in the change including non-visual ones, each with a pick.
+
+Pending owner verdicts: 01–06 picks + 07-a…07-j (Maestro, dead files, mock commits 369cde2/9da12a9, TODO.md scope, 4.6/4.11, archive). Answering the mock unblocks 9.7/9.8 and the archive gate. Undo: delete the folder.

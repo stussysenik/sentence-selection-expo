@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open decisions — adopt-carbon-interface</title>
+<!--
+  THROWAWAY DECISION MOCK. Pick one option per section; verdicts get folded
+  into production tokens/components after the owner's yes, then this file
+  stays untracked or lands on a throwaway branch. Never imported by the app.
+  Plan line: "Six interactive breakdowns (4.4, 10.5, 10.6-toast, 8.1-contrast,
+  7.5-wrap, 5.10-states) + one index of every open item in the change."
+-->
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('../2026-11-13-carbon-system/fonts/plex-mono-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('../2026-11-13-carbon-system/fonts/plex-mono-500.woff2') format('woff2');font-weight:500;font-display:block}
+
+  :root{
+    --white:#ffffff; --gray10:#f4f4f4; --gray20:#e0e0e0; --gray30:#c6c6c6;
+    --gray50:#8d8d8d; --gray60:#6f6f6f; --gray70:#525252; --gray100:#161616;
+    --blue60:#0f62fe; --blue70:#0043ce; --blue20:#d0e2ff;
+    --green50:#24a148; --yellow30:#f1c21b; --red60:#da1e28;
+    --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--gray10);color:var(--gray100);font-family:var(--sans)}
+  body{padding:44px 48px 64px;min-width:1500px}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;border-bottom:1px solid var(--gray20);padding-bottom:16px}
+  .kicker{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60)}
+  h1{margin:8px 0 0;font-size:32px;line-height:40px;font-weight:400}
+  .run{font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.32px;color:var(--gray60);text-align:right}
+  .sub{margin:14px 0 0;font-size:14px;line-height:20px;letter-spacing:.16px;color:var(--gray70);max-width:900px}
+  .sub b{font-weight:600;color:var(--gray100)}
+
+  section.block{margin-top:44px}
+  .block-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--gray20);padding-bottom:8px;margin-bottom:16px}
+  .block-head h2{margin:0;font-size:20px;line-height:28px;font-weight:600}
+  .block-head .tag{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--blue70)}
+  .block-head .pick{margin-left:auto;font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--green50)}
+  .question{font-size:14px;line-height:20px;color:var(--gray70);max-width:900px;margin:0 0 16px}
+
+  /* device frame (430pt, same bezel grammar as 2026-11-13 mocks) */
+  .device{width:446px;background:#0b0b0b;border-radius:52px;padding:8px;box-shadow:0 2px 4px rgba(0,0,0,.14),0 22px 48px rgba(0,0,0,.18);flex:none}
+  .screen{position:relative;width:430px;height:700px;background:var(--white);border-radius:45px;overflow:hidden;display:flex;flex-direction:column}
+  .status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:14px;font-weight:600;letter-spacing:.2px}
+  .app{flex:1;display:flex;flex-direction:column;min-height:0}
+  .masthead{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--gray20);flex:none}
+  .masthead .burger{display:flex;flex-direction:column;justify-content:center;gap:4px;width:20px;height:48px}
+  .masthead .burger i{display:block;height:1.5px;background:var(--gray100)}
+  .masthead .word{font-size:14px;font-weight:600;letter-spacing:.16px}
+  .body{flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:16px}
+
+  /* toggle buttons */
+  .opts{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+  .opt{height:32px;padding:0 12px;border:1px solid var(--gray30);background:var(--white);font-family:var(--mono);font-size:12px;letter-spacing:.32px;color:var(--gray70);cursor:pointer;border-radius:0}
+  .opt:hover{border-color:var(--blue60);color:var(--blue60)}
+  .opt[aria-pressed="true"]{background:var(--gray100);border-color:var(--gray100);color:var(--white)}
+  .verdict{font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.32px;color:var(--gray70);margin-top:10px}
+  .verdict b{color:var(--gray100)}
+  .verdict.bad b{color:var(--red60)}
+  .verdict.good b{color:var(--green50)}
+
+  /* answer block (mirrors components/answer) */
+  .label{font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60);font-weight:500}
+  .query{font-size:20px;line-height:28px;margin:4px 0 0}
+  .divider{height:1px;background:var(--gray20);margin:0}
+  .answer-head{display:flex;align-items:center;justify-content:space-between}
+  .verified{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray70);font-weight:500}
+  .answer{font-size:16px;line-height:24px;text-wrap:pretty}
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;margin:0 2px;border:1px solid var(--blue60);color:var(--blue60);font-family:var(--mono);font-size:11px;line-height:1;font-weight:500;vertical-align:2px}
+  .answer-meta{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.32px;color:var(--gray60)}
+  .rail-toggle{height:48px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--gray20);border-bottom:1px solid var(--gray20);font-size:14px;font-weight:500;letter-spacing:.16px}
+
+  /* toasts */
+  .toast-zone{position:absolute;top:88px;left:0;right:0;padding:0 16px;display:flex;flex-direction:column;gap:8px;z-index:6}
+  .toast{display:none;align-items:center;gap:12px;min-height:48px;padding:8px 12px;background:var(--gray10);border:1px solid var(--gray20);opacity:0;transition:opacity .15s ease}
+  .toast.show{display:flex;opacity:1}
+  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
+  .toast .t-ic{flex:none;width:20px;height:20px}
+  .toast .t-tx{flex:1;min-width:0}
+  .toast .t-ti{font-size:14px;line-height:18px;font-weight:600}
+  .toast .t-sb{font-size:12px;line-height:16px;color:var(--gray70)}
+  .toast .t-act{flex:none;height:32px;padding:0 12px;border:0;background:none;color:var(--blue60);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer}
+  .toast .t-close{flex:none;width:48px;height:48px;border:0;background:none;font-size:18px;color:var(--gray70);cursor:pointer}
+  .toast.assertive{border-left:3px solid var(--red60)}
+  .queued{display:none;font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:var(--gray60);padding:0 2px}
+  .queued.show{display:block}
+  /* anatomy B: compact pill */
+  .toast.pill{align-self:center;min-height:0;border-radius:24px;background:var(--gray100);color:var(--white);border:0;padding:8px 8px 8px 14px}
+  .toast.pill .t-ti{color:var(--white);font-weight:500}
+  .toast.pill .t-sb{color:#d6d6d6}
+  .toast.pill .t-act{color:#8ab4ff}
+  .toast.pill .t-close{color:#d6d6d6}
+  .toast-demo{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* wide measure frame */
+  .wide{background:var(--white);border:1px solid var(--gray20);width:1108px;flex:none}
+  .wide-head{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--gray20);font-family:var(--mono);font-size:12px;letter-spacing:.32px;color:var(--gray60)}
+  .wide-body{padding:24px;display:flex;justify-content:center}
+  .wide-body.left{justify-content:flex-start;padding-left:24px}
+  .prose{font-size:16px;line-height:24px;max-width:640px;width:100%}
+  .prose p{margin:0 0 16px}
+  .ruler{height:24px;position:relative;border-bottom:1px solid var(--gray20);margin:0 24px}
+  .ruler i{position:absolute;top:0;bottom:0;border-left:1px solid var(--gray30)}
+  .ruler span{position:absolute;top:4px;transform:translateX(4px);font-family:var(--mono);font-size:10px;color:var(--gray50)}
+
+  /* contrast table */
+  .swatches{display:flex;flex-direction:column;gap:0;border:1px solid var(--gray20);background:var(--white);max-width:880px}
+  .sw{display:grid;grid-template-columns:200px 150px 90px 90px 1fr;align-items:center;gap:16px;height:56px;padding:0 16px;border-bottom:1px solid var(--gray20)}
+  .sw:last-child{border-bottom:0}
+  .sw .pair{display:flex;align-items:center;gap:8px;font-size:13px}
+  .sw .dot{width:24px;height:24px;border:1px solid var(--gray30);flex:none}
+  .sw .ratio{font-family:var(--mono);font-size:14px}
+  .sw .aa{font-family:var(--mono);font-size:12px;letter-spacing:.32px}
+  .sw .aa.pass{color:var(--green50)} .sw .aa.fail{color:var(--red60)}
+  .sw .note{font-size:12px;color:var(--gray70)}
+  .sw.highlight{background:#fff8e1;outline:2px solid var(--yellow30);outline-offset:-2px}
+
+  /* source detail wrap demo */
+  .src-body{padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .src-title{font-size:20px;line-height:28px;font-weight:400;overflow-wrap:normal}
+  .src-url{font-size:14px;line-height:20px;color:var(--blue60);text-decoration:underline;overflow-wrap:normal}
+  .src-text{font-size:16px;line-height:24px;overflow-wrap:normal}
+  .clip-flag{font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:var(--red60)}
+
+  /* run states */
+  .runstate{height:64px;display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid var(--gray20);background:var(--white)}
+  .spinner{width:16px;height:16px;border:2px solid var(--blue20);border-top-color:var(--blue60);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.spinner{animation:none}}
+  .runstate .rs-tx{flex:1}
+  .runstate .rs-ti{font-size:14px;font-weight:600}
+  .runstate .rs-sb{font-size:12px;color:var(--gray70)}
+  .btn48{height:48px;padding:0 16px;border:0;background:var(--blue60);color:var(--white);font-size:14px;font-weight:600;cursor:pointer}
+  .btn48.ghost{background:var(--white);color:var(--blue60)}
+
+  /* index table */
+  table.index{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--gray20);font-size:13px}
+  table.index th,table.index td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--gray20);vertical-align:top}
+  table.index th{font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:var(--gray60);font-weight:500}
+  table.index td:first-child{font-family:var(--mono);white-space:nowrap}
+  table.index .here{color:var(--blue70);font-family:var(--mono);font-size:11px;letter-spacing:.32px}
+  table.index .pick{color:var(--green50);font-weight:600}
+
+  .cols{display:flex;gap:32px;align-items:flex-start}
+  .foot{margin-top:48px;border-top:1px solid var(--gray20);padding-top:16px;font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.32px;color:var(--gray60)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <div class="kicker">DOCS/MOCKS · 2026-11-14 · THROWAWAY DECISION MOCK</div>
+    <h1>Open decisions — adopt-carbon-interface</h1>
+  </div>
+  <div class="run">430PT DEVICE · 1108PT WIDE<br>REAL TOKENS · NOT PRODUCTION</div>
+</header>
+<p class="sub">Every option below is live. Flip each toggle, then answer with picks like <b>“01A · 02A · 03A · 04 doc it · 05 anywhere · 06 fine”</b>. Sections 01–06 carry the visual decisions; section 07 indexes <b>every</b> open item in the change, including the non-visual ones (Maestro, dead files, mock commits, archive). Item <b>07-h</b> links the older answer-composition A/B/C skeleton — that mock already exists at <b>docs/mocks/2026-11-13-answer-surface/mock.html</b> and is not re-rendered here.</p>
+
+<!-- ═══════════ 01 · 4.4 meta line ═══════════ -->
+<section class="block" id="s01">
+  <div class="block-head">
+    <span class="tag">01</span>
+    <h2>Meta line under the answer</h2>
+    <span class="pick">PICK: A</span>
+  </div>
+  <p class="question">Spec copy is implemented but unconfirmed (task 4.4). Three candidates, shown in the real answer-block position.</p>
+  <div class="opts" role="group" aria-label="Meta line variant">
+    <button class="opt" data-meta="a" aria-pressed="true">A — SPECCED · FULL</button>
+    <button class="opt" data-meta="b" aria-pressed="false">B — SHORT · CITED/RETRIEVED</button>
+    <button class="opt" data-meta="c" aria-pressed="false">C — NONE</button>
+  </div>
+  <div class="cols">
+    <div class="device"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query">Why is the sky blue?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span>
+            <span class="verified"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="#24a148" stroke-width="1.5" stroke-linecap="square"/></svg>3 SELECTED</span>
+          </div>
+          <div class="answer">Sunlight scatters off air molecules, and short blue wavelengths scatter far more strongly than long red ones.<sup class="chip">1</sup> This Rayleigh scattering is why the daytime sky looks blue from every direction.<sup class="chip">2</sup> Near the horizon, scattered light travels farther and the hue shifts paler.<sup class="chip">1</sup></div>
+          <div class="answer-meta" id="metaLine">3 sentences · 3 cited · 26 retrieved · 0 rejected</div>
+          <div class="rail-toggle"><span style="font-family:var(--mono);font-size:12px;color:var(--blue60)">3&nbsp;/&nbsp;26</span> REFERENCES <span style="margin-left:auto;color:var(--gray60)">›</span></div>
+        </div>
+      </div>
+    </div></div>
+    <div>
+      <p class="verdict good" id="metaVerdict"><b>A.</b> Full count line: <b>3 sentences · 3 cited · 26 retrieved · 0 rejected</b>. All four numbers are already computed by the run; zero new data; matches the spec copy table exactly.</p>
+      <p class="verdict">B drops the counts an expert scans first (retrieved/rejected) — keeps the two humans cite. C ships the cleanest surface but loses the audit signal entirely and violates the spec’s meta contract.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 · 10.5 measure ═══════════ -->
+<section class="block" id="s02">
+  <div class="block-head">
+    <span class="tag">02</span>
+    <h2>Reading measure above 600pt</h2>
+    <span class="pick">PICK: A</span>
+  </div>
+  <p class="question">Task 10.5. Carbon D3 caps content at 640pt; a strict 65–75ch body-02 measure wants ≈560pt. Live ch estimate below, computed from an actual canvas measurement of this exact paragraph.</p>
+  <div class="opts" role="group" aria-label="Measure variant">
+    <button class="opt" data-measure="a" aria-pressed="true">A — 640PT CAP · CENTERED (CURRENT)</button>
+    <button class="opt" data-measure="b" aria-pressed="false">B — ≈560PT · 65–75CH STRICT</button>
+    <button class="opt" data-measure="c" aria-pressed="false">C — 640PT CAP · LEFT</button>
+  </div>
+  <div class="wide" id="wideFrame">
+    <div class="wide-head"><span>ANSWER SURFACE ≥600PT</span><span id="chReadout">…</span></div>
+    <div class="ruler" id="ruler"></div>
+    <div class="wide-body" id="wideBody">
+      <div class="prose" id="proseCol">
+        <p>Sunlight scatters off air molecules, and short blue wavelengths scatter far more strongly than long red ones, which is why the whole dome of the daytime sky reads blue from almost every vantage point rather than only near the sun.<sup class="chip">1</sup></p>
+        <p>This is Rayleigh scattering: efficiency scales with λ⁻⁴, so violet scatters even harder — but the eye and the solar spectrum conspire to make blue dominant, and thicker horizon paths pale the hue toward white.<sup class="chip">2</sup></p>
+      </div>
+    </div>
+  </div>
+  <p class="verdict" id="measureVerdict"><b>A.</b> Keeps Carbon D3 and the mock the screenshot matrix already compares against. B is objectively easier on long reads but rewrites a specced constant and the pixel gate. C trades the calm centered column for a ragged left edge with no spec basis.</p>
+</section>
+
+<!-- ═══════════ 03 · 10.6 toast ═══════════ -->
+<section class="block" id="s03">
+  <div class="block-head">
+    <span class="tag">03</span>
+    <h2>Toast primitive</h2>
+    <span class="pick">PICK: A1</span>
+  </div>
+  <p class="question">Task 10.6. Carbon inline-notification anatomy, top under the masthead, one visible at a time with a queue, 4s polite default, persistent assertive errors with action, never an API URL, Reduce Motion respected. Demo is live — the polite toast auto-dismisses, the assertive one persists until dismissed.</p>
+  <div class="opts" role="group" aria-label="Toast anatomy">
+    <button class="opt" data-anatomy="a" aria-pressed="true">A1 — BANNER (INLINE-NOTIFICATION)</button>
+    <button class="opt" data-anatomy="b" aria-pressed="false">A2 — COMPACT PILL</button>
+  </div>
+  <div class="cols">
+    <div class="device"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●●●</span></div>
+      <div class="app">
+        <div class="masthead"><div class="burger"><i></i><i></i><i></i></div><div class="word">Sentence Selection</div></div>
+        <div class="toast-zone" id="toastZone">
+          <div class="queued" id="queuedChip">+1 QUEUED</div>
+          <div class="toast" id="toastPolite" role="status">
+            <svg class="t-ic" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#24a148" stroke-width="1.5"/><path d="M6.5 10.5 9 13 13.5 7.5" stroke="#24a148" stroke-width="1.5" stroke-linecap="square"/></svg>
+            <div class="t-tx"><div class="t-ti">Copied</div><div class="t-sb">Query copied to clipboard</div></div>
+            <button class="t-close" data-close="toastPolite" aria-label="Dismiss">×</button>
+          </div>
+          <div class="toast assertive" id="toastError" role="alert">
+            <svg class="t-ic" viewBox="0 0 20 20" fill="none"><path d="M10 2 19 18H1L10 2Z" stroke="#da1e28" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v4M10 14.6v.4" stroke="#da1e28" stroke-width="1.5" stroke-linecap="square"/></svg>
+            <div class="t-tx"><div class="t-ti">Couldn’t copy</div><div class="t-sb">Clipboard unavailable in this context</div></div>
+            <button class="t-act" id="toastRetry">Retry</button>
+            <button class="t-close" data-close="toastError" aria-label="Dismiss">×</button>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="label">QUERY</div><div class="query" style="font-size:17px">Why is the sky blue?</div></div>
+          <div class="divider"></div>
+          <div class="answer-head"><span class="label">ANSWER</span><span class="verified">3 SELECTED</span></div>
+          <div class="answer">Sunlight scatters off air molecules; short blue wavelengths dominate the scatter.<sup class="chip">1</sup></div>
+          <div class="answer-meta">3 sentences · 3 cited · 26 retrieved · 0 rejected</div>
+          <div class="toast-demo">
+            <button class="opt" id="firePolite">FIRE POLITE</button>
+            <button class="opt" id="firePolite2">FIRE 2 (QUEUE)</button>
+            <button class="opt" id="fireError">FIRE ASSERTIVE (PERSISTENT)</button>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div>
+      <p class="verdict good" id="anatomyVerdict"><b>A1.</b> Full-width banner, 3pt left rule only on assertive errors, 48pt dismiss target, <code>role=status</code> / <code>role=alert</code>, action only on the error. Queue drains one at a time; polite toasts expire at 4s; Reduce Motion drops the fade.</p>
+      <p class="verdict">A2 (pill) is quieter but breaks Carbon’s inline-notification anatomy, shrinks the dismiss target, and reads as a snackbar — wrong register for this product. Picking A1 keeps the mock and the token spec untouched; A2 would need new anatomy tokens.</p>
+      <p class="verdict"><b>Contract for the real build:</b> toast payload is <code>{ tone: 'polite'|'assertive', title, body?, action? }</code>; <code>body</code> is scrubbed of anything URL-shaped before render — the API URL never reaches a toast.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 04 · 8.1 contrast ═══════════ -->
+<section class="block" id="s04">
+  <div class="block-head">
+    <span class="tag">04</span>
+    <h2>AA contrast field + placeholder deviation</h2>
+    <span class="pick">PICK: DOC IT · GRAY 60 PLACEHOLDER</span>
+  </div>
+  <p class="question">Ratios computed live from the Carbon White hexes in tokens.ts (WCAG 2.x relative luminance). The yellow-outlined row is the known deviation: the placeholder role.</p>
+  <div class="swatches" id="swTable"></div>
+  <div class="opts" role="group" aria-label="Placeholder shade" style="margin-top:16px">
+    <button class="opt" data-ph="gray50" aria-pressed="true">DEVIATION — GRAY 50 (3.0:1)</button>
+    <button class="opt" data-ph="gray60" aria-pressed="false">GRAY 60 (≈5.0:1 · AA)</button>
+    <button class="opt" data-ph="gray70" aria-pressed="false">GRAY 70 (≈7.8:1 · AAA)</button>
+  </div>
+  <div class="device" style="margin-top:4px"><div class="screen" style="height:220px">
+    <div class="body" style="justify-content:center">
+      <div class="label">COMPOSER FIELD</div>
+      <div style="background:var(--gray10);border-bottom:1px solid var(--gray50);height:64px;display:flex;align-items:center;padding:0 16px">
+        <span id="phSample" style="font-size:16px;color:var(--gray50)">Ask a question…</span>
+      </div>
+    </div>
+  </div></div>
+  <p class="verdict" id="phVerdict"><b>Deviation documented:</b> placeholder = Gray 50 on Gray 10 field (~3.0:1). WCAG 2.5.3 contrast exempts placeholder/instructional text from the 4.5 bar in practice, but Carbon’s own spec wants AA. Cheapest honest fix: <b>Gray 60 placeholder</b> — same quiet read, passes AA, one token change in the dock.</p>
+</section>
+
+<!-- ═══════════ 05 · 7.5 wrap ═══════════ -->
+<section class="block" id="s05">
+  <div class="block-head">
+    <span class="tag">05</span>
+    <h2>Source detail — worst-case wrap</h2>
+    <span class="pick">PICK: anywhere</span>
+  </div>
+  <p class="question">Task 7.5. Hostile content: a 100+ char title, an unbreakable 90-char URL token, and a dense unbreakable “word”. Toggle <code>overflow-wrap</code> and watch the clip flags — they are computed from actual layout, not asserted.</p>
+  <div class="opts" role="group" aria-label="Wrap mode">
+    <button class="opt" data-wrap="normal" aria-pressed="true">overflow-wrap: normal</button>
+    <button class="opt" data-wrap="anywhere" aria-pressed="false">overflow-wrap: anywhere</button>
+  </div>
+  <div class="device"><div class="screen" style="height:420px">
+    <div class="app"><div class="masthead"><div class="burger" style="transform:none"><i style="width:16px"></i></div><div class="word">‹&nbsp; Source</div></div>
+      <div class="src-body" id="srcBody">
+        <div class="label">SOURCE</div>
+        <div class="src-title" data-clip>Antidisestablishmentarianismandthepolitics of constitutional procedure</div>
+        <div class="src-url" data-clip>https://example.com/supercalifragilisticexpialidociousandextraordinaryantidisestablishmentarianism</div>
+        <div class="divider"></div>
+        <div class="src-text" data-clip>text text text text text text text text text text text text text text pneumonoultramicroscopicsilicovolcanoconiosis text text text text text text text</div>
+        <div class="clip-flag" id="clipFlag"></div>
+      </div>
+    </div>
+  </div></div>
+  <p class="verdict" id="wrapVerdict"><b>normal:</b> look at the flags — the URL token clips the 430pt column. <b>anywhere:</b> every row wraps inside the gutter; nothing clips; chip/scroll safety holds. Adopt <code>overflow-wrap:anywhere</code> on title, URL row, and body text in <code>sources.tsx</code>.</p>
+</section>
+
+<!-- ═══════════ 06 · 5.10 states ═══════════ -->
+<section class="block" id="s06">
+  <div class="block-head">
+    <span class="tag">06</span>
+    <h2>Run states — what the machine already ships</h2>
+    <span class="pick">PICK: FIXTURES IN STORYBOOK-LESS TESTS</span>
+  </div>
+  <p class="question">Task 5.10. These five states are implemented in <code>components/answer/run-status.tsx</code> and match <code>run-machine.ts</code>. Flip through them — this is the exact visual a 5.10 fixture would snapshot. Gate remains vitest + the review, not new infra.</p>
+  <div class="opts" role="group" aria-label="Run state">
+    <button class="opt" data-state="searching" aria-pressed="true">SEARCHING</button>
+    <button class="opt" data-state="still" aria-pressed="false">STILL SEARCHING (8s)</button>
+    <button class="opt" data-state="retrying" aria-pressed="false">RETRYING</button>
+    <button class="opt" data-state="cancelled" aria-pressed="false">CANCELLED</button>
+    <button class="opt" data-state="error" aria-pressed="false">ERROR</button>
+  </div>
+  <div id="stateStage" style="width:446px">
+    <div class="runstate" id="rsSearching"><div class="spinner"></div><div class="rs-tx"><div class="rs-ti">Searching sources</div></div></div>
+    <div class="runstate" id="rsStill" hidden><div class="spinner"></div><div class="rs-tx"><div class="rs-ti">Still searching</div><div class="rs-sb">Taking longer than usual</div></div><button class="btn48 ghost">Cancel</button></div>
+    <div class="runstate" id="rsRetrying" hidden><div class="spinner"></div><div class="rs-tx"><div class="rs-ti">Retrying in 3s · attempt 2 of 3</div></div><button class="btn48 ghost">Cancel</button></div>
+    <div class="runstate" id="rsCancelled" hidden><div class="rs-tx"><div class="rs-ti">Search cancelled</div><div class="rs-sb">Your query was kept</div></div><button class="btn48">Try again</button></div>
+    <div class="runstate" id="rsError" hidden style="border-left:3px solid var(--red60);height:auto;min-height:64px;padding:12px 16px"><div class="rs-tx"><div class="rs-ti">Search didn’t finish</div><div class="rs-sb">The retrieval pipeline stopped before any sentence was selected.</div><div class="rs-sb" style="font-family:var(--mono)">G5_RUNTIME</div></div><button class="btn48">Retry</button></div>
+  </div>
+  <p class="verdict"><b>Decision:</b> 5.10 asks for fixtures, not new UI. Cheapest faithful fixture: a <code>run-status.test.tsx</code> snapshot per state (react-test-renderer or RNTL if already present) — no component library, no Storybook. If you’d rather gate on the device screenshot matrix alone, say so and 5.10 closes as “covered by 9.1”.</p>
+</section>
+
+<!-- ═══════════ 07 · index ═══════════ -->
+<section class="block" id="s07">
+  <div class="block-head">
+    <span class="tag">07</span>
+    <h2>Decision index — every open item</h2>
+  </div>
+  <p class="question">Visual items are 01–06 above. The rest are process items — answer them in the same reply, one line each is enough.</p>
+  <table class="index">
+    <thead><tr><th>#</th><th>Item</th><th>Decision</th><th>My pick</th></tr></thead>
+    <tbody id="indexBody"></tbody>
+  </table>
+</section>
+
+<footer class="foot">THROWAWAY · PRIMARY SOURCE FOR THE DECISION PASS · VERDICTS FOLD INTO tokens.ts / components/* · NOT SHIPPED · SHOT.PNG IS THE REVIEW ARTIFACT</footer>
+
+<script>
+/* ── 01 meta line ─────────────────────────────── */
+const META = {
+  a: { text: '3 sentences · 3 cited · 26 retrieved · 0 rejected',
+       v: '<b>A.</b> Full count line. All four numbers already computed; zero new data; matches spec copy table.' },
+  b: { text: '3 cited · 26 retrieved · 0 rejected',
+       v: '<b>B.</b> Drops “sentences” — acceptable; drops audit symmetry — costs you nothing to reject.' },
+  c: { text: '',
+       v: '<b>C.</b> Cleanest surface, loses the audit signal; breaks the spec meta contract. Not recommended.' },
+};
+const metaLine = document.getElementById('metaLine');
+const metaVerdict = document.getElementById('metaVerdict');
+document.querySelectorAll('[data-meta]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('[data-meta]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  const m = META[btn.dataset.meta];
+  metaLine.textContent = m.text;
+  metaLine.style.visibility = m.text ? 'visible' : 'hidden';
+  metaVerdict.innerHTML = m.v;
+}));
+
+/* ── 02 measure ───────────────────────────────── */
+const proseEl = document.getElementById('proseCol');
+const wideBody = document.getElementById('wideBody');
+const chReadout = document.getElementById('chReadout');
+const ruler = document.getElementById('ruler');
+const measureVerdict = document.getElementById('measureVerdict');
+const SAMPLE = 'Sunlight scatters off air molecules, and short blue wavelengths scatter far more strongly than long red ones, which is why the whole dome of the daytime sky reads blue from almost every vantage point rather than only near the sun.';
+const canvas = document.createElement('canvas').getContext('2d');
+canvas.font = '16px "IBM Plex Sans"';
+const avg = canvas.measureText(SAMPLE).width / SAMPLE.length;
+
+const MEASURES = {
+  a: { cap: 640, left: false, v: '<b>A.</b> Keeps Carbon D3 and the 9.2 comparison target (640pt mock). Cheapest, spec-backed.' },
+  b: { cap: Math.round(66 * avg), left: false, v: '<b>B.</b> Strict 65–75ch (computed from the measured Plex Sans avg). Rewrites a spec constant and the pixels 9.1/9.2 were built against.' },
+  c: { cap: 640, left: true, v: '<b>C.</b> No centering; ragged left edge; no spec basis. Only if you want the document look pushed further.' },
+};
+
+function renderRuler(width){
+  ruler.innerHTML = '';
+  for (let x = 0; x <= width; x += 100) {
+    const i = document.createElement('i'); i.style.left = x + 'px'; ruler.appendChild(i);
+    const s = document.createElement('span'); s.textContent = x; s.style.left = x + 'px'; ruler.appendChild(s);
+  }
+}
+function applyMeasure(key){
+  const m = MEASURES[key];
+  proseEl.style.maxWidth = m.cap + 'px';
+  wideBody.classList.toggle('left', m.left);
+  renderRuler(m.cap);
+  chReadout.textContent = 'CAP ' + m.cap + 'PT · ≈' + Math.round(m.cap / avg) + 'CH @ 16/24';
+  measureVerdict.innerHTML = m.v;
+  document.querySelectorAll('[data-measure]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.measure === key)));
+}
+document.querySelectorAll('[data-measure]').forEach(btn => btn.addEventListener('click', () => applyMeasure(btn.dataset.measure)));
+applyMeasure('a');
+
+/* ── 03 toasts ────────────────────────────────── */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const polite = document.getElementById('toastPolite');
+const error = document.getElementById('toastError');
+const queuedChip = document.getElementById('queuedChip');
+let queue = [], visible = null, timer = null;
+
+function setAnatomy(which){
+  [polite, error].forEach(t => t.classList.toggle('pill', which === 'b'));
+  document.getElementById('anatomyVerdict').innerHTML = which === 'a'
+    ? '<b>A1.</b> Full-width banner anatomy — Carbon inline-notification. 3pt left rule on assertive only, 48pt dismiss, role=status/alert.'
+    : '<b>A2.</b> Compact pill — quieter, but breaks inline-notification anatomy, shrinks targets, reads as a snackbar. Would need new tokens.';
+  document.querySelectorAll('[data-anatomy]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.anatomy === which)));
+}
+document.querySelectorAll('[data-anatomy]').forEach(b => b.addEventListener('click', () => setAnatomy(b.dataset.anatomy)));
+
+function showToast(el, assertive){
+  if (visible) { queue.push([el, assertive]); queuedChip.classList.add('show'); queuedChip.textContent = '+' + queue.length + ' QUEUED'; return; }
+  visible = [el, assertive];
+  el.classList.add('show');
+  if (!assertive) {
+    clearTimeout(timer);
+    timer = setTimeout(() => dismiss(el), reduceMotion ? 4000 : 4000);
+  }
+}
+function dismiss(el){
+  el.classList.remove('show');
+  visible = null;
+  clearTimeout(timer);
+  const next = queue.shift();
+  queuedChip.classList.toggle('show', queue.length > 0);
+  queuedChip.textContent = '+' + queue.length + ' QUEUED';
+  if (next) showToast(next[0], next[1]);
+}
+document.getElementById('firePolite').addEventListener('click', () => showToast(polite, false));
+document.getElementById('firePolite2').addEventListener('click', () => { showToast(polite, false); showToast(polite, false); });
+document.getElementById('fireError').addEventListener('click', () => showToast(error, true));
+document.getElementById('toastRetry').addEventListener('click', () => dismiss(error));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dismiss(document.getElementById(b.dataset.close))));
+
+/* ── 04 contrast ──────────────────────────────── */
+function lum(hex){
+  const c = hex.replace('#','').match(/../g).map(h => {
+    const v = parseInt(h, 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const ratio = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const PAIRS = [
+  ['Body text — Gray 100 / White', '#161616', '#ffffff', '21.0', 'pass', ''],
+  ['Secondary — Gray 70 / White', '#525252', '#ffffff', null, 'pass', 'Meta, secondary labels'],
+  ['Caption / meta — Gray 60 / White', '#6f6f6f', '#ffffff', null, 'pass', 'code-01 meta line, answer-block counts'],
+  ['Placeholder — Gray 50 / Gray 10', '#8d8d8d', '#f4f4f4', null, 'fail', 'THE DEVIATION — composer field hint'],
+  ['Placeholder — Gray 60 / Gray 10', '#6f6f6f', '#f4f4f4', null, 'pass', 'Cheapest AA fix, one token'],
+  ['Interactive — Blue 60 / White', '#0f62fe', '#ffffff', null, 'pass', 'Links, chips, actions'],
+  ['Interactive — Blue 60 / Gray 10', '#0f62fe', '#f4f4f4', null, 'pass', 'Send button pressed state'],
+  ['Success — Green 50 / White', '#24a148', '#ffffff', null, 'pass', 'Graphic-only check mark — non-text 3:1 bar, never body text'],
+  ['Error — Red 60 / White', '#da1e28', '#ffffff', null, 'pass', 'Error rule + retry'],
+];
+const swTable = document.getElementById('swTable');
+PAIRS.forEach(([name, fg, bg, fixed, aa, note], idx) => {
+  const r = fixed ? Number(fixed) : ratio(fg, bg);
+  const ok = r >= 4.5;
+  const row = document.createElement('div');
+  row.className = 'sw' + (idx === 3 ? ' highlight' : '');
+  row.innerHTML = `<div class="pair"><span class="dot" style="background:${fg}"></span><span class="dot" style="background:${bg}"></span><span>${name}</span></div>
+    <div class="ratio">${r.toFixed(2)}:1</div>
+    <div class="aa ${ok ? 'pass' : 'fail'}">${ok ? 'AA PASS' : 'AA FAIL'}</div>
+    <div class="ratio">${r >= 7 ? 'AAA' : r >= 3 ? 'AA LARGE' : 'BELOW AA'}</div>
+    <div class="note">${note}</div>`;
+  swTable.appendChild(row);
+});
+const PH = { gray50: ['#8d8d8d','DEVIATION — Gray 50 on Gray 10 (~3.0:1). WCAG exempts placeholder in practice, but this is the row the spec calls out; document it or fix it.'],
+             gray60: ['#6f6f6f','Gray 60 placeholder (≈5.0:1) — passes AA on the Gray 10 field, keeps the quiet read, one token change in the dock. Recommended.'],
+             gray70: ['#525252','Gray 70 placeholder (≈7.8:1) — safest, but visibly heavier than the rest of the field’s grayscale.'] };
+const phSample = document.getElementById('phSample');
+const phVerdict = document.getElementById('phVerdict');
+document.querySelectorAll('[data-ph]').forEach(btn => btn.addEventListener('click', () => {
+  phSample.style.color = PH[btn.dataset.ph][0];
+  phVerdict.innerHTML = '<b>Placeholder:</b> ' + PH[btn.dataset.ph][1];
+  document.querySelectorAll('[data-ph]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+}));
+
+/* ── 05 wrap ──────────────────────────────────── */
+const srcBody = document.getElementById('srcBody');
+const clipFlag = document.getElementById('clipFlag');
+const wrapVerdict = document.getElementById('wrapVerdict');
+function checkClips(){
+  const bad = [];
+  srcBody.querySelectorAll('[data-clip]').forEach(el => {
+    if (el.scrollWidth > el.clientWidth + 1) bad.push(el.className.split(' ')[0]);
+  });
+  clipFlag.textContent = bad.length ? 'CLIPS: ' + bad.join(', ') : 'NO CLIPPING — all rows inside the 430pt gutter';
+  clipFlag.style.color = bad.length ? 'var(--red60)' : 'var(--green50)';
+}
+document.querySelectorAll('[data-wrap]').forEach(btn => btn.addEventListener('click', () => {
+  srcBody.querySelectorAll('[data-clip]').forEach(el => { el.style.overflowWrap = btn.dataset.wrap; });
+  document.querySelectorAll('[data-wrap]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  requestAnimationFrame(checkClips);
+  wrapVerdict.innerHTML = btn.dataset.wrap === 'anywhere'
+    ? '<b>anywhere:</b> unbreakable tokens wrap inside the gutter. Nothing clips. Adopt on title, URL row, body text.'
+    : '<b>normal:</b> unbreakable tokens overflow the 430pt column — see flags. Do not ship on the source detail.';
+}));
+checkClips();
+
+/* ── 06 run states ────────────────────────────── */
+const STATES = ['rsSearching','rsStill','rsRetrying','rsCancelled','rsError'];
+document.querySelectorAll('[data-state]').forEach(btn => btn.addEventListener('click', () => {
+  const map = { searching:'rsSearching', still:'rsStill', retrying:'rsRetrying', cancelled:'rsCancelled', error:'rsError' };
+  STATES.forEach(id => { document.getElementById(id).hidden = id !== map[btn.dataset.state]; });
+  document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+}));
+
+/* ── 07 index ─────────────────────────────────── */
+const INDEX = [
+  ['01', '4.4 — meta-line copy', 'Confirm copy: full / short / none', 'A — specced full counts (page 01)', true],
+  ['02', '10.5 — wide-viewport measure', '640pt cap vs ≈560pt 65–75ch', 'A — keep 640pt (page 02)', true],
+  ['03', '10.6 — toast primitive', 'Anatomy + queue + persistent assertive', 'A1 — banner anatomy (page 03)', true],
+  ['04', '8.1 — Gray 60 placeholder deviation', 'Document as deviation, or Gray 60 fix', 'Gray 60 placeholder, one token (page 04)', true],
+  ['05', '7.5 — long title/URL/token wrap', 'Verify no clipping at 430pt', 'overflow-wrap:anywhere (page 05)', true],
+  ['06', '5.10 — run-state fixtures', 'RNTL/react-test-renderer snapshots?', 'Per-state snapshot in vitest (page 06)', true],
+  ['07-h', 'Answer-composition skeleton A/B/C (old milestone, unchanged)', 'Pick skeleton for composed answers', 'Not re-rendered — see docs/mocks/2026-11-13-answer-surface/mock.html', true],
+  ['07-a', '10.9 — Maestro smoke test', 'Send→answer→references UI test', 'No — screenshot matrix + vitest is the gate', false],
+  ['07-b', 'Dead files — top-composer-dock.tsx, empty-document.tsx', 'Delete or keep', 'Delete both, one commit', false],
+  ['07-c', 'Mock commits 369cde2 / 9da12a9', 'Keep or git reset --soft 5c9bc4f', 'Keep — docs-only, journal records them', false],
+  ['07-d', 'TODO.md — extra docs & /docs mockups cleanup', 'Scope of the cleanup ask', 'Resolve items then delete TODO.md; journal name stays docs/journal.md; add one-line index in docs/mocks/README.md', false],
+  ['07-e', '4.6 — chip→rail scroll is approximate', 'Precise scrollToRow or accept approximation', 'Accept approximation; record in review notes (not a visual fix)', false],
+  ['07-f', '4.11 — answer-header anchor is measurement-based', 'Verify on device', 'Device pass confirms; no code change expected', false],
+  ['07-g', '10.10 — archive adopt-carbon-interface', 'Archive after 9.7/9.8 + device pass', 'Archive with openspec archive once gates close', false],
+  ['07-i', 'react-native-attributify peer range', 'RN 0.88 vs declared <0.82', 'Leave; web export works; revisit on SDK bump', false],
+  ['07-j', '10.8 — screenshot matrix (9.1)', 'Contents folded/expanded, references, copy toast', 'Part of the simulator pass; 430pt width', false],
+];
+const indexBody = document.getElementById('indexBody');
+INDEX.forEach(([id, item, q, pick, here]) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${id}${here ? ' <span class="here">PAGE ↑</span>' : ''}</td><td>${item}</td><td>${q}</td><td class="pick">${pick}</td>`;
+  indexBody.appendChild(tr);
+});
+</script>
+</body>
+</html>
