@@ -109,3 +109,54 @@ describe('SourceBlocksResponseSchema', () => {
     expect(parsed.success).toBe(false)
   })
 })
+
+describe('offset drift corpus (10B coveringBlockIndex)', () => {
+  // Gapped layout: blocks deliberately do not tile the document — the
+  // excerpt ranges can point between blocks (pre/post context drift).
+  const gapped = [
+    block('g1', 0, 100),
+    block('g2', 150, 250),
+    block('g3', 300, 400),
+    block('g4', 900, 1000),
+    block('g5', 1200, 1300),
+  ]
+
+  const reference = (start: number, end: number): number => {
+    const mid = start + (end - start) / 2
+    const cover = gapped.findIndex((b) => mid >= b.start && mid < b.end)
+    if (cover !== -1) return cover
+    const overlap = gapped.findIndex((b) => b.start < end && b.end > start)
+    return overlap
+  }
+
+  test('a fixed (start,end) corpus always agrees with the reference definition', () => {
+    const starts = [
+      0, 10, 75, 100, 149, 160, 240, 250, 310, 399, 407, 899, 950, 1100, 1200, 1299,
+    ]
+    const lengths = [5, 25, 60, 120, 350]
+    for (const start of starts) {
+      for (const length of lengths) {
+        const end = start + length
+        const got = coveringBlockIndex(gapped, start, end)
+        expect(got).toBe(reference(start, end))
+      }
+    }
+  })
+
+  test('midpoint rule: the citing block is the one holding the selection midpoint', () => {
+    expect(coveringBlockIndex(gapped, 20, 175)).toBe(0) // mid 97.5 → g1
+    expect(coveringBlockIndex(gapped, 100, 160)).toBe(1) // mid 130 → gap → fallback: first overlapping block is g2
+    expect(coveringBlockIndex(gapped, 60, 200)).toBe(0) // mid 130 → gap → fallback: g1 still overlaps [60,200)
+  })
+
+  test('out-of-range selection returns -1, never throws', () => {
+    expect(coveringBlockIndex(gapped, 500, 550)).toBe(-1) // overlaps nothing
+    expect(coveringBlockIndex(gapped, 500, 950)).toBe(3) // mid 725 → gap; first overlapping block is g4
+  })
+
+  test('selection ending exactly at a block end keeps end-exclusive semantics', () => {
+    expect(coveringBlockIndex(gapped, 0, 100)).toBe(0) // mid 50 → g1
+    expect(coveringBlockIndex(gapped, 50, 150)).toBe(0) // mid 100 → boundary not inside g1; overlap fallback is still g1
+    expect(coveringBlockIndex(gapped, 150, 250)).toBe(1) // mid 200 → g2
+  })
+})

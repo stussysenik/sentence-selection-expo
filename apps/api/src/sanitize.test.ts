@@ -112,3 +112,37 @@ describe('sanitizeToText', () => {
     )
   })
 })
+
+describe('deriveBlocks failure paths (block-split failures)', () => {
+  test('empty and whitespace input yield zero blocks, never a throw', () => {
+    expect(deriveBlocks('')).toEqual([])
+    expect(deriveBlocks('   \n\n  \n')).toEqual([])
+  })
+
+  test('plain-text over the block cap is truncated, ranges stay valid', () => {
+    const raw = Array.from({ length: 500 }, (_, i) => `Paragraph ${i}.`).join(
+      '\n\n',
+    )
+    const blocks = deriveBlocks(raw)
+    expect(blocks.length).toBe(400)
+    for (const block of blocks) {
+      expect(block.start).toBeGreaterThanOrEqual(0)
+      expect(block.end).toBeGreaterThan(block.start)
+      expect(block.end).toBeLessThanOrEqual(raw.length)
+    }
+  })
+
+  test('unclosed/broken markup never throws and ranges stay in-bounds', () => {
+    const raw = '<p>unclosed <b>bold<p>second <table><tr><td>cell'
+    const blocks = deriveBlocks(raw)
+    for (const block of blocks) {
+      expect(block.start).toBeGreaterThanOrEqual(0)
+      expect(block.end).toBeLessThanOrEqual(raw.length)
+      expect(block.end).toBeGreaterThan(block.start)
+    }
+  })
+
+  test('markup whose visible text is empty yields zero blocks', () => {
+    expect(deriveBlocks('<p>   </p>\n\n<script>only_marker()</script>')).toEqual([])
+  })
+})

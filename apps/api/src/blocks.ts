@@ -56,6 +56,9 @@ function deriveFromHtml(raw: string): SourceBlock[] {
 
   const flush = (end: number, closeStart: number | null) => {
     if (!current) return
+    // a close-tag event can land endIndex one past the final byte; ranges are
+    // absolute offsets into raw — clamp, never exceed
+    end = Math.min(end, raw.length)
     const spec = current.spec
     const tag = current.tag
     const sliceEnd = closeStart ?? end
@@ -281,8 +284,15 @@ function deriveFromText(raw: string): SourceBlock[] {
   return blocks
 }
 
+// Tag-like opens a markup interpretation. When the HTML walker finds zero
+// blocks on an input that still contains markup, the plain-text fallback must
+// NOT split it — it would re-emit tags (including script bodies) as escaped
+// visible text. Zero blocks → the client renders the raw text verbatim.
+const TAG_LIKE = /<[a-zA-Z][a-zA-Z0-9-]*(\s|\/|>)/
+
 export function deriveBlocks(raw: string): SourceBlock[] {
   const htmlBlocks = deriveFromHtml(raw)
   if (htmlBlocks.length > 0) return htmlBlocks
+  if (TAG_LIKE.test(raw)) return []
   return deriveFromText(raw)
 }

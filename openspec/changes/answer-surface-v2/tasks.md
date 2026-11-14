@@ -37,7 +37,7 @@
 
 ## 6. Verification & gates
 
-- [ ] 6.1 vitest fixtures: response with and without `derived[]`; block-split failures; offset drift corpus
+- [x] 6.1 Done, with delta — vitest fixtures landed: (a) response with and without `derived[]` was already pinned at the contract layer (`packages/core/src/consolidate.test.ts`: parse with full derived + rejection of out-of-enum `mathComplexity`, byte-identity; `core.test.ts`: pipeline output validates `SelectResponseSchema`); no new fixture needed. (b) Block-split failures: `apps/api/src/sanitize.test.ts` — empty/whitespace input → `[]`; plain-text over MAX_BLOCKS → exactly 400 with all ranges in-bounds; unclosed markup → no throw, ranges in-bounds; markup whose visible text is empty → `[]` (never a re-emitted script as visible text). These fixtures caught two real contract bugs, fixed in the same slice (see journal). (c) Offset-drift corpus: `apps/app/lib/source-blocks.test.ts` — gapped block layout (blocks do not tile the document); fixed (start,end) corpus agrees with the reference midpoint-then-overlap definition at every point; midpoint rule, end-exclusive boundary, and out-of-range → `-1` all pinned. Delta vs the letter: no component fixtures (repo has no RNTL); the drift corpus pins the view-model, not a mounted screen.
 - [ ] 6.2 Screenshot review against `docs/mocks/2026-11-14-answer-structure/shot.png` and `docs/mocks/2026-11-14-math-figures-sources/shot.png` (documented diff; production never imports mocks)
 - [ ] 6.3 VoiceOver + Dynamic Type 200% device pass (blocked: disk full — owner)
 - [ ] 6.4 Maestro flows for answer surface + source page navigation/scroll (requires owner yes on the `.maestro` anchored-match fix)
