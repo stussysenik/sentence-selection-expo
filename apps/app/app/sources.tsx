@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   ActivityIndicator,
@@ -12,8 +12,10 @@ import {
 import type { SelectResponse } from '@repo/core/contracts'
 import { getRun } from '../lib/api'
 import { useRetrieval } from '../lib/retrieval-context'
-import { colors, typeStyles } from '../lib/tokens'
+import { Masthead } from '../components/masthead'
+import { colors, layout, radii, typeStyles } from '../lib/tokens'
 import { useContentWidth } from '../lib/use-content-width'
+import { Linking } from 'react-native'
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
@@ -21,7 +23,6 @@ function first(value: string | string[] | undefined): string | undefined {
 
 export default function SourcesScreen() {
   const contentWidth = useContentWidth()
-  const router = useRouter()
   const params = useLocalSearchParams<{
     id?: string
     runId?: string
@@ -76,35 +77,22 @@ export default function SourcesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View
-        flex="row"
-        justify="between"
-        items="center"
-        p="4"
-        style={styles.masthead}
-      >
-        {/* <View flex="row" items="center" gap="2">
-          <Text style={styles.mark}>S/S</Text>
-          <Text style={styles.brand}>SOURCE</Text>
-        </View> */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          onPress={() => router.back()}
-        >
-          <Text style={styles.command}>BACK</Text>
-        </Pressable>
-      </View>
+      <Masthead leading="back" />
 
       {source ? (
         <ScrollView contentContainerStyle={[styles.content, contentWidth]}>
-          <Text style={styles.label}>{source.provider ?? 'SOURCE'}</Text>
+          <Text style={styles.label}>Source</Text>
           <Text style={styles.title}>{source.title}</Text>
-          <Text style={styles.url}>{source.url}</Text>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`Open source URL for ${source.title}`}
+            onPress={() => void Linking.openURL(source.url)}
+          >
+            <Text style={styles.url}>{source.url}</Text>
+          </Pressable>
           {hasRange ? (
             <Text style={styles.offset}>
-              OFFSET {start}–{end}
+              Offset {start}–{end}
             </Text>
           ) : null}
           <View style={styles.rule} />
@@ -125,11 +113,11 @@ export default function SourcesScreen() {
       ) : loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="small" color={colors.textPrimary} />
-          <Text style={styles.label}>LOADING SOURCE</Text>
+          <Text style={styles.label}>Loading source</Text>
         </View>
       ) : (
         <View style={styles.loadError}>
-          <Text style={styles.label}>SOURCE</Text>
+          <Text style={styles.label}>Source</Text>
           <Text style={styles.errorTitle}>Couldn&apos;t load source</Text>
           <Text style={styles.errorText}>
             {loadFailed
@@ -141,9 +129,12 @@ export default function SourcesScreen() {
               accessibilityRole="button"
               accessibilityLabel="Retry loading the source"
               onPress={() => setRetryTick((tick) => tick + 1)}
-              style={styles.retry}
+              style={({ pressed }) => [
+                styles.retry,
+                pressed && styles.retryPressed,
+              ]}
             >
-              <Text style={styles.retryLabel}>RETRY</Text>
+              <Text style={styles.retryLabel}>Retry</Text>
             </Pressable>
           ) : null}
         </View>
@@ -154,29 +145,6 @@ export default function SourcesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  masthead: {
-    height: 48,
-    borderBottomWidth: 1,
-    borderColor: colors.borderSubtle,
-  },
-  mark: {
-    borderWidth: 1,
-    borderColor: colors.textPrimary,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    ...typeStyles.code02,
-    color: colors.textPrimary,
-  },
-  brand: {
-    ...typeStyles.label01,
-    color: colors.textPrimary,
-    textTransform: 'uppercase',
-  },
-  command: {
-    ...typeStyles.label01,
-    color: colors.textPrimary,
-    textTransform: 'uppercase',
-  },
   content: {
     paddingVertical: 16,
     width: '100%',
@@ -185,7 +153,6 @@ const styles = StyleSheet.create({
   label: {
     ...typeStyles.label01,
     color: colors.textHelper,
-    textTransform: 'uppercase',
   },
   title: {
     ...typeStyles.heading03,
@@ -195,7 +162,8 @@ const styles = StyleSheet.create({
   url: {
     ...typeStyles.code01,
     marginTop: 8,
-    color: colors.textHelper,
+    color: colors.action,
+    textDecorationLine: 'underline',
   },
   rule: { height: 1, marginVertical: 16, backgroundColor: colors.textPrimary },
   offset: {
@@ -224,15 +192,16 @@ const styles = StyleSheet.create({
   errorText: { ...typeStyles.bodyCompact01, color: colors.textHelper },
   retry: {
     alignSelf: 'flex-start',
-    minHeight: 48,
+    minHeight: layout.control,
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.textPrimary,
-    paddingHorizontal: 16,
+    borderRadius: radii.none,
+    backgroundColor: colors.action,
+    paddingHorizontal: 24,
     marginTop: 4,
   },
+  retryPressed: { backgroundColor: colors.actionPressed },
   retryLabel: {
     ...typeStyles.heading01,
-    color: colors.textPrimary,
+    color: colors.background,
   },
 })

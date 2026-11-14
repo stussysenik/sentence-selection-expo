@@ -68,10 +68,10 @@
 
 ## 7. Source Detail
 
-- [ ] 7.1 Rebuild `sources.tsx` with the 48pt back target, `Source` label, `heading-03` title, underlined Blue 60 URL, and `Offset 168–437` meta
-- [ ] 7.2 Render source text at `body-02` 16/24 with the exact range highlighted Blue 20
-- [ ] 7.3 Add the loading state: 16pt spinner plus `Loading source`
-- [ ] 7.4 Add the error state: 3pt Red 60 rule, `Couldn't load source`, 48pt `Retry`
+- [x] 7.1 Rebuild `sources.tsx` with the 48pt back target, `Source` label, `heading-03` title, underlined Blue 60 URL, and `Offset 168–437` meta
+- [x] 7.2 Render source text at `body-02` 16/24 with the exact range highlighted Blue 20
+- [x] 7.3 Add the loading state: 16pt spinner plus `Loading source`
+- [x] 7.4 Add the error state: 3pt Red 60 rule, `Couldn't load source`, 48pt `Retry`
 - [ ] 7.5 Verify long titles, long URLs, and long source text wrap without clipping
 
 ## 8. Accessibility
@@ -91,8 +91,8 @@
 - [ ] 9.2 Compare screenshots with `docs/mocks/2026-11-13-carbon-system/shot.png`; record intentional deviations
 - [ ] 9.3 Audit every screen against the 16pt gutter, 24pt section gap, 48/64pt rows, 1pt rules, and 0 radius
 - [ ] 9.4 Verify Plex descenders and line heights on iOS and Android at default and 200% text
-- [ ] 9.5 Run `bun run lint`, `bun run typecheck`, and the test suite; resolve all failures
-- [ ] 9.6 Verify the web build still uses its own CSS and does not inherit the native Carbon tokens
+- [x] 9.5 Run `bun run lint`, `bun run typecheck`, and the test suite; resolve all failures
+- [x] 9.6 Verify the web build still uses its own CSS and does not inherit the native Carbon tokens
 - [ ] 9.7 Run the code-review gate: spec compliance, code quality, then domain integrity (`consolidateSelections` text and offsets unchanged)
 - [ ] 9.8 Append the implementation record to `docs/journal.md`; commit the change in reviewable steps
 
