@@ -1,4 +1,4 @@
-import type { Source } from '@repo/core'
+import type { AdapterReport, Source } from '@repo/core'
 import type { Config } from '../config'
 import { createExaAdapter } from './exa'
 import { createMockAdapter } from './mock'
@@ -27,12 +27,30 @@ export function createAdapters(config: Config): SourceAdapter[] {
   })
 }
 
+// One provider's failure must not reject the run; the report keeps who failed.
 export async function searchAll(
   adapters: SourceAdapter[],
   request: SearchRequest,
-): Promise<Source[]> {
-  const groups = await Promise.all(
+): Promise<{ sources: Source[]; adapters: AdapterReport[] }> {
+  const settled = await Promise.allSettled(
     adapters.map((adapter) => adapter.search(request)),
   )
-  return groups.flat()
+  const reports: AdapterReport[] = adapters.map((adapter, index) => {
+    const result = settled[index]
+    if (result?.status === 'fulfilled') {
+      return {
+        name: adapter.name,
+        ok: true,
+        sources: result.value.length,
+        failed: 0,
+      }
+    }
+    return { name: adapter.name, ok: false, sources: 0, failed: 1 }
+  })
+  return {
+    sources: settled.flatMap((result) =>
+      result.status === 'fulfilled' ? result.value : [],
+    ),
+    adapters: reports,
+  }
 }

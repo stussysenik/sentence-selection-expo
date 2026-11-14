@@ -182,7 +182,7 @@ describe('POST /api/select', () => {
     expect(data.results[0]?.rejection?.gate).toBe('G0_NO_CANDIDATES')
   })
 
-  test('returns 503 when the language model fails', async () => {
+  test('language model failure degrades per prompt to G5_RUNTIME with 200, never a run-fatal 503', async () => {
     const config = loadConfig({ PORT: '8787', SOURCE_ADAPTERS: 'mock' })
     const app = createApp({
       config,
@@ -199,11 +199,14 @@ describe('POST /api/select', () => {
     })
 
     const response = await select(app, { query: 'Why is the sky blue?' })
-    expect(response.status).toBe(503)
-    expect((await json<{ error: string }>(response)).error).toBe('llm_unavailable')
+    expect(response.status).toBe(200)
+    const data = await json<TestResponse>(response)
+    expect(data.results.every((r) => r.status === 'rejected')).toBe(true)
+    expect(data.results[0]?.rejection?.gate).toBe('G5_RUNTIME')
+    expect(SelectResponseSchema.safeParse(data).success).toBe(true)
   })
 
-  test('returns 503 when a provider times out', async () => {
+  test('provider timeout degrades to G5_RUNTIME with 200 and a degraded marker', async () => {
     const config = loadConfig({ PORT: '8787', SOURCE_ADAPTERS: 'mock' })
     const app = createApp({
       config,
@@ -222,11 +225,15 @@ describe('POST /api/select', () => {
     })
 
     const response = await select(app, { query: 'Why is the sky blue?' })
-    expect(response.status).toBe(503)
-    expect((await json<{ error: string }>(response)).error).toBe('upstream_timeout')
+    expect(response.status).toBe(200)
+    const data = await json<TestResponse & { meta: Record<string, unknown> }>(
+      response,
+    )
+    expect(data.results[0]?.rejection?.gate).toBe('G5_RUNTIME')
+    expect(data.meta.degraded).toMatchObject({ stage: 'decompose' })
   })
 
-  test('returns 503 when a source adapter fails', async () => {
+  test('a failing source adapter resolves to G0_NO_CANDIDATES with 200 and an adapters report', async () => {
     const config = loadConfig({ PORT: '8787', SOURCE_ADAPTERS: 'mock' })
     const app = createApp({
       config,
@@ -245,10 +252,14 @@ describe('POST /api/select', () => {
     })
 
     const response = await select(app, { query: 'Why is the sky blue?' })
-    expect(response.status).toBe(503)
-    expect((await json<{ error: string }>(response)).error).toBe(
-      'source_unavailable',
+    expect(response.status).toBe(200)
+    const data = await json<TestResponse & { meta: Record<string, unknown> }>(
+      response,
     )
+    expect(data.results[0]?.rejection?.gate).toBe('G0_NO_CANDIDATES')
+    expect(data.meta.adapters).toEqual([
+      { name: 'broken', ok: false, sources: 0, failed: 1 },
+    ])
   })
 
   test('enforces the body limit', async () => {

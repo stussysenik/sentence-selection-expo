@@ -36,7 +36,7 @@ async function fixture() {
     newRequestId: () => 'req-thread-test',
   })
 
-  return { app }
+  return { app, database }
 }
 
 async function json<T>(response: Response): Promise<T> {
@@ -128,9 +128,7 @@ describe('thread persistence', () => {
     const live = await json<{ threads: Array<{ remoteId: string }> }>(
       await app.request('/api/threads'),
     )
-    expect(live.threads.map((thread) => thread.remoteId)).toEqual([
-      'thread-live',
-    ])
+    expect(live.threads.map((thread) => thread.remoteId)).toEqual(['thread-live'])
 
     const all = await json<{ threads: Array<{ remoteId: string }> }>(
       await app.request('/api/threads?includeArchived=1'),
@@ -155,5 +153,84 @@ describe('thread persistence', () => {
       await app.request('/api/threads'),
     )
     expect(threads.threads).toHaveLength(0)
+  })
+})
+
+describe('hardened run semantics', () => {
+  test('replay with matching fingerprint returns the stored run; mismatched fingerprint returns 409', async () => {
+    const { app } = await fixture()
+
+    await app.request('/api/threads', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'thread-1' }),
+    })
+
+    const first = await app.request('/api/select', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        query: 'Why is the sky blue?',
+        strategy: 'lexical_floor',
+        topK: 10,
+        threadId: 'thread-1',
+      }),
+    })
+    expect(first.status).toBe(200)
+
+    const replay = await app.request('/api/select', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        query: 'Why is the sky blue?',
+        strategy: 'lexical_floor',
+        topK: 10,
+        threadId: 'thread-1',
+      }),
+    })
+    expect(replay.status).toBe(200)
+
+    const mismatch = await app.request('/api/select', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        query: 'Why is the sky blue?',
+        strategy: 'lexical_floor',
+        topK: 5,
+        threadId: 'thread-1',
+      }),
+    })
+    expect(mismatch.status).toBe(409)
+  })
+
+  test('persist failure returns 200 with meta.persisted=false and keeps the selection', async () => {
+    const { app, database } = await fixture()
+
+    await app.request('/api/threads', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'thread-1' }),
+    })
+    await database.client.execute('DROP TABLE runs')
+
+    const selected = await app.request('/api/select', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        query: 'Why is the sky blue?',
+        threadId: 'thread-1',
+      }),
+    })
+    expect(selected.status).toBe(200)
+    const data = await json<{
+      results: Array<{ status: string }>
+      meta: {
+        persisted?: boolean
+        degraded?: { stage: string }
+      }
+    }>(selected)
+    expect(data.results[0]?.status).toBe('selected')
+    expect(data.meta.persisted).toBe(false)
+    expect(data.meta.degraded).toMatchObject({ stage: 'persist' })
   })
 })

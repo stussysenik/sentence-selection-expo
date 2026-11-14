@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, fonts } from '../../lib/tokens'
+import { allocateToastId } from '../../lib/toast-id'
 
 export type ToastTone = 'success' | 'error'
 
@@ -33,18 +34,17 @@ const AUTO_DISMISS_MS = 4000
 
 export function ToastProvider({ children }: PropsWithChildren) {
   const [queue, setQueue] = useState<QueuedToast[]>([])
-  const [nextId, setNextId] = useState(1)
   const visible = queue[0] ?? null
 
   const show = useCallback(
     (options: ToastOptions) => {
-      setQueue((current) => [...current, { ...options, id: nextId }])
-      setNextId((value) => value + 1)
+      const id = allocateToastId()
+      setQueue((current) => [...current, { ...options, id }])
       AccessibilityInfo.announceForAccessibility(
         options.subtitle ? `${options.title}. ${options.subtitle}` : options.title,
       )
     },
-    [nextId],
+    [],
   )
 
   useEffect(() => {

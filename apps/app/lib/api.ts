@@ -3,7 +3,7 @@ import { Platform } from 'react-native'
 import { z } from 'zod'
 import { SelectResponseSchema, type SelectResponse } from '@repo/core/contracts'
 import type { StrategyName } from '@repo/core/types'
-import { newRequestId, requestJson, type RetryInfo } from './http'
+import { newRequestId, requestJson, RETRY_POLICY, type RetryInfo } from './http'
 
 function defaultBaseUrl(): string {
   if (Platform.OS === 'web') return 'http://localhost:8787'
@@ -91,9 +91,9 @@ export async function select(options: SelectOptions): Promise<SelectResponse> {
       ...(options.threadId ? { threadId: options.threadId } : {}),
     },
     signal: options.signal,
-    timeoutMs: 120_000,
-    retries: 2,
-    budgetMs: 120_000,
+    timeoutMs: RETRY_POLICY.budgetMs,
+    retries: RETRY_POLICY.maxAttempts - 1,
+    budgetMs: RETRY_POLICY.budgetMs,
     ...(options.onAttempt ? { onAttempt: options.onAttempt } : {}),
     ...(options.onRetry ? { onRetry: options.onRetry } : {}),
   })

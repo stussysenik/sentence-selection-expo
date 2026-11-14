@@ -1,4 +1,4 @@
-export type DecompositionMode = 'llm' | 'heuristic' | 'fallback' | 'single'
+export type DecompositionMode = 'llm' | 'heuristic' | 'fallback'
 
 export type StrategyName = 'none' | 'lexical_floor' | 'top_k_lexical'
 
@@ -63,6 +63,48 @@ export type GateCode =
   | 'G2_MEMBERSHIP'
   | 'G3_UNIQUENESS'
   | 'G4_GROUNDING'
+  | 'G5_RUNTIME'
+
+export type AdapterReport = {
+  name: string
+  ok: boolean
+  sources: number
+  failed: number
+}
+
+export type LinkStatus =
+  | 'ok'
+  | 'disabled'
+  | 'skipped'
+  | 'unreadable'
+  | 'timeout'
+  | 'too_large'
+  | 'bad_content_type'
+
+export type LinkOutcome = {
+  url: string
+  status: LinkStatus
+  reason?: string
+}
+
+export type DegradedNote = {
+  stage: 'decompose' | 'select' | 'search' | 'persist'
+  reason: string
+}
+
+export type RunSummary = {
+  requestId: string
+  durationMs: number
+  decomposedBy: DecompositionMode
+  degraded?: DegradedNote
+  adapters: AdapterReport[]
+  candidates: number
+  selected: number
+  rejected: number
+  links: Array<{ status: LinkStatus }>
+  persisted?: boolean
+  rejectionSinkDrops: number
+}
 
 export type PublicRejection = {
   gate: GateCode

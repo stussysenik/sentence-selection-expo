@@ -134,14 +134,16 @@ export default function SourcesScreen() {
               ? 'The saved run could not be read back. Check the connection, then retry.'
               : 'This source is not available in the current run.'}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Retry loading the source"
-            onPress={() => setRetryTick((tick) => tick + 1)}
-            style={styles.retry}
-          >
-            <Text style={styles.retryLabel}>RETRY</Text>
-          </Pressable>
+          {runId ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading the source"
+              onPress={() => setRetryTick((tick) => tick + 1)}
+              style={styles.retry}
+            >
+              <Text style={styles.retryLabel}>RETRY</Text>
+            </Pressable>
+          ) : null}
         </View>
       )}
     </SafeAreaView>

@@ -8,9 +8,11 @@ import {
   InvalidSourceIdError,
   SelectRequestSchema,
   SourceIdCollisionError,
+  normalizeStrategy,
   runSelection,
 } from '@repo/core'
-import type { RejectionLog, SelectResponse } from '@repo/core'
+import type { RejectionLog, RunSummary, SelectResponse } from '@repo/core'
+import type { StrategyName } from '@repo/core'
 import { searchAll } from './adapters'
 import type { SourceAdapter } from './adapters'
 import type { Config } from './config'
@@ -21,6 +23,7 @@ import { createThreadRoutes } from './threads'
 import { ProviderError } from './llm'
 import type { Llm } from './llm'
 import { SourceProviderError } from './adapters/types'
+import { resolveLinks } from './links'
 
 const MAX_BODY_BYTES = 64 * 1024
 
@@ -37,6 +40,15 @@ export type AppDeps = {
   storage?: string
   now?: () => number
   newRequestId?: () => string
+}
+
+function fingerprintOf(
+  query: string,
+  strategy: StrategyName | undefined,
+  topK: number | undefined,
+): string {
+  const normalized = normalizeStrategy(strategy, topK)
+  return JSON.stringify([query, normalized.name, normalized.topK])
 }
 
 function errorMessage(error: unknown): string {
@@ -181,17 +193,32 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
 
     const input = parsed.data
     const runId = input.requestId ?? requestId
-    const fingerprint = JSON.stringify([
-      input.query,
-      input.threadId ?? null,
-      input.strategy ?? null,
-      input.topK ?? null,
-    ])
+    const fingerprint = fingerprintOf(input.query, input.strategy, input.topK)
 
     try {
       if (deps.db) {
-        const stored = await getRun(deps.db, runId)
-        if (stored) return c.json(stored)
+        try {
+          const stored = await getRun(deps.db, runId)
+          if (stored) {
+            const storedFingerprint = fingerprintOf(
+              stored.query,
+              stored.meta.strategy,
+              stored.meta.topK,
+            )
+            if (storedFingerprint === fingerprint) return c.json(stored)
+            return jsonError(c, 409, { error: 'idempotency_conflict' })
+          }
+        } catch (error) {
+          // A broken read must not hide a fresh selection; saveRun reports persist later.
+          console.error(
+            JSON.stringify({
+              level: 'error',
+              msg: 'stored_run_lookup_failed',
+              requestId: runId,
+              error: errorMessage(error),
+            }),
+          )
+        }
       }
 
       const existing = inflight.get(runId)
@@ -203,6 +230,31 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
       }
 
       const promise = (async () => {
+        let linkOutcomes: Awaited<ReturnType<typeof resolveLinks>>['outcomes'] = []
+        let linkSources: Awaited<ReturnType<typeof resolveLinks>>['sources'] = []
+        try {
+          const resolved = await resolveLinks(input.query, {
+            enabled: deps.config.LINK_FETCH_ENABLED,
+            timeoutMs: deps.config.LINK_TIMEOUT_MS,
+            maxBytes: deps.config.LINK_MAX_BYTES,
+          })
+          linkOutcomes = resolved.outcomes
+          linkSources = resolved.sources
+        } catch (error) {
+          console.error(
+            JSON.stringify({
+              level: 'error',
+              msg: 'link_stage_failed',
+              requestId: runId,
+              error: errorMessage(error),
+            }),
+          )
+          // No per-link outcomes available on internal error; proceed with an
+          // empty list rather than inventing one. Logged above.
+          linkOutcomes = []
+        }
+
+        let summary: RunSummary | undefined
         const response = await runSelection({
           requestId: runId,
           query: input.query,
@@ -214,9 +266,42 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
           signal: c.req.raw.signal,
           now,
           onRejection: (record) => deps.rejectionLog.append(record),
+          onRunSummary: (record) => {
+            summary = record
+          },
+          metaExtras: { links: linkOutcomes },
+          extraSources: linkSources,
         })
+
         if (deps.db && input.threadId) {
-          await saveRun(deps.db, input.threadId, response, now())
+          response.meta.persisted = true
+          try {
+            await saveRun(deps.db, input.threadId, response, now())
+            console.log(
+              '[run_summary]',
+              JSON.stringify({ ...summary, persisted: true }),
+            )
+          } catch (error) {
+            response.meta.persisted = false
+            response.meta.degraded = response.meta.degraded ?? {
+              stage: 'persist',
+              reason: errorMessage(error).slice(0, 200),
+            }
+            console.error(
+              JSON.stringify({
+                level: 'error',
+                msg: 'persist_failed',
+                requestId: runId,
+                error: errorMessage(error),
+              }),
+            )
+            console.log(
+              '[run_summary]',
+              JSON.stringify({ ...summary, persisted: false }),
+            )
+          }
+        } else {
+          console.log('[run_summary]', JSON.stringify({ ...summary }))
         }
         return response
       })()

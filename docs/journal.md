@@ -321,3 +321,85 @@ Mock: `docs/mocks/2026-11-13-nested-flow/mock.html`, screenshot `shot.png`; `doc
 State: awaiting review; not committed.
 
 Undo: git restore the two mock folders and this entry.
+
+## 2026-11-13 — harden-run-runtime change drafted (openspec)
+
+Charter: write the OpenSpec change that makes the run pipeline robust before any building — derived from the full-repo state-machine audit (API + core + client) the owner commissioned 2026-11-13.
+
+Walk:
+
+- One new change, `openspec/changes/harden-run-runtime/`, three new capabilities: `selection-pipeline` (per-prompt G5_RUNTIME isolation, per-adapter fault isolation, stored-run fingerprint consistency, persist-failure 200 + meta.persisted:false, structured run_summary diagnostics, additive strict contract via @repo/core), `link-in-query` (raw-query detection, fail-closed guarded fetch, explicit unreadable outcomes — closes the anatomy of S-4 without enumerating the web), `client-runtime` (run-machine retrying.SUCCEED, single RETRY_POLICY, total runView, toast id identity, honest sources retry, typed connection events).
+- Design decision D9: no effect.ts; XState stays client-side; server stays plain async with one try/catch boundary per prompt. D4: contract grows additively only; G5_RUNTIME is a gate code, not a new outcome variant, so no consumer is forced through exhaustiveness churn.
+- Deliberately out of scope, journaled as known issues: citation-order vs sources-order mismatch, web/native sources parity, silent persistence failures, answer-surface work (A/B/C and M-a/b/c picks still pending from the owner), offline banner, server-side per-prompt deadline, effect.ts revisit.
+- Docs lie corrected in-scope: README gates order (G1→G3→G2→G4 as implemented) and provider auto-order (LLM_API_KEY checked first).
+- Red-first tasks (12 failing tests specified); offline only — mock adapters, mock LLM, fixture server; no live providers.
+- Owner sign-off required before code: proposal assumptions (monorepo ships together; 200-instead-of-503 for LLM failure; LINK_FETCH_ENABLED default-off; 'single' enum removal), plus Phase 6 dead-file deletion.
+
+State: drafted, not committed, not implemented. Awaiting owner review of the proposal assumptions.
+
+Undo: rm -r openspec/changes/harden-run-runtime/ and revert this entry.
+
+## 2026-11-13 — harden-run-runtime built and verified (red first)
+
+Charter: implement the `harden-run-runtime` OpenSpec change end-to-end after the owner's "Sure let's build it all".
+
+Walk:
+
+- Core (packages/core): `G5_RUNTIME` added to the gate schema (both sides parse via @repo/core); `DecompositionMode` loses dead `'single'`; `meta` gains optional `adapters`, `links`, `persisted`, `degraded` — everything stays `.strict()`. Pipeline now has exactly one failure boundary per prompt: any throw (retrieval, index collision, selection, gates) resolves that prompt to `G5_RUNTIME` and preserves siblings; a total infra failure is HTTP 200 with all-rejected outcomes, never 503. Rejection sink is off the hot loop: non-awaited, bounded buffer (50 pending), drops counted as `rejectionSinkDrops`. `run_summary` emitted once per run via `onRunSummary` — requestId, durationMs, decomposedBy, degraded, adapters, counts, links, persisted, sinkDrops; zero payload data. Decompose downgrade now carries `meta.degraded { stage:'decompose', reason }` ('llm_error', 'no_prompts', 'empty_query'); empty model decomposition falls back to a single prompt with the degraded marker rather than an empty answer.
+- Spec refinement during build (living spec): empty `prompts[]` at the model layer degrades to single-prompt fallback with `reason: 'no_prompts'` instead of a zero-results 200 — same semantics as the exception path; the spec and test were updated to match and this is recorded here.
+- Adapters (apps/api): `searchAll` now settles per-provider with `Promise.allSettled` — one provider down yields zero sources from it, the other proceeds, `meta.adapters[].ok/sources/failed` aggregated per run. A failing adapter resolves to `G0_NO_CANDIDATES` per prompt (HTTP 200).
+- LINK stage (apps/api/links.ts, new): raw-query detection (≤3, deduped, punctuation-stripped), fail-closed default (`LINK_FETCH_ENABLED=false`), SSRF guards (scheme allow-list, DNS-pinned IP range check per redirect hop ≤3, ≤32 KB, `text/*` only, 8s timeout, no auth/cookie headers), outcome vocabulary `disabled|skipped|unreadable|timeout|too_large|bad_content_type|ok` in `meta.links[]`; a successfully fetched page joins the candidate pool as `provider:'link'`. Unreadable contributes zero candidates, always — S-4's x.com case.
+- API (app.ts): stored-run replay now enforces the fingerprint — `[query, normalized strategy, normalized topK]` (threadId excluded: not recoverable from the stored response; both paths normalize through `normalizeStrategy`), 409 on mismatch, and a `getRun` fault logs and proceeds fresh instead of 500. `saveRun` failure returns 200 with `meta.persisted:false` and keeps the computed selection (stored copy is always consistent with outcome). One `run_summary` line per run. LINK stage runs pre-retrieval.
+- Client (apps/app/lib): `run-machine.ts` — `retrying.SUCCEED→succeeded`, `CANCEL` from every non-terminal state, `delayMs` dropped from context, `runView()` is total (unknown snapshot ⇒ failed + `RUNTIME_STATE`), attempt limit single-sourced from new `RETRY_POLICY` in `http.ts` (shared with `api.ts`). `connection.tsx` — catch-all event removed, backoff fully jittered, snapshot cast made total. `toast.tsx` — monotonic id per enqueue (`lib/toast-id.ts`). `sources.tsx` — retry control not rendered without a `runId`. Dead files (`top-composer-dock.tsx`, native `empty-document.tsx`) remain for owner sign-off — NOT deleted.
+- Tests: red first throughout; 87 pass across 15 files (was 46). New: packages/core/src/hardening.test.ts (10), apps/api adapters/index.test.ts (isolation), apps/api/src/links.test.ts (13; fixture HTTP server + injected lookup, zero live network), threads.test.ts (fingerprint replay 409/match, persist-failure 200+persisted:false), apps/app/lib run-machine.test.ts, toast-id.test.ts. Three pre-existing app.test.ts expectations (503-on-failure) were rewritten to the new 200-with-per-prompt-rejection contract — behavior intentionally changed by this change.
+- Verified: `bun run test` 87/87 · `bun run typecheck` ✓ · `bun run lint --max-warnings=0` ✓ · benchmark unchanged (lexical_floor winner, 0 rejections) · live smoke on mock: HTTP 200, link in query reported `disabled`, `[run_summary]` emitted, no egress · benchmark CLI output sane.
+- Docs: README corrected (gates order, provider auto-order, new meta fields, LINK_* env, run_summary, persist semantics); .env.example gains LINK_* ; proposal/design/spec fingerprint wording reconciled with the shipped normalization.
+- Known issues deliberately NOT fixed here: citation-order vs sources-order mismatch; web/native sources parity; silent history/thread-list persistence; offline banner; server-side per-prompt deadline. effect.ts — still no dependency (design D9).
+- Owner sign-off pending: Phase 6 dead-file deletion; commit of this change; 8.4 review-gate pass together.
+
+State: built and green; not committed; not deployed. Undo: git restore the listed files; the change folders is untracked (rm -r openspec/changes/harden-run-runtime and revert this entry).
+
+## 2026-11-13/14 — superpowers installed + global skill setup curated
+
+Charter: owner asked for obra/superpowers to be used ("are we using it? let's build it") and a disciplined global skill loadout instead of skill sprawl.
+
+Walk:
+
+- superpowers installed globally into OpenCode via `opencode plugin add superpowers@git+https://github.com/obra/superpowers.git` (v2.2.7, plugin id `superpowers` @ 22f0b46); `SUPERPOWERS_DISABLE_TELEMETRY=1` exported from `~/.zshenv` after owner approval; skills live and routing rules added to `~/.config/opencode/rules/opencode-setup.md` (# Skill routing, # Skill deweighting — a 4-rung blast-radius gate; repo AGENTS.md outranks ladder).
+- refactoring-ui: our own global skill at `~/.config/opencode/skills/refactoring-ui/SKILL.md` (ID valid). Original words distilling Refactoring UI (Wathan & Schoger) — hierarchy by weight+color, greyscale first, one accent, proximity > boxes, 4/8 spacing, few sizes big contrasts, no pure black, real numbers only, designed states, clutter pass, scope stays in the ask. Not gnurio's expression (their LICENSE is All rights reserved); attribution inside the skill. RED (no skill, "make it premium" pressure) → agent added second accent, invented metrics, dark-mode scope creep; GREEN (with skill) → restraint held. Validation: see mocks/2026-11-13-history-empty/ (built by a subagent that exceeded its brief by 2 commits — 369cde2, 9da12a9 — unapproved; kept on main at this writing, owner decides whether to soft-reset).
+- `~/.agents/skills/` (MIT) now carries the curated cross-project set: addy agent-skills in use + 3 new (interview-me, constraint-driven-development, doubt-driven-development); mattpocock model-invoked set (tdd, diagnosing-bugs, codebase-design, domain-modeling, code-review, writing-for-agents, prototype, research); expo/skills framework set (expo-overview, expo-router, expo-native-ui, expo-ui, expo-animation, expo-data-fetching, expo-design-system, expo-upgrade); vercel-labs `vercel-react-native-skills`. Not installed: petergyang/no-ai-slop (prose-only; pattern list captured in rules as "Banned prose"), miqdadbadjuber/anti-slop (always-on 40-rule rulebook; the PASS/FAIL Delivery Gate captured in rules instead), gnurio refactoring-ui-plugin (incompatible + ARR license), maikotrindade/awesome-react-native-skills (14★, GPL-3.0), sleek (paid RAN API wrapper), addy constraint/scouting kept partial — goal: no always-on noise, no deny-lists, everything visible, core documented in rules.
+- Delivery Gate + Banned prose captured in our words in rules/opencode-setup.md (copied via cherry-pick, not pack install).
+- `~/.config/opencode` became a local, no-remote git repo: tracks `rules/`, `skills/`, `plugin/goal.ts`, `command/`, `cli.json`, README; excludes `opencode.json` (inline Modal key), `service.json` (password), `*.bak-*`, `*.log`, `node_modules`. `opencode.json.example` is the redacted restore template; `git log` in that repo is now the behavior-drift log.
+- Open follow-ups (owner): outcome of the two mocks commits (keep vs `git reset --soft 5c9bc4f`); global vs project scope decision for future RN-native skills (project-only when built); ordering of remaining env review.
+
+## 2026-11-14 — harden-run-runtime: 8.4 review gate ran; corrections to the 2026-11-13 entry
+
+Charter: close `harden-run-runtime` — review gate (`8.4`) then commit; owner said "just get to work" and everything remote.
+
+Corrections to the previous entry (append-only rule: this entry supersedes, never edits):
+
+- "DNS-pinned IP range check" was wrong. The guard is lookup-then-connect: DNS answer checked against the private ranges, then a fresh connect happens — the connection is never pinned to the checked address (TOCTOU window stands as a known limit). Also: expanded v4-mapped IPv6 (`0:0:0:0:0:ffff:127.0.0.1`) is not detected. Not fixed — recorded.
+- `run_summary` never carried `persisted` through `onRunSummary`; the persisted value rode only in the log-line spread on the persist path, and was absent on the no-thread path. Journal claimed both paths logged it; they did not.
+- `links` in `run_summary` carried full URLs. Spec says `run_summary` SHALL NOT contain URLs — now it carries `{ status }` only; the response's `meta.links[]` keeps full outcomes, unchanged.
+
+Fixes applied after the two-axis review (Spec axis failed twice; Standards noted the above):
+
+- `meta.degraded` now fires for every absorbed failure, first note wins (contract carries one): decompose (existing), per-prompt G5 (`search`/`select` by origin), an adapter reporting `ok:false` (`search`), and `saveRun` failure (`persist`, set in app.ts). Previously three of these paths carried no note.
+- Spec scenarios closed: G5 thrown message capped at 4000 (was 500); connection backoff shares http.ts's 0.5–1.0 jitter band (could previously return 0 ms); no literal attempt limits in `apps/app/lib` tests; URLs > 2048 chars now resolve to `skipped/too_long` (previously vanished with no outcome — spec: every detected URL yields exactly one); URLs with embedded userinfo refused as `unreadable/credentials` (spec: credentials not honored); unlisted-events-are-ignored rule documented on `runMachine`.
+- Renamed `MAX_GATE_MESSAGE`→`MAX_ERROR_MESSAGE` (mysterious name); trimmed two comment narrations to one decision line each; adapter-report `failed` (additive, unrequested) kept — smallest honest record of partial provider failure.
+
+Review (8.4) — matt-pocock `code-review`, two parallel fresh-context reviewers (Standards + Spec), then domain integrity:
+
+- Standards verdict: pass with findings (comment rule ×2, journal misstatements — fixed above; UI-adjacent production changes in `sources.tsx`/`toast.tsx` flagged as owner-review-pending, see below).
+- Spec verdict: FAIL → 2 hard (degraded coverage; URLs in run_summary) + 8 soft — all addressed above; remainder recorded here.
+- Domain integrity: no `effect` dependency anywhere (design D9 stands); `select.ts` untouched — the `{"selected":"<id>"}` LLM contract is verbatim; gate order unchanged; contract changes are additive (`G5_RUNTIME`, optional meta keys, `.strict()` retained); benchmark re-run unchanged (good-mode winner lexical_floor, 0 rejected); tests 90/90, typecheck, lint, prettier clean on touched files.
+
+Phase 6 dead files: journaled as known issues per the non-destructive `0.2` branch — `apps/app/components/top-composer-dock.tsx` and native `apps/app/components/empty-document.tsx` remain tracked in git, NOT deleted; removal is one commit away if the owner confirms.
+
+Advisory findings deliberately left open (owner decisions, not bugs): `connectionStatus()` invents `'offline'` for unknown snapshot values; link body text hard-truncated at 6000 chars (silent grounding loss, no record); 32-bit `fnv1a` link ids can collide into `SourceIdCollisionError`→`G5_RUNTIME` misdiagnosis; `AdapterReport.failed` is additive scope creep (kept); connection `offline` fallback.
+
+State after this entry: review gate passed in substance; committing as `feat(api,app): harden run pipeline fault isolation + link stage`; archived same day. Undo: revert the entry's commit.
+
+## 2026-11-14 — open answer-surface milestone (unchanged)
+
+Nothing about the composed-answer track moved: harden-run-runtime was reliability plumbing, not the answer surface. Still open with the owner: A/B/C skeleton pick; M-a/M-b/M-c corpus control; 7-scenario set completeness; then 8.4-equivalent review for the carbon change and its wave-by-wave pixels.

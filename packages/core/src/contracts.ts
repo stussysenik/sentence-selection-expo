@@ -36,7 +36,40 @@ export const GateCodeSchema = z.enum([
   'G2_MEMBERSHIP',
   'G3_UNIQUENESS',
   'G4_GROUNDING',
+  'G5_RUNTIME',
 ])
+
+const AdapterReportSchema = z
+  .object({
+    name: z.string().min(1),
+    ok: z.boolean(),
+    sources: z.number().int().nonnegative(),
+    failed: z.number().int().nonnegative(),
+  })
+  .strict()
+
+const LinkOutcomeSchema = z
+  .object({
+    url: z.string().min(1),
+    status: z.enum([
+      'ok',
+      'disabled',
+      'skipped',
+      'unreadable',
+      'timeout',
+      'too_large',
+      'bad_content_type',
+    ]),
+    reason: z.string().max(200).optional(),
+  })
+  .strict()
+
+const DegradedNoteSchema = z
+  .object({
+    stage: z.enum(['decompose', 'select', 'search', 'persist']),
+    reason: z.string().min(1).max(200),
+  })
+  .strict()
 
 export const PublicRejectionSchema = z
   .object({
@@ -90,13 +123,17 @@ export const SelectResponseSchema = z
     meta: z
       .object({
         provider: z.string(),
-        decomposedBy: z.enum(['llm', 'heuristic', 'fallback', 'single']),
+        decomposedBy: z.enum(['llm', 'heuristic', 'fallback']),
         strategy: StrategyNameSchema,
         topK: z.number().int().positive(),
         candidates: z.number().int().nonnegative(),
         selected: z.number().int().nonnegative(),
         rejected: z.number().int().nonnegative(),
         durationMs: z.number().int().nonnegative(),
+        persisted: z.boolean().optional(),
+        adapters: z.array(AdapterReportSchema).optional(),
+        links: z.array(LinkOutcomeSchema).optional(),
+        degraded: DegradedNoteSchema.optional(),
       })
       .strict(),
   })

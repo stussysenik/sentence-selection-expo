@@ -1,4 +1,5 @@
 import { assign, setup } from 'xstate'
+import { RETRY_POLICY } from './http'
 
 export type RunStatus =
   'idle' | 'requesting' | 'retrying' | 'succeeded' | 'failed' | 'cancelled'
@@ -7,19 +8,13 @@ export type RunContext = {
   readonly requestId: string | null
   readonly attempt: number
   readonly maxAttempts: number
-  readonly delayMs: number
   readonly error: string | null
 }
 
 export type RunEvent =
   | { type: 'START'; requestId: string }
   | { type: 'ATTEMPT'; attempt: number; maxAttempts: number }
-  | {
-      type: 'RETRY'
-      attempt: number
-      maxAttempts: number
-      delayMs: number
-    }
+  | { type: 'RETRY'; attempt: number; maxAttempts: number }
   | { type: 'SUCCEED' }
   | { type: 'FAIL'; error: string }
   | { type: 'CANCEL' }
@@ -30,8 +25,7 @@ export const initialRunView: RunViewState = {
   status: 'idle',
   requestId: null,
   attempt: 0,
-  maxAttempts: 3,
-  delayMs: 0,
+  maxAttempts: RETRY_POLICY.maxAttempts,
   error: null,
 }
 
@@ -41,30 +35,28 @@ export const runMachine = setup({
     events: {} as RunEvent,
   },
   actions: {
+    // One policy: RETRY_POLICY in http.ts owns the attempt count.
     begin: assign({
       requestId: ({ event }) => (event.type === 'START' ? event.requestId : null),
       attempt: 0,
-      maxAttempts: 3,
-      delayMs: 0,
+      maxAttempts: RETRY_POLICY.maxAttempts,
       error: null,
     }),
     attempt: assign({
       attempt: ({ event }) => (event.type === 'ATTEMPT' ? event.attempt : 0),
       maxAttempts: ({ event }) =>
-        event.type === 'ATTEMPT' ? event.maxAttempts : 3,
-      delayMs: 0,
+        event.type === 'ATTEMPT' ? event.maxAttempts : RETRY_POLICY.maxAttempts,
       error: null,
     }),
     retry: assign({
       attempt: ({ event }) => (event.type === 'RETRY' ? event.attempt : 0),
-      maxAttempts: ({ event }) => (event.type === 'RETRY' ? event.maxAttempts : 3),
-      delayMs: ({ event }) => (event.type === 'RETRY' ? event.delayMs : 0),
+      maxAttempts: ({ event }) =>
+        event.type === 'RETRY' ? event.maxAttempts : RETRY_POLICY.maxAttempts,
     }),
     fail: assign({
       error: ({ event }) => (event.type === 'FAIL' ? event.error : 'Unknown'),
-      delayMs: 0,
     }),
-    clearError: assign({ error: null, delayMs: 0 }),
+    clearError: assign({ error: null }),
   },
 }).createMachine({
   id: 'retrievalRun',
@@ -72,14 +64,15 @@ export const runMachine = setup({
   context: {
     requestId: null,
     attempt: 0,
-    maxAttempts: 3,
-    delayMs: 0,
+    maxAttempts: RETRY_POLICY.maxAttempts,
     error: null,
   },
   states: {
+    // Per-state maps only; unlisted events are ignored (XState default).
     idle: {
       on: {
         START: { target: 'requesting', actions: 'begin' },
+        CANCEL: { target: 'cancelled', actions: 'clearError' },
       },
     },
     requesting: {
@@ -94,6 +87,8 @@ export const runMachine = setup({
     retrying: {
       on: {
         ATTEMPT: { target: 'requesting', actions: 'attempt' },
+        // A SUCCEED without an intervening ATTEMPT is still success.
+        SUCCEED: { target: 'succeeded', actions: 'clearError' },
         FAIL: { target: 'failed', actions: 'fail' },
         CANCEL: { target: 'cancelled', actions: 'clearError' },
       },
@@ -117,13 +112,30 @@ export const runMachine = setup({
   },
 })
 
+const RUN_STATUSES: readonly RunStatus[] = [
+  'idle',
+  'requesting',
+  'retrying',
+  'succeeded',
+  'failed',
+  'cancelled',
+]
+
 export function runView(status: string, context: RunContext): RunViewState {
+  if ((RUN_STATUSES as readonly string[]).includes(status)) {
+    return {
+      status: status as RunStatus,
+      requestId: context.requestId,
+      attempt: context.attempt,
+      maxAttempts: context.maxAttempts,
+      error: context.error,
+    }
+  }
   return {
-    status: status as RunStatus,
+    status: 'failed',
     requestId: context.requestId,
     attempt: context.attempt,
     maxAttempts: context.maxAttempts,
-    delayMs: context.delayMs,
-    error: context.error,
+    error: 'RUNTIME_STATE',
   }
 }

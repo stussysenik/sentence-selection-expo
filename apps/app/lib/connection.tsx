@@ -25,8 +25,23 @@ type ConnectionMachineContext = {
   lastCheckAt: number | null
 }
 
+// xstate.error carries the invoke failure; no catch-all event surface.
 type ConnectionEvent =
-  { type: 'CHECK' } | { type: 'OFFLINE' } | { type: string; error?: unknown }
+  | { type: 'CHECK' }
+  | { type: 'OFFLINE' }
+  | { type: 'xstate.error'; error?: unknown }
+
+const CONNECTION_STATUSES: readonly ConnectionStatus[] = [
+  'checking',
+  'online',
+  'offline',
+]
+
+function connectionStatus(value: unknown): ConnectionStatus {
+  return (CONNECTION_STATUSES as readonly unknown[]).includes(value)
+    ? (value as ConnectionStatus)
+    : 'offline'
+}
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Health check failed.'
@@ -46,7 +61,10 @@ const connectionMachine = setup({
   },
   delays: {
     backoff: ({ context }) =>
-      Math.min(30_000, 1_000 * 2 ** Math.min(context.failures, 5)),
+      Math.round(
+        Math.min(30_000, 1_000 * 2 ** Math.min(context.failures, 5)) *
+          (0.5 + Math.random() * 0.5),
+      ),
   },
   actions: {
     online: assign({
@@ -110,7 +128,7 @@ export function ApiConnectionProvider({ children }: PropsWithChildren) {
 
   const value = useMemo<ConnectionContextValue>(
     () => ({
-      status: snapshot.value as ConnectionStatus,
+      status: connectionStatus(snapshot.value),
       failures: snapshot.context.failures,
       error: snapshot.context.error,
       retry,

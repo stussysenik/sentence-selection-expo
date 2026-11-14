@@ -1,4 +1,4 @@
-import type { Complete, DecompositionMode } from './types'
+import type { Complete, DecompositionMode, DegradedNote } from './types'
 
 const MAX_PROMPTS = 5
 
@@ -10,6 +10,18 @@ Do not answer the question. Do not add commentary.`
 export type Decomposition = {
   prompts: string[]
   mode: DecompositionMode
+  degraded?: DegradedNote
+}
+
+function errorReason(error: unknown): string {
+  if (
+    error instanceof Error &&
+    error.name &&
+    error.name !== 'Error'
+  ) {
+    return error.name
+  }
+  return 'llm_error'
 }
 
 export function parsePrompts(raw: string): string[] {
@@ -52,7 +64,12 @@ export async function decompose(
   signal?: AbortSignal,
 ): Promise<Decomposition> {
   const clean = prompt.replace(/\s+/g, ' ').trim()
-  if (!clean) return { prompts: [], mode: 'fallback' }
+  if (!clean)
+    return {
+      prompts: [],
+      mode: 'fallback',
+      degraded: { stage: 'decompose', reason: 'empty_query' },
+    }
 
   if (complete) {
     try {
@@ -64,10 +81,19 @@ export async function decompose(
       })
       const prompts = parsePrompts(raw)
       if (prompts.length > 0) return { prompts, mode: 'llm' }
+      return {
+        prompts: [clean],
+        mode: 'fallback',
+        degraded: { stage: 'decompose', reason: 'no_prompts' },
+      }
     } catch (error) {
       if (signal?.aborted) throw error
+      return {
+        prompts: [clean],
+        mode: 'fallback',
+        degraded: { stage: 'decompose', reason: errorReason(error) },
+      }
     }
-    return { prompts: [clean], mode: 'fallback' }
   }
 
   return { prompts: heuristicPrompts(clean), mode: 'heuristic' }

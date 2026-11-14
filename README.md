@@ -22,7 +22,7 @@ bun install
 bun run dev
 ```
 
-Copy `.env.example` to `.env.local` and fill the keys you have. The API listens on `http://localhost:8787`. `LLM_PROVIDER=auto` uses `GROQ_API_KEY`, then `NVIDIA_NIM_API_KEY`; without a key it uses a deterministic mock provider. `SOURCE_ADAPTERS=exa,tavily` turns on live retrieval. `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` switch storage from the local libSQL file to Turso; migrations run at startup.
+Copy `.env.example` to `.env.local` and fill the keys you have. The API listens on `http://localhost:8787`. `LLM_PROVIDER=auto` checks `LLM_API_KEY`, then `GROQ_API_KEY`, then `NVIDIA_NIM_API_KEY`, then `GEMINI_API_KEY`; without a key it uses a deterministic mock provider. `SOURCE_ADAPTERS=exa,tavily` turns on live retrieval. `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` switch storage from the local libSQL file to Turso; migrations run at startup. Links inside the query are only fetched when `LINK_FETCH_ENABLED=true` (default false); either way they appear in `meta.links[]` with an explicit status.
 
 Start the web app in a second terminal:
 
@@ -100,11 +100,14 @@ Candidate selection:
 | `G0_NO_CANDIDATES` | Retrieval returned no candidates                |
 | `G1_PARSE`         | Output is not JSON                              |
 | `G1_SHAPE`         | Output is not exactly `{"selected":"<id>"}`     |
-| `G2_MEMBERSHIP`    | Selected ID is not in the candidate set         |
 | `G3_UNIQUENESS`    | Candidate IDs are not unique                    |
+| `G2_MEMBERSHIP`    | Selected ID is not in the candidate set         |
 | `G4_GROUNDING`     | Sentence shares no content term with the prompt |
+| `G5_RUNTIME`       | Infrastructure failed for this prompt only      |
 
-Rejection records include the query, prompt, strategy, candidate IDs, gate, message, and truncated raw model output. Raw output is logged, never returned by the API.
+The API applies the gates in code order — `G1_PARSE → G1_SHAPE → G3_UNIQUENESS → G2_MEMBERSHIP → G4_GROUNDING`. A prompt whose retrieval, selection, or gate layer throws resolves to `G5_RUNTIME` and is isolated: sibling prompts still return their outcomes, and a full infra failure answers HTTP 200 with every outcome `rejected` (never a run-fatal 503). Empty decomposition downgrades to single-prompt `fallback` with `meta.degraded`.
+
+Rejection records include the query, prompt, strategy, candidate IDs, gate, message, and truncated raw model output. Raw output is logged, never returned by the API. The sink is non-blocking with a bounded buffer; drops are reported as `rejectionSinkDrops` in the `run_summary` diagnostic line (one JSON line per run: requestId, durationMs, decomposedBy, degraded, adapters, counts, links, persisted, rejectionSinkDrops — no query text, no source text).
 
 ## API
 
@@ -160,12 +163,18 @@ Response shape:
     "candidates": 31,
     "selected": 2,
     "rejected": 0,
-    "durationMs": 12
+    "durationMs": 12,
+    "adapters": [{ "name": "exa", "ok": true, "sources": 8, "failed": 0 }],
+    "links": [{ "url": "https://x.com/post", "status": "disabled" }],
+    "persisted": true,
+    "degraded": { "stage": "decompose", "reason": "ProviderError" }
   }
 }
 ```
 
-`start` and `end` index the normalized source text. A rejected result replaces `selection` with `rejection: { gate, message }`. Pass an optional `threadId` to persist the run and let the app reload it.
+`adapters`, `links`, `persisted`, and `degraded` in `meta` are optional and appear only when relevant: `adapters` and `links` whenever that layer ran, `persisted` only for runs that attempted a database save, `degraded` only when a stage fell back. `links[].status` is `ok | disabled | skipped | unreadable | timeout | too_large | bad_content_type`; an unreadable link contributes zero candidates and the answer covers the surrounding web.
+
+`start` and `end` index the normalized source text. A rejected result replaces `selection` with `rejection: { gate, message }`. Pass an optional `threadId` to persist the run and let the app reload it; if persistence fails, the run still answers HTTP 200 with `meta.persisted: false` and the computed selection is not discarded. Re-POSTing a `requestId` with the same fingerprint (`query`, normalized `strategy`, normalized `topK`) replays the stored run; a mismatched fingerprint returns HTTP 409 `idempotency_conflict` — identical in the inflight and stored-run paths (`threadId` is not part of the fingerprint; the stored response cannot recover it).
 
 Thread endpoints:
 
@@ -211,6 +220,9 @@ Copy `.env.example` to `.env`.
 | `TURSO_DATABASE_URL`  | unset              | `libsql://` URL; unset uses the local file  |
 | `TURSO_AUTH_TOKEN`    | unset              | Turso database token                        |
 | `DB_FILE`             | `data/…​.db`       | Local libSQL file when Turso is unset       |
+| `LINK_FETCH_ENABLED`  | `false`            | Fetch URLs in the query; guarded, no auth   |
+| `LINK_TIMEOUT_MS`     | `8000`             | Link fetch timeout                          |
+| `LINK_MAX_BYTES`      | `32768`            | Link body cap                               |
 
 Corpus files use frontmatter:
 
@@ -258,4 +270,4 @@ bun run lint
 bun run format:check
 ```
 
-The suite covers decomposition, strategies, gates, rejection logging, provider failures, request validation, and exact source offsets.
+The suite covers decomposition (including fallback degradation), strategies, gates (including `G5_RUNTIME`), per-adapter fault isolation, per-prompt failure isolation, idempotent replay for inflight and stored runs, persist-failure semantics, link detection/fetching with SSRF guards, rejection logging, request validation, and exact source offsets.
