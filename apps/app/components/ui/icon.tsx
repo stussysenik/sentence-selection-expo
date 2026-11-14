@@ -8,6 +8,7 @@ export type IconName =
   | 'arrow-right'
   | 'check'
   | 'error'
+  | 'dash'
   | 'send-up'
   | 'copy'
 
@@ -67,6 +68,10 @@ const GEOMETRY: Record<
         <Path d="M8 4.5V9 M8 11h.01" stroke={color} {...STROKE} fill="none" />
       </>
     ),
+  },
+  dash: {
+    grid: 16,
+    draw: (color) => <Path d="M4 8h8" stroke={color} {...STROKE} fill="none" />,
   },
   'send-up': {
     grid: 20,

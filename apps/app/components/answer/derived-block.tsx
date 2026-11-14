@@ -104,7 +104,7 @@ export function DerivedBlockView({
                 <Text style={styles.stepReason}>{step.detail}</Text>
               ) : null}
             </View>
-            {cite ? (
+            {cite && block.class !== 'computed' ? (
               <CitationChip
                 citation={cite}
                 total={citedTotal}

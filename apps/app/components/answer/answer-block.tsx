@@ -6,9 +6,11 @@ import { consolidateSelections } from '@repo/core'
 import type { SelectResponse } from '@repo/core/contracts'
 import { referenceList } from '../../lib/citations'
 import { ANSWER_SURFACE_V2 } from '../../lib/flags'
+import { isNotFound } from '../../lib/answer-sections'
 import { colors, layout, typeStyles } from '../../lib/tokens'
 import { CitationChip } from './citation-chip'
 import { AnswerSections } from './sections'
+import { NotFound } from './not-found'
 import { Icon } from '../ui/icon'
 
 type AnswerBlockProps = {
@@ -18,6 +20,7 @@ type AnswerBlockProps = {
   listTopRef: React.RefObject<ComponentRef<typeof View> | null>
   listOffset: React.RefObject<number>
   onJumpToCitation: (citation: number) => void
+  onRetry: () => void
 }
 
 export function AnswerBlock({
@@ -27,6 +30,7 @@ export function AnswerBlock({
   listTopRef,
   listOffset,
   onJumpToCitation,
+  onRetry,
 }: AnswerBlockProps) {
   const consolidated = ANSWER_SURFACE_V2 ? null : consolidateSelections(response)
   const references = referenceList(response)
@@ -52,27 +56,33 @@ export function AnswerBlock({
     return () => clearTimeout(timer)
   }, [response, listRef, listTopRef, listOffset])
 
+  // legacy (flag off) keeps its historical header byte-identical; v2 gets the honest red dash
+  const nothingSelected = ANSWER_SURFACE_V2 && response.meta.selected === 0
   const header = (
     <View style={styles.header} accessibilityRole="header">
       <Text style={styles.headerLabel}>ANSWER</Text>
       <View style={styles.headerRight}>
-        <Icon name="check" size={16} color={colors.verified} />
-        <Text style={styles.headerCount}>{response.meta.selected} selected</Text>
+        {/* zero selections must never wear the green check — the dash is the red state */}
+        <Icon
+          name={nothingSelected ? 'dash' : 'check'}
+          size={16}
+          color={nothingSelected ? colors.error : colors.verified}
+        />
+        <Text
+          style={[styles.headerCount, nothingSelected && styles.headerCountEmpty]}
+        >
+          {response.meta.selected} selected
+        </Text>
       </View>
     </View>
   )
 
   if (ANSWER_SURFACE_V2) {
-    const hasDerived = (response.derived?.length ?? 0) > 0
-    const empty = references.cited.length === 0 && !hasDerived
     return (
       <View ref={blockRef} style={styles.block}>
         {header}
-        {empty ? (
-          // placeholder voice until the 07A not-found state lands (task 4.1) — never fabricated content
-          <Text style={styles.empty}>
-            No sentences cleared the gates for this run.
-          </Text>
+        {isNotFound(response) ? (
+          <NotFound response={response} onRetry={onRetry} />
         ) : (
           <AnswerSections
             response={response}
@@ -128,6 +138,7 @@ const styles = StyleSheet.create({
   },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headerCount: { ...typeStyles.label01, color: colors.textSecondary },
+  headerCountEmpty: { color: colors.error },
   answer: { ...typeStyles.body02, color: colors.textPrimary },
   empty: { ...typeStyles.body01, color: colors.textHelper },
 })

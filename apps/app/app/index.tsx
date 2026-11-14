@@ -205,6 +205,7 @@ function AssistantMessage({
                 listRef={listRef}
                 listTopRef={listTopRef}
                 listOffset={listOffset}
+                onRetry={retry}
               />
             )
           }

@@ -15,6 +15,8 @@ type RetrievalDocumentProps = {
   listRef: React.RefObject<FlatList<ThreadMessage> | null>
   listTopRef: React.RefObject<ComponentRef<typeof View> | null>
   listOffset: React.RefObject<number>
+  /** reload the query (assistant-ui message reload); required by the v2 not-found state */
+  onRetry: () => void
 }
 
 const CONTENTS_ENTRIES: readonly ContentsEntry[] = [
@@ -28,6 +30,7 @@ export function RetrievalDocument({
   listRef,
   listTopRef,
   listOffset,
+  onRetry,
 }: RetrievalDocumentProps) {
   const router = useRouter()
   const references = referenceList(response)
@@ -117,6 +120,7 @@ export function RetrievalDocument({
         listTopRef={listTopRef}
         listOffset={listOffset}
         onJumpToCitation={jumpToCitation}
+        onRetry={onRetry}
       />
 
       <Contents entries={CONTENTS_ENTRIES} onJump={jump} />
