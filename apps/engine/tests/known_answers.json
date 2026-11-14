@@ -1,0 +1,367 @@
+{
+  "engine_version": "0.1.0",
+  "sympy_version": "1.14.0",
+  "codata_version": "CODATA 2018",
+  "items": [
+    {
+      "id": "identity-001",
+      "kind": "identity",
+      "lhs": "tan(x)",
+      "rhs": "sin(x)/cos(x)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-002",
+      "kind": "identity",
+      "lhs": "x**2 - 1",
+      "rhs": "(x-1)*(x+1)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-003",
+      "kind": "identity",
+      "lhs": "x**3 - 8",
+      "rhs": "(x-2)*(x**2 + 2*x + 4)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-004",
+      "kind": "identity",
+      "lhs": "sin(x)**2 + cos(x)**2",
+      "rhs": "1",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-005",
+      "kind": "identity",
+      "lhs": "sec(x)**2 - tan(x)**2",
+      "rhs": "1",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-006",
+      "kind": "identity",
+      "lhs": "(a+b)**2",
+      "rhs": "a**2 + 2*a*b + b**2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-007",
+      "kind": "identity",
+      "lhs": "cosh(x)**2 - sinh(x)**2",
+      "rhs": "1",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-008",
+      "kind": "identity",
+      "lhs": "x**3 - y**3",
+      "rhs": "(x-y)*(x**2 + x*y + y**2)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-009",
+      "kind": "identity",
+      "lhs": "(x+1)**3",
+      "rhs": "x**3 + 3*x**2 + 3*x + 1",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-010",
+      "kind": "identity",
+      "lhs": "x**2 - 4*x + 4",
+      "rhs": "(x-2)**2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-011",
+      "kind": "identity",
+      "lhs": "sin(x + pi/2)",
+      "rhs": "cos(x)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-012",
+      "kind": "identity",
+      "lhs": "cos(2*x)",
+      "rhs": "cos(x)**2 - sin(x)**2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-013",
+      "kind": "identity",
+      "lhs": "1/x - 1/(x+1)",
+      "rhs": "1/(x*(x+1))",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-014",
+      "kind": "identity",
+      "lhs": "(x**2 - 1)/(x - 1)",
+      "rhs": "x + 1",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-015",
+      "kind": "identity",
+      "lhs": "sec(x)",
+      "rhs": "1/cos(x)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-016",
+      "kind": "identity",
+      "lhs": "csc(x)",
+      "rhs": "1/sin(x)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-017",
+      "kind": "identity",
+      "lhs": "x**3 + 1",
+      "rhs": "(x+1)*(x**2 - x + 1)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-018",
+      "kind": "identity",
+      "lhs": "x**4",
+      "rhs": "(x**2)**2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-019",
+      "kind": "identity",
+      "lhs": "(a-b)*(a+b)",
+      "rhs": "a**2 - b**2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-020",
+      "kind": "identity",
+      "lhs": "(x+y)**2",
+      "rhs": "x**2 + 2*x*y + y**2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-021",
+      "kind": "identity",
+      "lhs": "x + x",
+      "rhs": "2*x",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-022",
+      "kind": "identity",
+      "lhs": "12/6",
+      "rhs": "2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-023",
+      "kind": "identity",
+      "lhs": "x/(x+1) + 1/(x+1)",
+      "rhs": "1",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-024",
+      "kind": "identity",
+      "lhs": "log(x*y)",
+      "rhs": "log(x) + log(y)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-025",
+      "kind": "identity",
+      "lhs": "sqrt(x**2)",
+      "rhs": "Abs(x)",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "identity-026",
+      "kind": "identity",
+      "lhs": "x**2",
+      "rhs": "2*x",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-027",
+      "kind": "identity",
+      "lhs": "sin(x)**2 - cos(x)**2",
+      "rhs": "1",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-028",
+      "kind": "identity",
+      "lhs": "x**3",
+      "rhs": "x**2",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-029",
+      "kind": "identity",
+      "lhs": "asin(sin(x))",
+      "rhs": "x",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-030",
+      "kind": "identity",
+      "lhs": "tan(x)**2",
+      "rhs": "tan(x**2)",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-031",
+      "kind": "identity",
+      "lhs": "log(x**2)",
+      "rhs": "2*log(x)",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-032",
+      "kind": "identity",
+      "lhs": "(x+1)**2",
+      "rhs": "x**2 + x + 1",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-033",
+      "kind": "identity",
+      "lhs": "x**4",
+      "rhs": "x**2",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "identity-034",
+      "kind": "identity",
+      "lhs": "x**2 + y**2",
+      "rhs": "(x + y)**2",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "units-035",
+      "kind": "units",
+      "lhs": "5 N",
+      "rhs": "5 kg*m/s**2",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "units-036",
+      "kind": "units",
+      "lhs": "60 mph",
+      "rhs": "26.8 m/s",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "units-037",
+      "kind": "units",
+      "lhs": "9.8 m/s**2",
+      "rhs": "9.8 N/kg",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "units-038",
+      "kind": "units",
+      "lhs": "1 L",
+      "rhs": "1000 mL",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "units-039",
+      "kind": "units",
+      "lhs": "4184 J",
+      "rhs": "1 kcal",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "units-040",
+      "kind": "units",
+      "lhs": "60 mph",
+      "rhs": "96.6 km/h",
+      "variable": null,
+      "expected": "checked"
+    },
+    {
+      "id": "units-041",
+      "kind": "units",
+      "lhs": "5 N",
+      "rhs": "5 J",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "units-042",
+      "kind": "units",
+      "lhs": "3 kg",
+      "rhs": "3 m/s",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "units-043",
+      "kind": "units",
+      "lhs": "60 mph",
+      "rhs": "100 m",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "units-044",
+      "kind": "units",
+      "lhs": "9 N",
+      "rhs": "3 W",
+      "variable": null,
+      "expected": "failed"
+    },
+    {
+      "id": "units-045",
+      "kind": "units",
+      "lhs": "zorp",
+      "rhs": "5 m",
+      "variable": null,
+      "expected": "unchecked"
+    }
+  ]
+}
