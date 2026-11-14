@@ -481,3 +481,17 @@ Picks implemented: (1) meta line removed from `answer-block.tsx` (descoped, task
 Also fixed, pre-existing and unrelated: `app/index.tsx` `renderData` returned `null` where assistant-ui requires `ReactElement` — fails typecheck on clean HEAD (verified via stash); `<></>` + biome-ignore comment.
 
 Tasks.md: 4.4, 8.1, 10.5, 10.6 checked. Gates: typecheck 3/3 · 102/102 tests (17 files) · lint/format clean. NOT device-verified; Maestro suite is the owner's "in the end" gate. Untracked: mocks `2026-11-14-run-error-copy/`, `2026-11-14-measure-pick/`, `TODO.md`. Undo: revert this entry's files.
+
+## 2026-11-14 — carbon icons were invisible: a Babel plugin ate their props
+
+Charter: owner reported "I still don't see icons in my metro bundle" after the carbon waves. Confirm on a simulator before touching code.
+
+Root cause, reproduced on the iOS 18.6 simulator: `react-native-attributify/babel` (kept from the pre-carbon shell) treats `color` and `size` as styling utilities on **every** JSX element. The compiled masthead called `Icon` with `name` plus `style:[{width:80,height:80},{color:...}]` — no `size`, no `color`. `Icon` then drew `stroke={undefined}`, so every glyph was an invisible 20pt box. A hardcoded `<Svg>` in the same file rendered, which is what pointed at the compile step rather than `react-native-svg`. The plugin also rewrote `ActivityIndicator color` into `style.color`, which the spinner ignores.
+
+Fix: remove the plugin, its config, its type augmentation, and the dependency; convert the two live attributify call sites (`empty-document.tsx` is dead code behind a comment, `strategy-control.tsx` likewise) to `StyleSheet` with `space` tokens. The .d.ts also widened `ViewProps`/`TextProps` with utility props, so typecheck now sees the real RN surface. Biome ignores `.maestro` the way it ignores `docs/mocks`; YAML flows are not code.
+
+Regression guard: `apps/app/lib/babel-props.test.ts` compiles the real `masthead.tsx` through the app Babel config (chdir to apps/app, since the plugin resolved its config from cwd) and asserts `_icon.Icon` keeps `color`/`size` as props. It failed on the old pipeline and passes now.
+
+Gates: typecheck 3/3, lint clean, `pnpm test` green (103 tests incl. the new guard). Simulator screenshot confirms masthead menu and composer send-up.
+
+State: committed separately; carbon device gates still open. Undo: revert this commit; icons go invisible again.

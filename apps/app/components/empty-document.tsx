@@ -1,15 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { colors, typeStyles } from '../lib/tokens'
+import { colors, space, typeStyles } from '../lib/tokens'
 
 export function EmptyDocument() {
   return (
-    <View gap="4" style={styles.root}>
-      <View flex="row" justify="between" items="baseline">
+    <View style={styles.root}>
+      <View style={styles.row}>
         <Text style={styles.label}>QUERY</Text>
         <Text style={styles.value}>No query</Text>
       </View>
       <View style={styles.rule} />
-      <View flex="row" gap="2" style={styles.grid}>
+      <View style={styles.grid}>
         <Fact label="PROMPTS" value="0" />
         <Fact label="SELECTED" value="0" />
         <Fact label="REJECTED" value="0" />
@@ -29,7 +29,12 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { paddingTop: 8 },
+  root: { paddingTop: 8, gap: space['16'] },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+  },
   label: {
     ...typeStyles.label01,
     color: colors.textHelper,
@@ -40,7 +45,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   rule: { height: 1, backgroundColor: colors.textPrimary },
-  grid: {},
+  grid: { flexDirection: 'row', gap: space['8'] },
   cell: {
     flex: 1,
     gap: 4,

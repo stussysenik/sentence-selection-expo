@@ -11,9 +11,9 @@
       "**",
       "!**/*.md",
       "!.opencode",
+      "!.maestro",
       "!docs/mocks",
       "!apps/api/drizzle",
-      "!apps/app/attributify.d.ts",
       "!**/dist",
       "!**/coverage",
       "!**/.expo"

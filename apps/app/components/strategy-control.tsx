@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { STRATEGY_OPTIONS } from '../lib/strategy-options'
 import { useRetrieval } from '../lib/retrieval-context'
-import { colors, typeStyles } from '../lib/tokens'
+import { colors, space, typeStyles } from '../lib/tokens'
 
 export function StrategyControl() {
   const { strategy, setStrategy } = useRetrieval()
 
   return (
-    <View flex="row" items="center" gap="1">
+    <View style={styles.root}>
       <Text style={styles.label}>STRATEGY</Text>
       {STRATEGY_OPTIONS.map((option) => {
         const active = strategy === option.value
@@ -30,6 +30,7 @@ export function StrategyControl() {
 }
 
 const styles = StyleSheet.create({
+  root: { flexDirection: 'row', alignItems: 'center', gap: space['4'] },
   label: {
     ...typeStyles.label01,
     marginRight: 4,
