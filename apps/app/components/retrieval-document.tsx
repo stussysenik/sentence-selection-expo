@@ -10,7 +10,7 @@ import {
 import { consolidateSelections } from '@repo/core'
 import type { SelectResponse } from '@repo/core/contracts'
 import { referenceList } from '../lib/citations'
-import { colors, fonts } from '../lib/tokens'
+import { colors, fonts, radii, typeStyles } from '../lib/tokens'
 import { Contents, type ContentsEntry } from './contents'
 import { ReferencesList, type ReferenceRow } from './references-list'
 
@@ -146,40 +146,30 @@ const styles = StyleSheet.create({
   container: { gap: 16 },
   answerBlock: { gap: 8 },
   label: {
-    color: colors.muted,
-    fontFamily: fonts.sans,
-    fontSize: 10,
-    fontWeight: '600',
-    letterSpacing: 1.3,
+    ...typeStyles.label01,
+    fontFamily: fonts.sans.semibold,
+    color: colors.textHelper,
     textTransform: 'uppercase',
   },
   answer: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 16,
-    lineHeight: 24,
+    ...typeStyles.body02,
+    color: colors.textPrimary,
   },
   answerEmpty: {
-    color: colors.muted,
-    fontFamily: fonts.sans,
-    fontSize: 14,
-    lineHeight: 21,
+    ...typeStyles.body01,
+    color: colors.textHelper,
   },
   chip: {
-    color: colors.blue,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    fontWeight: '600',
+    ...typeStyles.code01,
+    color: colors.action,
     borderWidth: 1,
-    borderColor: colors.blue,
-    borderRadius: 2,
+    borderColor: colors.action,
+    borderRadius: radii.none,
+    paddingHorizontal: 4,
   },
   answerMeta: {
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 0.6,
+    ...typeStyles.code01,
+    color: colors.textHelper,
     textTransform: 'uppercase',
   },
 })

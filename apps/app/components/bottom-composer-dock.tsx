@@ -1,6 +1,6 @@
 import { ComposerPrimitive, useAuiState } from '@assistant-ui/react-native'
 import { StyleSheet, Text, View } from 'react-native'
-import { colors, fonts } from '../lib/tokens'
+import { colors, radii, typeStyles } from '../lib/tokens'
 
 type BottomComposerDockProps = {
   placeholder?: string
@@ -17,7 +17,7 @@ export function BottomComposerDock({
         <ComposerPrimitive.Input
           style={styles.input}
           placeholder={placeholder}
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.textHelper}
           accessibilityLabel="Search query input"
           multiline
           submitMode="none"
@@ -41,23 +41,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 12,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.background,
   },
   card: {
     borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 16,
-    backgroundColor: colors.wash,
+    borderColor: colors.borderSubtle,
+    borderRadius: radii.none,
+    backgroundColor: colors.layer,
     padding: 12,
     gap: 8,
   },
   input: {
     minHeight: 48,
     maxHeight: 120,
-    color: colors.ink,
-    fontSize: 16,
-    fontFamily: fonts.sans,
-    lineHeight: 22,
+    ...typeStyles.bodyCompact02,
+    color: colors.textPrimary,
     textAlignVertical: 'top',
   },
   footer: {
@@ -67,23 +65,21 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   sendButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.ink,
+    width: 48,
+    height: 48,
+    borderRadius: radii.none,
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendDisabled: {
-    backgroundColor: colors.line,
+    backgroundColor: colors.borderSubtle,
   },
   arrow: {
-    color: colors.paper,
-    fontSize: 20,
-    fontWeight: '700',
-    lineHeight: 22,
+    ...typeStyles.heading03,
+    color: colors.background,
   },
   arrowDisabled: {
-    color: colors.muted,
+    color: colors.borderStrong,
   },
 })

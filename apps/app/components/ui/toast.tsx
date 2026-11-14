@@ -7,7 +7,7 @@ import {
   type PropsWithChildren,
 } from 'react'
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, fonts } from '../../lib/tokens'
+import { colors, fonts, typeStyles } from '../../lib/tokens'
 import { allocateToastId } from '../../lib/toast-id'
 
 export type ToastTone = 'success' | 'error'
@@ -36,16 +36,13 @@ export function ToastProvider({ children }: PropsWithChildren) {
   const [queue, setQueue] = useState<QueuedToast[]>([])
   const visible = queue[0] ?? null
 
-  const show = useCallback(
-    (options: ToastOptions) => {
-      const id = allocateToastId()
-      setQueue((current) => [...current, { ...options, id }])
-      AccessibilityInfo.announceForAccessibility(
-        options.subtitle ? `${options.title}. ${options.subtitle}` : options.title,
-      )
-    },
-    [],
-  )
+  const show = useCallback((options: ToastOptions) => {
+    const id = allocateToastId()
+    setQueue((current) => [...current, { ...options, id }])
+    AccessibilityInfo.announceForAccessibility(
+      options.subtitle ? `${options.title}. ${options.subtitle}` : options.title,
+    )
+  }, [])
 
   useEffect(() => {
     if (!visible || visible.tone === 'error') return
@@ -130,29 +127,30 @@ const styles = StyleSheet.create({
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     minHeight: 48,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderLeftWidth: 3,
-    backgroundColor: colors.wash,
-    borderColor: colors.wash,
+    backgroundColor: colors.layer,
+    borderColor: colors.layer,
   },
-  toastSuccess: { borderLeftColor: '#24A148' },
+  toastSuccess: { borderLeftColor: colors.verified },
   toastError: { borderLeftColor: colors.error },
-  icon: { fontSize: 14, fontWeight: '700', width: 16, textAlign: 'center' },
-  iconSuccess: { color: '#24A148' },
+  icon: { ...typeStyles.heading01, width: 16, height: 20, textAlign: 'center' },
+  iconSuccess: { color: colors.verified },
   iconError: { color: colors.error },
-  body: { flex: 1, minWidth: 0, gap: 1 },
-  title: { color: colors.ink, fontSize: 12, lineHeight: 16, fontWeight: '600' },
-  subtitle: { color: colors.muted, fontSize: 11, lineHeight: 14 },
+  body: { flex: 1, minWidth: 0, gap: 2 },
+  title: {
+    ...typeStyles.label01,
+    fontFamily: fonts.sans.semibold,
+    color: colors.textPrimary,
+  },
+  subtitle: { ...typeStyles.code01, color: colors.textHelper },
   action: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 8 },
   actionLabel: {
-    color: colors.blue,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.8,
+    ...typeStyles.heading01,
+    color: colors.action,
   },
   close: {
     minWidth: 32,
@@ -160,5 +158,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  closeLabel: { color: colors.muted, fontSize: 18, lineHeight: 20 },
+  closeLabel: { ...typeStyles.heading01, color: colors.textHelper },
 })

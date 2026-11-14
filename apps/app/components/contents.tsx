@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, fonts } from '../lib/tokens'
+import { colors, fonts, typeStyles } from '../lib/tokens'
 import { padIndex } from '../lib/format'
 
 export type ContentsEntry = {
@@ -50,44 +50,39 @@ export function Contents({ entries, onJump }: ContentsProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { borderWidth: 1, borderColor: colors.line },
+  container: { borderWidth: 1, borderColor: colors.borderSubtle },
   toggleRow: {
     height: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     paddingHorizontal: 12,
   },
   label: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 10,
-    fontWeight: '600',
-    letterSpacing: 1.3,
+    ...typeStyles.label01,
+    fontFamily: fonts.sans.semibold,
+    color: colors.textPrimary,
   },
   toggleCount: {
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    ...typeStyles.code01,
+    color: colors.textHelper,
     marginLeft: 'auto',
   },
-  caret: { color: colors.muted, fontSize: 12 },
-  list: { borderTopWidth: 1, borderTopColor: colors.line },
+  caret: { ...typeStyles.label01, color: colors.textHelper },
+  list: { borderTopWidth: 1, borderTopColor: colors.borderSubtle },
   entry: {
-    height: 36,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 12,
     borderTopWidth: 1,
-    borderTopColor: colors.wash,
+    borderTopColor: colors.layer,
   },
   index: {
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
+    ...typeStyles.code01,
+    color: colors.textHelper,
     width: 16,
   },
-  entryLabel: { color: colors.blue, fontSize: 13, lineHeight: 18 },
+  entryLabel: { ...typeStyles.body01, color: colors.action },
 })

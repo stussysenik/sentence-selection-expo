@@ -12,7 +12,7 @@ import {
 import type { SelectResponse } from '@repo/core/contracts'
 import { getRun } from '../lib/api'
 import { useRetrieval } from '../lib/retrieval-context'
-import { colors, fonts } from '../lib/tokens'
+import { colors, typeStyles } from '../lib/tokens'
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
@@ -122,7 +122,7 @@ export default function SourcesScreen() {
         </ScrollView>
       ) : loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="small" color={colors.ink} />
+          <ActivityIndicator size="small" color={colors.textPrimary} />
           <Text style={styles.label}>LOADING SOURCE</Text>
         </View>
       ) : (
@@ -151,71 +151,57 @@ export default function SourcesScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
+  safe: { flex: 1, backgroundColor: colors.background },
   masthead: {
     height: 48,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderBottomWidth: 1,
+    borderColor: colors.borderSubtle,
   },
   mark: {
     borderWidth: 1,
-    borderColor: colors.ink,
+    borderColor: colors.textPrimary,
     paddingHorizontal: 4,
     paddingVertical: 2,
-    color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    letterSpacing: 0.8,
+    ...typeStyles.code02,
+    color: colors.textPrimary,
   },
   brand: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
+    ...typeStyles.label01,
+    color: colors.textPrimary,
+    textTransform: 'uppercase',
   },
   command: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
+    ...typeStyles.label01,
+    color: colors.textPrimary,
+    textTransform: 'uppercase',
   },
   content: { padding: 16 },
   label: {
-    color: colors.muted,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
+    ...typeStyles.label01,
+    color: colors.textHelper,
     textTransform: 'uppercase',
   },
   title: {
+    ...typeStyles.heading03,
     marginTop: 8,
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 24,
-    fontWeight: '600',
-    lineHeight: 29,
+    color: colors.textPrimary,
   },
   url: {
+    ...typeStyles.code01,
     marginTop: 8,
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 11,
+    color: colors.textHelper,
   },
-  rule: { height: 1, marginVertical: 16, backgroundColor: colors.ink },
+  rule: { height: 1, marginVertical: 16, backgroundColor: colors.textPrimary },
   offset: {
+    ...typeStyles.code01,
     marginTop: 8,
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    color: colors.textHelper,
   },
   sourceText: {
-    color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 14,
-    lineHeight: 24,
+    ...typeStyles.body02,
+    color: colors.textPrimary,
   },
-  highlight: { backgroundColor: colors.ink, color: colors.paper },
+  highlight: { backgroundColor: colors.highlight, color: colors.textPrimary },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   loadError: {
     padding: 16,
@@ -226,26 +212,21 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   errorTitle: {
-    color: colors.ink,
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '600',
+    ...typeStyles.heading01,
+    color: colors.textPrimary,
   },
-  errorText: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  errorText: { ...typeStyles.bodyCompact01, color: colors.textHelper },
   retry: {
     alignSelf: 'flex-start',
     minHeight: 48,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.ink,
+    borderColor: colors.textPrimary,
     paddingHorizontal: 16,
     marginTop: 4,
   },
   retryLabel: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 1,
+    ...typeStyles.heading01,
+    color: colors.textPrimary,
   },
 })

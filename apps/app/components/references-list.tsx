@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { formatHost } from '../lib/format'
-import { colors, fonts } from '../lib/tokens'
+import { colors, fonts, layout, typeStyles } from '../lib/tokens'
 
 export type ReferenceRow = {
   readonly key: string
@@ -108,43 +108,39 @@ function ReferenceRowView({ row, active }: { row: ReferenceRow; active: boolean 
 }
 
 const styles = StyleSheet.create({
-  rail: { borderTopWidth: 1, borderColor: colors.line },
+  rail: { borderTopWidth: 1, borderColor: colors.borderSubtle },
   toggleRow: {
     height: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     paddingHorizontal: 2,
   },
   label: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 10,
-    fontWeight: '600',
-    letterSpacing: 1.3,
+    ...typeStyles.label01,
+    fontFamily: fonts.sans.semibold,
+    color: colors.textPrimary,
   },
   toggleCount: {
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    ...typeStyles.code01,
+    color: colors.textHelper,
   },
-  caret: { marginLeft: 'auto', color: colors.muted, fontSize: 12 },
+  caret: { ...typeStyles.label01, marginLeft: 'auto', color: colors.textHelper },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 64,
+    minHeight: layout.row,
     borderTopWidth: 1,
-    borderColor: colors.line,
-    padding: 10,
-    backgroundColor: colors.paper,
+    borderColor: colors.borderSubtle,
+    padding: 12,
+    backgroundColor: colors.background,
   },
   rowActive: {
-    backgroundColor: colors.wash,
+    backgroundColor: colors.layer,
     borderLeftWidth: 3,
-    borderLeftColor: colors.blue,
-    paddingLeft: 7,
+    borderLeftColor: colors.action,
+    paddingLeft: 9,
   },
   index: {
     width: 24,
@@ -152,31 +148,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.ink,
+    borderColor: colors.borderMuted,
   },
-  indexActive: { backgroundColor: colors.blue, borderColor: colors.blue },
+  indexActive: { backgroundColor: colors.action, borderColor: colors.action },
   indexText: {
-    color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    fontWeight: '600',
+    ...typeStyles.code01,
+    color: colors.textPrimary,
   },
-  indexTextActive: { color: colors.paper },
+  indexTextActive: { color: colors.background },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
-  title: { color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: '500' },
+  title: { ...typeStyles.bodyCompact01, color: colors.textPrimary },
   host: {
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    lineHeight: 14,
+    ...typeStyles.code01,
+    color: colors.textHelper,
   },
-  arrow: { color: colors.muted, fontSize: 12, lineHeight: 16 },
-  more: { height: 40, justifyContent: 'center', paddingHorizontal: 2 },
+  arrow: { ...typeStyles.code01, color: colors.action },
+  more: { height: layout.control, justifyContent: 'center', paddingHorizontal: 2 },
   moreLabel: {
-    color: colors.blue,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    ...typeStyles.code01,
+    color: colors.action,
     textDecorationLine: 'underline',
   },
 })

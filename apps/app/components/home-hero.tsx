@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { colors, fonts } from '../lib/tokens'
+import { colors, typeStyles } from '../lib/tokens'
 
 export function HomeHero() {
   return (
@@ -30,31 +30,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: colors.ink,
+    borderColor: colors.textPrimary,
   },
   mark: {
-    color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 14,
-    letterSpacing: 0.8,
+    ...typeStyles.code02,
+    color: colors.textPrimary,
   },
   title: {
-    marginTop: 20,
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 18,
-    fontWeight: '500',
-    letterSpacing: 1.5,
-    lineHeight: 24,
+    ...typeStyles.heading03,
+    marginTop: 24,
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   copy: {
+    ...typeStyles.body01,
     maxWidth: 280,
     marginTop: 8,
-    color: colors.muted,
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    lineHeight: 18,
+    color: colors.textHelper,
     textAlign: 'center',
   },
 })

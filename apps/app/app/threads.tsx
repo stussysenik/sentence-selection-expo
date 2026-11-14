@@ -15,7 +15,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Masthead } from '../components/masthead'
-import { colors, fonts } from '../lib/tokens'
+import { colors, fonts, layout, radii, typeStyles } from '../lib/tokens'
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message
@@ -192,7 +192,7 @@ function ThreadRow({
         <Text style={styles.rowMeta}>{meta}</Text>
       </View>
       {busy ? (
-        <ActivityIndicator size="small" color={colors.ink} />
+        <ActivityIndicator size="small" color={colors.textPrimary} />
       ) : (
         <Text style={styles.rowArrow}>→</Text>
       )}
@@ -201,74 +201,63 @@ function ThreadRow({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
+  safe: { flex: 1, backgroundColor: colors.background },
   content: {
     flexGrow: 1,
     padding: 16,
   },
   title: {
+    ...typeStyles.heading03,
     marginTop: 8,
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 24,
-    fontWeight: '500',
-    letterSpacing: 0.5,
-    lineHeight: 29,
+    color: colors.textPrimary,
   },
   subtitle: {
+    ...typeStyles.code01,
     marginTop: 4,
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 0.8,
+    color: colors.textHelper,
     textTransform: 'uppercase',
   },
   list: {
     marginTop: 16,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderTopWidth: 1,
+    borderColor: colors.borderSubtle,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    minHeight: 60,
+    minHeight: 64,
     paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderBottomWidth: 1,
+    borderColor: colors.borderSubtle,
   },
   rowBody: {
     flex: 1,
     gap: 4,
   },
   rowTitle: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 14,
-    lineHeight: 20,
+    ...typeStyles.body01,
+    color: colors.textPrimary,
   },
   rowTitleCurrent: {
-    fontWeight: '600',
+    fontFamily: fonts.sans.semibold,
   },
   rowMeta: {
-    color: colors.muted,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    ...typeStyles.code01,
+    color: colors.textHelper,
     textTransform: 'uppercase',
   },
   rowArrow: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 16,
+    ...typeStyles.code02,
+    color: colors.action,
   },
   empty: {
     marginTop: 16,
     paddingVertical: 24,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.borderSubtle,
   },
   errorBanner: {
     marginTop: 12,
@@ -276,66 +265,56 @@ const styles = StyleSheet.create({
     gap: 4,
     borderLeftWidth: 3,
     borderLeftColor: colors.error,
-    backgroundColor: colors.wash,
+    backgroundColor: colors.layer,
   },
   errorTitle: {
-    color: colors.ink,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '600',
+    ...typeStyles.heading01,
+    color: colors.textPrimary,
   },
-  errorBody: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+  errorBody: { ...typeStyles.label01, color: colors.textHelper },
   errorActions: { marginTop: 4 },
   errorRetry: {
     alignSelf: 'flex-start',
-    minHeight: 44,
+    minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: colors.ink,
+    borderColor: colors.textPrimary,
   },
   errorRetryLabel: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 1,
+    ...typeStyles.heading01,
+    color: colors.textPrimary,
   },
   skeletonRow: {
     minHeight: 60,
     paddingVertical: 12,
     gap: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderBottomWidth: 1,
+    borderColor: colors.borderSubtle,
   },
-  skeletonLineLong: { height: 14, width: '70%', backgroundColor: colors.wash },
-  skeletonLineShort: { height: 10, width: '35%', backgroundColor: colors.wash },
+  skeletonLineLong: { height: 16, width: '70%', backgroundColor: colors.layer },
+  skeletonLineShort: { height: 8, width: '35%', backgroundColor: colors.layer },
   emptyTitle: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 14,
-    lineHeight: 20,
+    ...typeStyles.body01,
+    color: colors.textPrimary,
   },
   emptyCopy: {
+    ...typeStyles.body01,
     marginTop: 4,
-    color: colors.muted,
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    lineHeight: 18,
+    color: colors.textHelper,
   },
   newThread: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: 44,
+    height: layout.control,
     marginTop: 'auto',
-    borderRadius: 2,
-    backgroundColor: colors.ink,
+    borderRadius: radii.none,
+    backgroundColor: colors.action,
   },
   newThreadLabel: {
-    color: colors.paper,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
+    ...typeStyles.label01,
+    fontFamily: fonts.sans.semibold,
+    color: colors.background,
     textTransform: 'uppercase',
   },
 })

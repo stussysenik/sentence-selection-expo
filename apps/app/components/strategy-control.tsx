@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { STRATEGY_OPTIONS } from '../lib/strategy-options'
 import { useRetrieval } from '../lib/retrieval-context'
-import { colors, fonts } from '../lib/tokens'
+import { colors, typeStyles } from '../lib/tokens'
 
 export function StrategyControl() {
   const { strategy, setStrategy } = useRetrieval()
@@ -31,11 +31,9 @@ export function StrategyControl() {
 
 const styles = StyleSheet.create({
   label: {
+    ...typeStyles.label01,
     marginRight: 4,
-    color: colors.muted,
-    fontFamily: fonts.sans,
-    fontSize: 10,
-    letterSpacing: 1.2,
+    color: colors.textHelper,
     textTransform: 'uppercase',
   },
   option: {
@@ -43,19 +41,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.borderSubtle,
     paddingHorizontal: 8,
   },
   optionActive: {
-    borderColor: colors.ink,
-    backgroundColor: colors.ink,
+    borderColor: colors.action,
+    backgroundColor: colors.action,
   },
   optionText: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 10,
-    letterSpacing: 0.8,
+    ...typeStyles.label01,
+    color: colors.textPrimary,
     textTransform: 'uppercase',
   },
-  optionTextActive: { color: colors.paper },
+  optionTextActive: { color: colors.background },
 })

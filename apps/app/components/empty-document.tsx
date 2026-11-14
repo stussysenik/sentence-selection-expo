@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { colors, fonts } from '../lib/tokens'
+import { colors, typeStyles } from '../lib/tokens'
 
 export function EmptyDocument() {
   return (
@@ -31,24 +31,21 @@ function Fact({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   root: { paddingTop: 8 },
   label: {
-    color: colors.muted,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
+    ...typeStyles.label01,
+    color: colors.textHelper,
     textTransform: 'uppercase',
   },
   value: {
-    color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 14,
+    ...typeStyles.code02,
+    color: colors.textPrimary,
   },
-  rule: { height: 1, backgroundColor: colors.ink },
+  rule: { height: 1, backgroundColor: colors.textPrimary },
   grid: {},
   cell: {
     flex: 1,
     gap: 4,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
     padding: 12,
   },
 })

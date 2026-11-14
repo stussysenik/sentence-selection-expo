@@ -9,13 +9,13 @@
 
 ## 2. Tokens, Fonts, and Icons
 
-- [ ] 2.1 Add `expo-font`, IBM Plex Sans 400/600, IBM Plex Mono 400, and `react-native-svg` with `npx expo install`
-- [ ] 2.2 Replace `apps/app/lib/tokens.ts` with Carbon White theme colors, type roles, spacing, layout, borders, radii, and motion
-- [ ] 2.3 Export exact `typeStyles` for every role and remove the old 10/11/15/18/24/29 scale and the 20pt spacing
-- [ ] 2.4 Load the Plex faces in `apps/app/components/root-layout.tsx`; hold the first frame on White and fall back to system faces on load failure
-- [ ] 2.5 Add `apps/app/components/ui/icon.tsx` with menu, back, chevron, arrow-right, check, error, and send-up on the 16/20 grids
-- [ ] 2.6 Add a token test asserting the exact Carbon hex, sizes, leading, weights, spacing, and motion values
-- [ ] 2.7 Grep native components for raw hex, `fontSize`, `lineHeight`, and spacing literals; replace every one with a token or a named exception
+- [x] 2.1 Add `expo-font`, IBM Plex Sans 400/600, IBM Plex Mono 400, and `react-native-svg` with `npx expo install`
+- [x] 2.2 Replace `apps/app/lib/tokens.ts` with Carbon White theme colors, type roles, spacing, layout, borders, radii, and motion
+- [x] 2.3 Export exact `typeStyles` for every role and remove the old 10/11/15/18/24/29 scale and the 20pt spacing
+- [x] 2.4 Load the Plex faces in `apps/app/components/root-layout.tsx`; hold the first frame on White and fall back to system faces on load failure
+- [x] 2.5 Add `apps/app/components/ui/icon.tsx` with menu, back, chevron, arrow-right, check, error, and send-up on the 16/20 grids
+- [x] 2.6 Add a token test asserting the exact Carbon hex, sizes, leading, weights, spacing, and motion values
+- [x] 2.7 Grep native components for raw hex, `fontSize`, `lineHeight`, and spacing literals; replace every one with a token or a named exception
 
 ## 3. Shell
 

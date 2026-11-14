@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, fonts } from '../lib/tokens'
+import { colors, typeStyles } from '../lib/tokens'
 
 type MastheadProps = {
   leading?: 'menu' | 'back'
@@ -48,8 +48,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: 48,
     paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    borderBottomWidth: 1,
+    borderColor: colors.borderSubtle,
   },
   leading: {
     width: 24,
@@ -63,13 +63,11 @@ const styles = StyleSheet.create({
   },
   line: {
     height: 1.5,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.textPrimary,
   },
   back: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 18,
-    lineHeight: 24,
+    ...typeStyles.code02,
+    color: colors.textPrimary,
   },
   brand: {
     position: 'absolute',
@@ -81,21 +79,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   mark: {
+    ...typeStyles.code02,
     borderWidth: 1,
-    borderColor: colors.ink,
+    borderColor: colors.textPrimary,
     paddingHorizontal: 4,
     paddingVertical: 3,
-    color: colors.ink,
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    letterSpacing: 0.8,
-    lineHeight: 11,
+    color: colors.textPrimary,
   },
   name: {
-    color: colors.ink,
-    fontFamily: fonts.sans,
-    fontSize: 11,
-    letterSpacing: 1.2,
+    ...typeStyles.label01,
+    color: colors.textPrimary,
+    textTransform: 'uppercase',
   },
   spacer: {
     width: 24,
