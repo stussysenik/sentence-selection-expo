@@ -30,6 +30,7 @@ export function BottomComposerDock({
         <ComposerPrimitive.Send
           accessibilityLabel="Send search query"
           accessibilityRole="button"
+          accessibilityState={{ disabled: !canSend }}
           disabled={!canSend}
           style={({ pressed }) => [
             styles.sendButton,

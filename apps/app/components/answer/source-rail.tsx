@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { referenceRowLabel } from '../../lib/a11y-labels'
 import { formatHost } from '../../lib/format'
 import { colors, layout, radii, typeStyles } from '../../lib/tokens'
 import { Chevron } from '../ui/chevron'
@@ -83,11 +84,9 @@ function ReferenceRowView({ row, active }: { row: ReferenceRow; active: boolean 
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={
-        row.citation === null
-          ? `Source: ${row.title}`
-          : `Reference ${row.citation}: ${row.title}`
-      }
+      accessibilityLabel={referenceRowLabel(row)}
+      accessibilityHint="Opens source"
+      accessibilityState={{ selected: active }}
       onPress={row.onOpen}
       style={[styles.row, active && styles.rowActive]}
     >
@@ -139,8 +138,8 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
   },
   index: {
-    width: layout.index,
-    height: layout.index,
+    minWidth: layout.index,
+    minHeight: layout.index,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

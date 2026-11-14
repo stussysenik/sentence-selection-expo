@@ -55,7 +55,7 @@ export function Contents({ entries, onJump }: ContentsProps) {
 const styles = StyleSheet.create({
   container: { borderWidth: 1, borderColor: colors.borderSubtle },
   toggleRow: {
-    height: 48,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   chevronWrap: { marginLeft: 'auto' },
   list: { borderTopWidth: 1, borderTopColor: colors.borderSubtle },
   entry: {
-    height: 48,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

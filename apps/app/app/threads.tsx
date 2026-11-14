@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Masthead } from '../components/masthead'
 import { Icon } from '../components/ui/icon'
+import { threadRowLabel } from '../lib/a11y-labels'
 import { useReducedMotion } from '../lib/use-reduced-motion'
 import { colors, fonts, layout, radii, typeStyles } from '../lib/tokens'
 import { useContentWidth } from '../lib/use-content-width'
@@ -209,14 +210,18 @@ function ThreadRow({
   const meta = [current ? 'Current' : null, facts || 'no result']
     .filter(Boolean)
     .join(' · ')
+  const name = query ?? item.title ?? 'New thread'
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: current, busy }}
-      accessibilityLabel={
-        busy ? `Opening ${query ?? item.title ?? 'thread'}` : undefined
-      }
+      accessibilityLabel={threadRowLabel({
+        name,
+        facts: facts || null,
+        busy,
+      })}
+      accessibilityHint={busy ? undefined : 'Opens thread'}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
@@ -229,7 +234,7 @@ function ThreadRow({
           numberOfLines={2}
           style={[styles.rowTitle, current && styles.rowTitleCurrent]}
         >
-          {query ?? item.title ?? 'New thread'}
+          {name}
         </Text>
         <Text style={styles.rowMeta}>{meta}</Text>
       </View>

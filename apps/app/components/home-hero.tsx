@@ -22,8 +22,8 @@ const styles = StyleSheet.create({
     gap: 24,
   },
   markBox: {
-    width: 48,
-    height: 48,
+    minWidth: 48,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
