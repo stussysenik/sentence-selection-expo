@@ -20,7 +20,7 @@ export function BottomComposerDock({
         <ComposerPrimitive.Input
           style={styles.input}
           placeholder={placeholder}
-          placeholderTextColor={colors.textHelper}
+          placeholderTextColor={colors.textPlaceholder}
           accessibilityLabel="Search query input"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

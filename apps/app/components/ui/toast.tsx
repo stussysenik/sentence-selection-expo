@@ -6,9 +6,18 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native'
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import { colors, fonts, typeStyles } from '../../lib/tokens'
 import { allocateToastId } from '../../lib/toast-id'
+import { scrubUrlish } from '../../lib/toast-text'
+import { Icon } from './icon'
 
 export type ToastTone = 'success' | 'error'
 
@@ -37,11 +46,19 @@ export function ToastProvider({ children }: PropsWithChildren) {
   const visible = queue[0] ?? null
 
   const show = useCallback((options: ToastOptions) => {
+    const title = scrubUrlish(options.title)
+    const subtitle = options.subtitle ? scrubUrlish(options.subtitle) : ''
     const id = allocateToastId()
-    setQueue((current) => [...current, { ...options, id }])
-    AccessibilityInfo.announceForAccessibility(
-      options.subtitle ? `${options.title}. ${options.subtitle}` : options.title,
-    )
+    setQueue((current) => [
+      ...current,
+      { ...options, title, subtitle: subtitle || undefined, id },
+    ])
+    // Android speaks the live region; iOS has no live-region support.
+    if (Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(
+        subtitle ? `${title}. ${subtitle}` : title,
+      )
+    }
   }, [])
 
   useEffect(() => {
@@ -72,11 +89,11 @@ export function ToastProvider({ children }: PropsWithChildren) {
               isError ? styles.toastError : styles.toastSuccess,
             ]}
           >
-            <Text
-              style={[styles.icon, isError ? styles.iconError : styles.iconSuccess]}
-            >
-              {isError ? '!' : '✓'}
-            </Text>
+            <Icon
+              name={isError ? 'error' : 'check'}
+              size={20}
+              color={isError ? colors.error : colors.verified}
+            />
             <View style={styles.body}>
               <Text style={styles.title}>{visible.title}</Text>
               {visible.subtitle ? (
@@ -137,9 +154,6 @@ const styles = StyleSheet.create({
   },
   toastSuccess: { borderLeftColor: colors.verified },
   toastError: { borderLeftColor: colors.error },
-  icon: { ...typeStyles.heading01, width: 16, height: 20, textAlign: 'center' },
-  iconSuccess: { color: colors.verified },
-  iconError: { color: colors.error },
   body: { flex: 1, minWidth: 0, gap: 2 },
   title: {
     ...typeStyles.label01,

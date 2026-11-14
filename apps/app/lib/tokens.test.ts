@@ -39,6 +39,7 @@ describe('carbon white tokens', () => {
       textPrimary: '#161616',
       textSecondary: '#525252',
       textHelper: '#6f6f6f',
+      textPlaceholder: '#525252',
       textDisabled: 'rgba(22,22,22,0.25)',
       action: '#0f62fe',
       actionPressed: '#0043ce',
@@ -143,7 +144,7 @@ describe('carbon white tokens', () => {
       chip: 20,
       chipLabel: 12,
       index: 24,
-      maxWidth: 640,
+      maxWidth: 450,
       wideBreakpoint: 600,
     })
   })

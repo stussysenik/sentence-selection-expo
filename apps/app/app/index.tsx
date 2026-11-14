@@ -57,7 +57,7 @@ export default function HomeScreen() {
     if (run.status === 'failed') {
       haptics.error()
       AccessibilityInfo.announceForAccessibility(
-        'Search failed. Retry the request.',
+        'Search didn’t finish. Retrieval stopped.',
       )
     }
   }, [run.status, result])
@@ -152,7 +152,6 @@ function QueryRow({ text }: { text: string }) {
   const copy = () => {
     void Clipboard.setStringAsync(text).then(() => {
       toast({ title: 'Copied', subtitle: 'Query copied to clipboard' })
-      AccessibilityInfo.announceForAccessibility('Copied')
       haptics.copy()
     })
   }
@@ -211,15 +210,10 @@ function AssistantMessage({
           }
           if (part.name === 'retrieval_error') {
             const data = part.data as RetrievalError
-            return (
-              <AnswerError
-                code={data.code}
-                message={data.message}
-                onRetry={retry}
-              />
-            )
+            return <AnswerError code={data.code} onRetry={retry} />
           }
-          return null
+          // biome-ignore lint/complexity/noUselessFragments: renderData must return a ReactElement
+          return <></>
         }}
       />
       {run.status === 'cancelled' ? (

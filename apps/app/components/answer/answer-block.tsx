@@ -81,11 +81,6 @@ export function AnswerBlock({
           No sentences cleared the gates for this run.
         </Text>
       )}
-
-      <Text style={styles.meta}>
-        {consolidated.segments.length} sentences · {citedTotal} cited ·{' '}
-        {response.sources.length} retrieved · {response.meta.rejected} rejected
-      </Text>
     </View>
   )
 }
@@ -106,5 +101,4 @@ const styles = StyleSheet.create({
   headerCount: { ...typeStyles.label01, color: colors.textSecondary },
   answer: { ...typeStyles.body02, color: colors.textPrimary },
   empty: { ...typeStyles.body01, color: colors.textHelper },
-  meta: { ...typeStyles.code01, color: colors.textHelper },
 })

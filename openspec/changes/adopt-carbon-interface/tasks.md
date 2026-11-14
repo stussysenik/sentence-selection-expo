@@ -31,7 +31,7 @@
 - [x] 4.1 Split `retrieval-document.tsx` into `components/answer/answer-block.tsx`, `citation-chip.tsx`, `source-rail.tsx`, `run-status.tsx`, and `answer-error.tsx`
 - [x] 4.2 Render the answer header: `Answer`, green check, `3 selected`; `label-01`; 16pt row
 - [x] 4.3 Render the exact `consolidateSelections(response)` text at `body-02` 16/24 with no rewriting or re-splitting
-- [ ] 4.4 Render the meta line at `code-01` Gray 60; confirm the final count copy with the owner
+- [x] 4.4 Meta line removed — owner pick 2026-11-14: no meta line under the answer (descoped)
 - [x] 4.5 Build the 20×20 citation chip: 1pt Blue 60, code-01, baseline alignment, active fill, accessible label
 - [x] 4.6 Wire chip press to expand the rail, scroll the matching row into view, and set the active citation without navigating
 - [x] 4.7 Build the folded rail: 48pt toggle, `Sources`, `3 cited`, 16pt chevron, no layout shift when opening
@@ -76,7 +76,7 @@
 
 ## 8. Accessibility
 
-- [ ] 8.1 Audit every text/background pair against AA; document the Gray 60 placeholder deviation
+- [x] 8.1 AA audit run live from tokens.ts hexes (docs/mocks/2026-11-14-open-decisions §04); placeholder bumped to Gray 70 (`textPlaceholder`), deviation closed
 - [ ] 8.2 Verify every control has a 48pt target; confirm the chip/rail equivalent and WCAG 2.5.8 spacing exception
 - [ ] 8.3 Add screen-reader labels, roles, and states for chips, rail toggle, source rows, current thread, busy rows, send, cancel, and retry
 - [ ] 8.4 Run a VoiceOver pass on iOS and a TalkBack pass on Android; fix reading order and duplicate announcements
@@ -102,8 +102,8 @@
 - [x] 10.2 Replace `SourcesCarousel` with the cited-first References list; rows carry the run identity (`runId`); no positional `index + 1` badges
 - [x] 10.3 Add the `Contents` disclosure: folded 48pt row with chevron and entry count; entries for Query, each answer section, and References; jump scrolls and announces the target
 - [x] 10.4 Add the query copy button: 16pt icon, 48pt target, verbatim clipboard write, polite `Copied` announcement and toast
-- [ ] 10.5 Apply the reading ramp on wide viewports: body-02 16/24, 65–75ch measure centered above 600pt; keep the native 16pt gutter below
-- [ ] 10.6 Add the toast primitive: Carbon inline-notification anatomy, top under the masthead, one visible at a time with a queue, 4s polite default, persistent assertive errors with action, no API URL; Reduce Motion respected
+- [x] 10.5 Measure capped at 450pt (owner 2026-11-14, sweet spot 424–450 = 65–75ch at measured 6.42px/char); gutters unchanged below 600pt
+- [x] 10.6 Toast primitive reconciled to A1 (Carbon inline-notification anatomy, top under masthead, queue, 4s polite, persistent assertive with action, URL-scrubbed bodies, iOS announce/Android live-region); Reduce Motion respected (no animation exists)
 - [x] 10.7 Add haptics via `expo-haptics`: light on send, soft notification on completion, warning on error, light on copy; no haptics for ambient events
 - [ ] 10.8 Extend the 9.1 screenshot matrix: Contents folded/expanded, reference numbering matching footnotes, copy toast visible, References list replacing the carousel; same 430pt width as the mock
 - [ ] 10.9 UI test decision recorded in the review: screenshot matrix is the gate for this change; Maestro smoke test for send→answer→references lands only if the owner approves it at review

@@ -463,3 +463,21 @@ Charter: owner said "turn all these design problems into an interactive mockup b
 `docs/mocks/2026-11-14-open-decisions/mock.html` (+ shot.png) — throwaway, not production. Six live sections on real Carbon White tokens: 01 meta-line copy (A specced / B short / C none, shown in the real answer-block position), 02 wide-viewport measure (640pt centered vs ≈560pt 65–75ch — the B cap is computed live via canvas measure of Plex Sans, with a pixel ruler), 03 toast primitive (A1 banner vs A2 pill; live queue demo, polite 4s auto-dismiss, assertive persistent with Retry; contract forbids URL-shaped bodies), 04 AA contrast field computed live from tokens.ts hexes — it surfaced Green 50 / White at 3.35:1 (graphic-only bar, not text) and the Gray 50 placeholder on Gray 10 at 3.02:1 (the specced deviation); 05 `overflow-wrap` verdict computed from layout (`anywhere` wins on the 430pt column), 06 the five implemented run states switchable for the 5.10 fixture question. 07 is the full decision index: every open item in the change including non-visual ones, each with a pick.
 
 Pending owner verdicts: 01–06 picks + 07-a…07-j (Maestro, dead files, mock commits 369cde2/9da12a9, TODO.md scope, 4.6/4.11, archive). Answering the mock unblocks 9.7/9.8 and the archive gate. Undo: delete the folder.
+
+## 2026-11-14 — error-copy decision mock (decision 06)
+
+`docs/mocks/2026-11-14-run-error-copy/` — the 2026-11-14 decision-breakdown picked up the owner's flag that the `Search didn't finish` block is too much text. Three variants rendered side by side on real tokens: A title + `G5_RUNTIME` only (my pick), B + one short sentence (`No sentence was selected.`), C current two-line body. Each carries the assertive VoiceOver announcement string and a click-to-mark selection frame; verdict folds into `components/answer/answer-error.tsx`. Untracked at this writing; owner picks before fold-in. Undo: delete the folder.
+
+## 2026-11-14 — measure-pick micro-mock (decision 10.5)
+
+Owner asked for a visual artifact for the reading-measure pick instead of the numbered list. `docs/mocks/2026-11-14-measure-pick/` — true-scale width bars (1pt = 1.5px: 424 / 450 / 560 / 640-current) plus a live flip-through frame with a canvas-measured ch readout. Found while building it: Plex Sans averages 6.42px/char @16px, so 65–75ch is 424–482pt; the "≈560PT" label in the 2026-11-14 decision mock was wrong (its live toggle rendered ~424pt). Candidates put to the owner: 424 / 450 / 560 / 640-current. Untracked at this writing. Undo: delete the folder.
+
+## 2026-11-14 — adopt-carbon-interface: owner picks folded in
+
+Charter: owner answered the 2026-11-14 decision-breakdown mock and the run-error-copy mock (1 none · 2 B · 3 A1 · 4 gray 70 · 5 wrap · 6 error trimmed + `Retrieval stopped · code G5_RUNTIME` gloss · 7 Maestro at the end; 10.5 narrowed to the 424–450 sweet spot after a true-scale micro-mock).
+
+Picks implemented: (1) meta line removed from `answer-block.tsx` (descoped, task 4.4). (2) `layout.maxWidth` 640→450 in tokens/test/use-content-width (task 10.5) — 70ch at the measured Plex Sans average; sub-600pt behavior unchanged. (3) Toast reconciled to A1 in `components/ui/toast.tsx`: bundle icons replace text glyphs, announce is iOS-only with `accessibilityLiveRegion` covering Android (no double announce), bodies scrubbed URL-shaped before render/announce via `lib/toast-text.ts` (+5 tests). (4) `textPlaceholder: gray['70']` token; composer dock uses it (task 8.1 — no deviation left). (5) overflow-wrap: no code change — RN wraps unbreakable runs natively; mock verified the layout math. (6) `answer-error.tsx` now renders title + `Retrieval stopped · code {code}` only (task re: error density); assertive announce aligned.
+
+Also fixed, pre-existing and unrelated: `app/index.tsx` `renderData` returned `null` where assistant-ui requires `ReactElement` — fails typecheck on clean HEAD (verified via stash); `<></>` + biome-ignore comment.
+
+Tasks.md: 4.4, 8.1, 10.5, 10.6 checked. Gates: typecheck 3/3 · 102/102 tests (17 files) · lint/format clean. NOT device-verified; Maestro suite is the owner's "in the end" gate. Untracked: mocks `2026-11-14-run-error-copy/`, `2026-11-14-measure-pick/`, `TODO.md`. Undo: revert this entry's files.

@@ -4,21 +4,19 @@ import { Icon } from '../ui/icon'
 
 type AnswerErrorProps = {
   code: string
-  message: string
   onRetry: () => void
 }
 
 // Inline failure in the assistant slot: Red 60 rule, honest code, one action.
 // The raw API URL never renders here (adapter strips it before it reaches us).
-export function AnswerError({ code, message, onRetry }: AnswerErrorProps) {
+export function AnswerError({ code, onRetry }: AnswerErrorProps) {
   return (
     <View style={styles.block} accessibilityRole="alert">
       <View style={styles.titleRow}>
         <Icon name="error" size={16} color={colors.error} />
         <Text style={styles.title}>Search didn&apos;t finish</Text>
       </View>
-      <Text style={styles.message}>{message}</Text>
-      <Text style={styles.code}>{code}</Text>
+      <Text style={styles.code}>Retrieval stopped · code {code}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Retry the request"
@@ -41,7 +39,6 @@ const styles = StyleSheet.create({
   },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: layout.inner },
   title: { ...typeStyles.heading01, color: colors.textPrimary },
-  message: { ...typeStyles.bodyCompact01, color: colors.textSecondary },
   code: { ...typeStyles.code01, color: colors.textHelper },
   retry: {
     alignSelf: 'flex-start',

@@ -22,6 +22,7 @@ export const colors = {
   textPrimary: gray['100'],
   textSecondary: gray['70'],
   textHelper: gray['60'],
+  textPlaceholder: gray['70'],
   textDisabled: 'rgba(22,22,22,0.25)',
   action: '#0f62fe',
   actionPressed: '#0043ce',
@@ -124,7 +125,7 @@ export const layout = {
   chip: 20,
   chipLabel: 12,
   index: 24,
-  maxWidth: 640,
+  maxWidth: 450,
   wideBreakpoint: 600,
 } as const
 
