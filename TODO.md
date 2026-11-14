@@ -1,0 +1,3 @@
+- [] fix the extra PROGRESS.md, TASKS.md, JOURNAL.md and /docs with mockups
+- [] include visuals in the answer
+- [] structure the answer
