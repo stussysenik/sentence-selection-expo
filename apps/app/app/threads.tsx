@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Masthead } from '../components/masthead'
 import { colors, fonts, layout, radii, typeStyles } from '../lib/tokens'
+import { useContentWidth } from '../lib/use-content-width'
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message
@@ -24,6 +25,7 @@ function errorMessage(error: unknown): string {
 }
 
 export default function ThreadsScreen() {
+  const contentWidth = useContentWidth()
   const router = useRouter()
   const aui = useAui()
   const items = useAuiState((state) => state.threads.threadItems)
@@ -64,7 +66,7 @@ export default function ThreadsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <Masthead leading="back" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, contentWidth]}>
         <Text style={styles.title}>PAST THREADS</Text>
         {/* <Text style={styles.subtitle}>SAVED THREADS</Text> */}
 
@@ -204,7 +206,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: {
     flexGrow: 1,
-    padding: 16,
+    paddingVertical: 16,
+    width: '100%',
+    alignSelf: 'center',
   },
   title: {
     ...typeStyles.heading03,

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, typeStyles } from '../lib/tokens'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { colors, layout } from '../lib/tokens'
+import { Icon } from './ui/icon'
 
 type MastheadProps = {
   leading?: 'menu' | 'back'
@@ -14,27 +15,17 @@ export function Masthead({ leading = 'menu' }: MastheadProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={leading === 'menu' ? 'Open past threads' : 'Back'}
-        hitSlop={8}
         onPress={() =>
           leading === 'menu' ? router.push('/threads') : router.back()
         }
-        style={styles.leading}
+        style={({ pressed }) => [styles.leading, pressed && styles.pressed]}
       >
-        {leading === 'menu' ? (
-          <View style={styles.hamburger}>
-            <View style={styles.line} />
-            <View style={styles.line} />
-            <View style={styles.line} />
-          </View>
-        ) : (
-          <Text style={styles.back}>←</Text>
-        )}
+        <Icon
+          name={leading === 'menu' ? 'menu' : 'back'}
+          size={20}
+          color={colors.textPrimary}
+        />
       </Pressable>
-
-      {/* <View pointerEvents="none" style={styles.brand}>
-        <Text style={styles.mark}>S/S</Text>
-        <Text style={styles.name}>SENTENCE SELECTION</Text>
-      </View> */}
 
       <View style={styles.spacer} />
     </View>
@@ -43,56 +34,22 @@ export function Masthead({ leading = 'menu' }: MastheadProps) {
 
 const styles = StyleSheet.create({
   masthead: {
+    height: layout.masthead,
+    paddingHorizontal: layout.gutter,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 48,
-    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderColor: colors.borderSubtle,
+    backgroundColor: colors.background,
   },
   leading: {
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-  },
-  hamburger: {
-    justifyContent: 'center',
-    width: 16,
-    gap: 4,
-  },
-  line: {
-    height: 1.5,
-    backgroundColor: colors.textPrimary,
-  },
-  back: {
-    ...typeStyles.code02,
-    color: colors.textPrimary,
-  },
-  brand: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
+    width: layout.control,
+    height: layout.control,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    borderRadius: 0,
   },
-  mark: {
-    ...typeStyles.code02,
-    borderWidth: 1,
-    borderColor: colors.textPrimary,
-    paddingHorizontal: 4,
-    paddingVertical: 3,
-    color: colors.textPrimary,
-  },
-  name: {
-    ...typeStyles.label01,
-    color: colors.textPrimary,
-    textTransform: 'uppercase',
-  },
-  spacer: {
-    width: 24,
-    height: 24,
-  },
+  pressed: { backgroundColor: colors.layer },
+  spacer: { width: layout.control, height: layout.control },
 })

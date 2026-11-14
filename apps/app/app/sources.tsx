@@ -13,12 +13,14 @@ import type { SelectResponse } from '@repo/core/contracts'
 import { getRun } from '../lib/api'
 import { useRetrieval } from '../lib/retrieval-context'
 import { colors, typeStyles } from '../lib/tokens'
+import { useContentWidth } from '../lib/use-content-width'
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
 }
 
 export default function SourcesScreen() {
+  const contentWidth = useContentWidth()
   const router = useRouter()
   const params = useLocalSearchParams<{
     id?: string
@@ -96,7 +98,7 @@ export default function SourcesScreen() {
       </View>
 
       {source ? (
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView contentContainerStyle={[styles.content, contentWidth]}>
           <Text style={styles.label}>{source.provider ?? 'SOURCE'}</Text>
           <Text style={styles.title}>{source.title}</Text>
           <Text style={styles.url}>{source.url}</Text>
@@ -175,7 +177,11 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     textTransform: 'uppercase',
   },
-  content: { padding: 16 },
+  content: {
+    paddingVertical: 16,
+    width: '100%',
+    alignSelf: 'center',
+  },
   label: {
     ...typeStyles.label01,
     color: colors.textHelper,

@@ -19,12 +19,12 @@
 
 ## 3. Shell
 
-- [ ] 3.1 Rebuild `masthead.tsx`: 48 high, 16 gutter, 1pt Gray 20 rule, 48 target, 20 icon, no resurrected brand
-- [ ] 3.2 Rebuild `bottom-composer-dock.tsx`: Gray 10 field, 1pt Gray 50 baseline, 64–120 height, 48 square send, Blue 60 enabled, Gray 20/Gray 50 disabled, Blue 70 pressed
-- [ ] 3.3 Add the composer focus state: 2pt Blue 60 bottom rule with no height change
-- [ ] 3.4 Restyle `home-hero.tsx` with the 48pt S/S mark, `code-02`, `heading-03`, and 24pt gap; keep the hero copy hidden
-- [ ] 3.5 Verify safe areas, keyboard avoidance, and composer height on iOS and Android
-- [ ] 3.6 Add 24pt gutters and a 640 maximum content width above 600pt; keep 16pt below
+- [x] 3.1 Rebuild `masthead.tsx`: 48 high, 16 gutter, 1pt Gray 20 rule, 48 target, 20 icon, no resurrected brand
+- [x] 3.2 Rebuild `bottom-composer-dock.tsx`: Gray 10 field, 1pt Gray 50 baseline, 64–120 height, 48 square send, Blue 60 enabled, Gray 20/Gray 50 disabled, Blue 70 pressed
+- [x] 3.3 Add the composer focus state: 2pt Blue 60 bottom rule with no height change
+- [x] 3.4 Restyle `home-hero.tsx` with the 48pt S/S mark, `code-02`, `heading-03`, and 24pt gap; keep the hero copy hidden
+- [ ] 3.5 Verify safe areas, keyboard avoidance, and composer height on iOS and Android (owner device pass; harness has no device here)
+- [x] 3.6 Add 24pt gutters and a 640 maximum content width above 600pt; keep 16pt below
 
 ## 4. Answer Surface
 

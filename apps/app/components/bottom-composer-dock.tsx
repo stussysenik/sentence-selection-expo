@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { ComposerPrimitive, useAuiState } from '@assistant-ui/react-native'
-import { StyleSheet, Text, View } from 'react-native'
-import { colors, radii, typeStyles } from '../lib/tokens'
+import { StyleSheet, View } from 'react-native'
+import { colors, layout, radii, typeStyles } from '../lib/tokens'
+import { Icon } from './ui/icon'
 
 type BottomComposerDockProps = {
   placeholder?: string
@@ -10,27 +12,38 @@ export function BottomComposerDock({
   placeholder = 'What do you want to know?',
 }: BottomComposerDockProps) {
   const canSend = useAuiState((state) => state.composer.canSend)
+  const [focused, setFocused] = useState(false)
 
   return (
     <ComposerPrimitive.Root style={styles.dock}>
-      <View style={styles.card}>
+      <View style={styles.field}>
         <ComposerPrimitive.Input
           style={styles.input}
           placeholder={placeholder}
           placeholderTextColor={colors.textHelper}
           accessibilityLabel="Search query input"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           multiline
           submitMode="none"
         />
-        <View style={styles.footer}>
-          <ComposerPrimitive.Send
-            accessibilityLabel="Send search query"
-            accessibilityRole="button"
-            style={[styles.sendButton, !canSend && styles.sendDisabled]}
-          >
-            <Text style={[styles.arrow, !canSend && styles.arrowDisabled]}>↑</Text>
-          </ComposerPrimitive.Send>
-        </View>
+        <ComposerPrimitive.Send
+          accessibilityLabel="Send search query"
+          accessibilityRole="button"
+          disabled={!canSend}
+          style={({ pressed }) => [
+            styles.sendButton,
+            !canSend && styles.sendDisabled,
+            pressed && canSend && styles.sendPressed,
+          ]}
+        >
+          <Icon
+            name="send-up"
+            size={20}
+            color={canSend ? colors.background : colors.borderStrong}
+          />
+        </ComposerPrimitive.Send>
+        {focused && <View style={styles.focusRule} pointerEvents="none" />}
       </View>
     </ComposerPrimitive.Root>
   )
@@ -38,31 +51,34 @@ export function BottomComposerDock({
 
 const styles = StyleSheet.create({
   dock: {
-    paddingHorizontal: 16,
+    paddingHorizontal: layout.gutter,
     paddingTop: 12,
     paddingBottom: 12,
     backgroundColor: colors.background,
-  },
-  card: {
-    borderWidth: 1,
+    borderTopWidth: 1,
     borderColor: colors.borderSubtle,
-    borderRadius: radii.none,
+  },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: layout.row,
+    maxHeight: 120,
     backgroundColor: colors.layer,
-    padding: 12,
-    gap: 8,
+    borderBottomWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.none,
+    paddingTop: 12,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
+    paddingLeft: 16,
   },
   input: {
-    minHeight: 48,
+    flex: 1,
     maxHeight: 120,
     ...typeStyles.bodyCompact02,
     color: colors.textPrimary,
     textAlignVertical: 'top',
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    paddingTop: 4,
   },
   sendButton: {
     width: 48,
@@ -72,14 +88,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendDisabled: {
-    backgroundColor: colors.borderSubtle,
-  },
-  arrow: {
-    ...typeStyles.heading03,
-    color: colors.background,
-  },
-  arrowDisabled: {
-    color: colors.borderStrong,
+  sendDisabled: { backgroundColor: colors.borderSubtle },
+  sendPressed: { backgroundColor: colors.actionPressed },
+  focusRule: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 2,
+    backgroundColor: colors.action,
   },
 })

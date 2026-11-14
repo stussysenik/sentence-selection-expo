@@ -1,17 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native'
-import { colors, typeStyles } from '../lib/tokens'
+import { colors, radii, typeStyles } from '../lib/tokens'
 
 export function HomeHero() {
   return (
     <View style={styles.hero}>
-      {/* <View style={styles.markBox}>
+      <View style={styles.markBox}>
         <Text style={styles.mark}>S/S</Text>
-      </View> */}
+      </View>
       <Text style={styles.title}>DETERMINISTIC SELECTION</Text>
-      {/* <Text style={styles.copy}>
-        The model returns one sentence ID. The app renders that sentence with its
-        exact source offset.
-      </Text> */}
     </View>
   )
 }
@@ -23,6 +19,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
     paddingBottom: 24,
+    gap: 24,
   },
   markBox: {
     width: 48,
@@ -31,6 +28,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: colors.textPrimary,
+    borderRadius: radii.none,
   },
   mark: {
     ...typeStyles.code02,
@@ -38,15 +36,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typeStyles.heading03,
-    marginTop: 24,
     color: colors.textPrimary,
-    textAlign: 'center',
-  },
-  copy: {
-    ...typeStyles.body01,
-    maxWidth: 280,
-    marginTop: 8,
-    color: colors.textHelper,
     textAlign: 'center',
   },
 })

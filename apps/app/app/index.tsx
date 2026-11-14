@@ -17,6 +17,7 @@ import * as Clipboard from 'expo-clipboard'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { SelectResponse } from '@repo/core/contracts'
 import { BottomComposerDock } from '../components/bottom-composer-dock'
+import { useContentWidth } from '../lib/use-content-width'
 import { HomeHero } from '../components/home-hero'
 import { Masthead } from '../components/masthead'
 import { RetrievalDocument } from '../components/retrieval-document'
@@ -27,6 +28,7 @@ import { useToast } from '../components/ui/toast'
 import { colors, typeStyles } from '../lib/tokens'
 
 export default function HomeScreen() {
+  const contentWidth = useContentWidth()
   const { run, result } = useRetrieval()
   const listRef = useRef<ComponentRef<
     typeof ThreadPrimitive.MessagesFlatList
@@ -80,7 +82,7 @@ export default function HomeScreen() {
         <ThreadPrimitive.Root style={styles.thread}>
           {/* <ThreadPrimitive.MessagesFlatList
             style={styles.list}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, contentWidth]}
             autoScroll
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
@@ -96,7 +98,7 @@ export default function HomeScreen() {
           <ThreadPrimitive.MessagesFlatList
             ref={listRef}
             style={styles.list}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, contentWidth]}
             autoScroll
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
@@ -264,7 +266,13 @@ const styles = StyleSheet.create({
     color: colors.textHelper,
   },
   list: { flex: 1 },
-  listContent: { flexGrow: 1, gap: 24, padding: 16 },
+  listContent: {
+    flexGrow: 1,
+    gap: 24,
+    paddingVertical: 16,
+    width: '100%',
+    alignSelf: 'center',
+  },
   userMessage: {
     gap: 8,
     borderLeftWidth: 1,
