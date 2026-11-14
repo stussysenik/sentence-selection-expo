@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision 10.5 — reading measure, final pick</title>
+<!--
+  THROWAWAY MICRO-MOCK. Decision 10.5: cap for the wide-viewport answer
+  surface. Bars are true scale (1pt = 1.5px); the frame below flips between
+  the candidate caps with the live ch readout. Pick one: 424 / 450 / 560.
+-->
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-500.woff2') format('woff2');font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('../2026-11-13-carbon-system/fonts/plex-mono-400.woff2') format('woff2');font-display:block}
+  :root{
+    --white:#ffffff; --gray10:#f4f4f4; --gray20:#e0e0e0; --gray30:#c6c6c6;
+    --gray60:#6f6f6f; --gray70:#525252; --gray100:#161616;
+    --blue60:#0f62fe; --blue70:#0043ce;
+    --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--gray10);color:var(--gray100);font-family:var(--sans)}
+  body{padding:40px 48px 56px;min-width:1400px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.32px;color:var(--gray60)}
+  h1{margin:8px 0 0;font-size:28px;line-height:36px;font-weight:400}
+  .sub{margin:10px 0 24px;font-size:14px;line-height:20px;color:var(--gray70);max-width:980px}
+
+  .bars{background:var(--white);border:1px solid var(--gray20);padding:24px;display:flex;flex-direction:column;gap:14px;margin-bottom:28px}
+  .bars-head{font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:var(--gray60)}
+  .bar-row{display:flex;align-items:center;gap:14px}
+  .bar-name{width:132px;flex:none;font-family:var(--mono);font-size:11px;letter-spacing:.24px;color:var(--gray70);text-align:right}
+  .bar-track{position:relative;height:36px;background:var(--gray10);flex:none}
+  .bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--blue60);opacity:.9}
+  .bar-fill.current{background:var(--gray30)}
+  .bar-val{margin-left:12px;font-family:var(--mono);font-size:12px;color:var(--gray70);white-space:nowrap}
+
+  .frame{background:var(--white);border:1px solid var(--gray20)}
+  .frame-head{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--gray20);font-family:var(--mono);font-size:11px;letter-spacing:.32px;color:var(--gray60)}
+  .measure-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 20px 24px}
+  .ruler{height:22px;position:relative;border-bottom:1px solid var(--gray20);width:450px}
+  .ruler i{position:absolute;top:0;bottom:0;border-left:1px solid var(--gray30)}
+  .ruler span{position:absolute;top:3px;transform:translateX(3px);font-family:var(--mono);font-size:10px;color:var(--gray60)}
+  .stage{padding:22px 0 0;display:flex;justify-content:center}
+  .prose{font-size:16px;line-height:24px;max-width:450px;width:100%}
+  .prose p{margin:0 0 14px}
+  .chip{display:inline-flex;align-items:center;min-width:18px;height:18px;padding:0 4px;margin:0 2px;border:1px solid var(--blue60);color:var(--blue60);font-family:var(--mono);font-size:11px;font-weight:500;vertical-align:2px}
+
+  .opts{display:flex;gap:8px;margin:0 0 16px}
+  .opt{height:32px;padding:0 12px;border:1px solid var(--gray30);background:var(--white);font-family:var(--mono);font-size:12px;letter-spacing:.32px;color:var(--gray70);cursor:pointer}
+  .opt:hover{border-color:var(--blue60);color:var(--blue60)}
+  .opt[aria-pressed="true"]{background:var(--gray100);border-color:var(--gray100);color:var(--white)}
+  .pickline{margin-top:20px;border-top:1px solid var(--gray20);padding-top:14px;font-family:var(--mono);font-size:12px;letter-spacing:.32px;color:var(--gray60)}
+</style>
+</head>
+<body>
+
+<div class="kicker">DOCS/MOCKS · 2026-11-14 · THROWAWAY MICRO-MOCK · DECISION 10.5</div>
+<h1>How wide should the answer column be?</h1>
+<p class="sub">Bars are true scale (1pt = 1.5px on this page). The frame flips between the candidates; the ch readout is computed live from an actual canvas measurement of this exact text in IBM Plex Sans 16/24. The question decides: <b>which cap ships above 600pt</b>.</p>
+
+<div class="bars" aria-label="Width comparison">
+  <div class="bars-head">CANDIDATES — TRUE WIDTH</div>
+  <div class="bar-row"><div class="bar-name">424PT · 66CH</div><div class="bar-track" style="width:636px"><div class="bar-fill" style="width:636px"></div></div><div class="bar-val">strictest · 65ch end</div></div>
+  <div class="bar-row"><div class="bar-name">450PT · 70CH</div><div class="bar-track" style="width:675px"><div class="bar-fill" style="width:675px"></div></div><div class="bar-val">middle of the 65–75ch band</div></div>
+  <div class="bar-row"><div class="bar-name">560PT · ~87CH</div><div class="bar-track" style="width:840px"><div class="bar-fill" style="width:840px"></div></div><div class="bar-val">the “≈560” label · outside the band</div></div>
+  <div class="bar-row"><div class="bar-name">640PT · ~100CH</div><div class="bar-track" style="width:960px"><div class="bar-fill current" style="width:960px"></div></div><div class="bar-val">current · Carbon D3</div></div>
+</div>
+
+<div class="opts" role="group" aria-label="Preview width">
+  <button class="opt" data-cap="424" aria-pressed="false">424PT</button>
+  <button class="opt" data-cap="450" aria-pressed="true">450PT</button>
+  <button class="opt" data-cap="560" aria-pressed="false">560PT</button>
+  <button class="opt" data-cap="640" aria-pressed="false">640PT (CURRENT)</button>
+</div>
+
+<div class="frame">
+  <div class="frame-head"><span>ANSWER SURFACE ≥600PT</span><span id="readout">…</span></div>
+  <div class="measure-wrap"><div class="ruler" id="ruler"></div>
+    <div class="stage"><div class="prose" id="col">
+    <p>Sunlight scatters off air molecules, and short blue wavelengths scatter far more strongly than long red ones, which is why the whole dome of the daytime sky reads blue from almost every vantage point rather than only near the sun.<sup class="chip">1</sup></p>
+    <p>This is Rayleigh scattering: efficiency scales with λ⁻⁴, so violet scatters even harder — but the eye and the solar spectrum conspire to make blue dominant, and thicker horizon paths pale the hue toward white.<sup class="chip">2</sup></p>
+    </div></div>
+  </div>
+</div>
+
+<p class="pickline">ANSWER: 424 · 450 · 560 · 640 — PICK FOLDS INTO use-content-width.ts + tokens.ts + tokens.test.ts · NOT SHIPPED</p>
+
+<script>
+const SAMPLE = 'Sunlight scatters off air molecules, and short blue wavelengths scatter far more strongly than long red ones, which is why the whole dome of the daytime sky reads blue from almost every vantage point rather than only near the sun.';
+const c = document.createElement('canvas').getContext('2d');
+c.font = '16px "IBM Plex Sans"';
+const avg = c.measureText(SAMPLE).width / SAMPLE.length;
+const col = document.getElementById('col');
+const readout = document.getElementById('readout');
+const ruler = document.getElementById('ruler');
+function renderRuler(w){
+  ruler.innerHTML = '';
+  for (let x = 0; x <= w; x += 100) {
+    const i = document.createElement('i'); i.style.left = x + 'px'; ruler.appendChild(i);
+    const s = document.createElement('span'); s.textContent = x; s.style.left = x + 'px'; ruler.appendChild(s);
+  }
+  ruler.style.width = w + 'px';
+}
+function apply(cap){
+  cap = Number(cap);
+  col.style.maxWidth = cap + 'px';
+  renderRuler(cap);
+  readout.textContent = 'CAP ' + cap + 'PT · ≈' + Math.round(cap / avg) + 'CH @ 16/24';
+  document.querySelectorAll('[data-cap]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.cap) === cap)));
+}
+document.querySelectorAll('[data-cap]').forEach(b => b.addEventListener('click', () => apply(Number(b.dataset.cap))));
+apply(450);
+</script>
+</body>
+</html>
