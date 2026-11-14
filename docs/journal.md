@@ -429,3 +429,7 @@ Honest gaps and approximations (device/owner pending, not hidden):
 - 10.9 — Maestro smoke decision deferred to the review.
 
 State: committed in reviewable steps; not device-verified; not archived. Undo: revert the three carbon commits (ddabb2e, 7e93602, 3c39f43) plus this entry.
+
+## 2026-11-14 — project AGENTS.md becomes delta-only from the global bases
+
+Owner rewrote AGENTS.md to a pointer + delta rule (global bases own the rules; this file wins on conflict). Committed as given; no project deltas recorded yet — candidates are proposed as diffs by the owner when needed. Undo: revert this commit.
