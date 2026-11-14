@@ -55,6 +55,8 @@ def test_known_answers_bank_passes():
             assert steps[-1]["status"] == item["final_step"], (
                 f"{item['id']}: final step expected {item['final_step']}, got {steps[-1]}"
             )
+            if item["final_step"] in ("checked", "failed", "unchecked"):
+                assert steps[-1].get("detail"), f"{item['id']}: final step must carry a short detail"
             continue
         job = {"op": item["kind"], "lhs": item["lhs"], "rhs": item["rhs"]}
         res = run_worker(job)

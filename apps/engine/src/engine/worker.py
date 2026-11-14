@@ -217,10 +217,13 @@ def _compute_solve(job):
     verdicts = [simplify(residual.subs(var, s)).is_zero for s in solutions]
     if verdicts and all(v is True for v in verdicts):
         step_status = "checked"
+        step_detail = "back-substitution verified"
     elif any(v is False for v in verdicts):
         step_status = "failed"
+        step_detail = "back-substitution failed"
     else:
         step_status = "unchecked"
+        step_detail = "back-substitution undecidable"
     return {
         "status": "ok",
         "steps": [
@@ -229,6 +232,7 @@ def _compute_solve(job):
             {
                 "latex": ", ".join(_sympy_latex(s) for s in solutions) or "no solution",
                 "status": step_status,
+                "detail": step_detail,
             },
         ],
         "solution_latex": ", ".join(_sympy_latex(s) for s in solutions) or "no solution",
@@ -248,7 +252,7 @@ def _compute_diff(job):
         "status": "ok",
         "steps": [
             {"latex": rf"\frac{{d}}{{d{var.name}}} \left({_sympy_latex(expr)} \right)", "status": "unchecked"},
-            {"latex": _sympy_latex(d), "status": "checked"},
+            {"latex": _sympy_latex(d), "status": "checked", "detail": "derived by SymPy differentiation"},
         ],
         "solution_latex": _sympy_latex(d),
     }
@@ -266,14 +270,19 @@ def _compute_integrate(job):
     # an antiderivative is a claim too — verify by differentiating it back
     try:
         verdict = simplify(diff(integ, var) - expr)
-        step_status = "checked" if verdict.is_zero is True else ("failed" if verdict.is_zero is False else "unchecked")
+        if verdict.is_zero is True:
+            step_status, step_detail = "checked", "differentiated back matches the integrand"
+        elif verdict.is_zero is False:
+            step_status, step_detail = "failed", "differentiated back differs from the integrand"
+        else:
+            step_status, step_detail = "unchecked", "back-substitution undecidable"
     except Exception:
-        step_status = "unchecked"
+        step_status, step_detail = "unchecked", "back-substitution undecidable"
     return {
         "status": "ok",
         "steps": [
             {"latex": rf"\int {_sympy_latex(expr)} \, d{var.name}", "status": "unchecked"},
-            {"latex": _sympy_latex(integ) + " + C", "status": step_status},
+            {"latex": _sympy_latex(integ) + " + C", "status": step_status, "detail": step_detail},
         ],
         "solution_latex": _sympy_latex(integ) + " + C",
     }

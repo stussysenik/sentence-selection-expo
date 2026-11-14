@@ -77,6 +77,8 @@ const DerivedStepSchema = z
     latex: z.string().max(2000),
     status: z.enum(['unchecked', 'checked', 'failed']),
     citeIndex: z.number().int().positive().optional(),
+    // engine's short reason for a non-checked step; absent when the engine gives none
+    detail: z.string().max(200).optional(),
   })
   .strict()
 
@@ -84,6 +86,8 @@ const DerivedBlockSchema = z
   .object({
     class: z.enum(['computed', 'verified']),
     label: z.string().max(200).optional(),
+    // engine's terminal value (e.g. solution_latex); the ∴ line renders only from this
+    solution: z.string().max(2000).optional(),
     steps: z.array(DerivedStepSchema).max(30),
   })
   .strict()
@@ -152,6 +156,8 @@ export const SelectResponseSchema = z
         adapters: z.array(AdapterReportSchema).optional(),
         links: z.array(LinkOutcomeSchema).optional(),
         degraded: DegradedNoteSchema.optional(),
+        // server hint (design D8); absent → app renders the complex skeleton
+        mathComplexity: z.enum(['none', 'simple', 'complex']).optional(),
       })
       .strict(),
   })

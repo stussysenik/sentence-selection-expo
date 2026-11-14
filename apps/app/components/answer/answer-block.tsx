@@ -5,8 +5,10 @@ import type { ThreadMessage } from '@assistant-ui/core'
 import { consolidateSelections } from '@repo/core'
 import type { SelectResponse } from '@repo/core/contracts'
 import { referenceList } from '../../lib/citations'
+import { ANSWER_SURFACE_V2 } from '../../lib/flags'
 import { colors, layout, typeStyles } from '../../lib/tokens'
 import { CitationChip } from './citation-chip'
+import { AnswerSections } from './sections'
 import { Icon } from '../ui/icon'
 
 type AnswerBlockProps = {
@@ -26,7 +28,7 @@ export function AnswerBlock({
   listOffset,
   onJumpToCitation,
 }: AnswerBlockProps) {
-  const consolidated = consolidateSelections(response)
+  const consolidated = ANSWER_SURFACE_V2 ? null : consolidateSelections(response)
   const references = referenceList(response)
   const citedTotal = references.cited.length
   const blockRef = useRef<ComponentRef<typeof View> | null>(null)
@@ -50,17 +52,44 @@ export function AnswerBlock({
     return () => clearTimeout(timer)
   }, [response, listRef, listTopRef, listOffset])
 
+  const header = (
+    <View style={styles.header} accessibilityRole="header">
+      <Text style={styles.headerLabel}>ANSWER</Text>
+      <View style={styles.headerRight}>
+        <Icon name="check" size={16} color={colors.verified} />
+        <Text style={styles.headerCount}>{response.meta.selected} selected</Text>
+      </View>
+    </View>
+  )
+
+  if (ANSWER_SURFACE_V2) {
+    const hasDerived = (response.derived?.length ?? 0) > 0
+    const empty = references.cited.length === 0 && !hasDerived
+    return (
+      <View ref={blockRef} style={styles.block}>
+        {header}
+        {empty ? (
+          // placeholder voice until the 07A not-found state lands (task 4.1) — never fabricated content
+          <Text style={styles.empty}>
+            No sentences cleared the gates for this run.
+          </Text>
+        ) : (
+          <AnswerSections
+            response={response}
+            activeCitation={activeCitation}
+            citedTotal={citedTotal}
+            onJumpToCitation={onJumpToCitation}
+          />
+        )}
+      </View>
+    )
+  }
+
   return (
     <View ref={blockRef} style={styles.block}>
-      <View style={styles.header} accessibilityRole="header">
-        <Text style={styles.headerLabel}>ANSWER</Text>
-        <View style={styles.headerRight}>
-          <Icon name="check" size={16} color={colors.verified} />
-          <Text style={styles.headerCount}>{response.meta.selected} selected</Text>
-        </View>
-      </View>
+      {header}
 
-      {consolidated.segments.length > 0 ? (
+      {consolidated && consolidated.segments.length > 0 ? (
         <Text style={styles.answer}>
           {consolidated.segments.map((segment, index) => (
             <Text key={segment.id}>

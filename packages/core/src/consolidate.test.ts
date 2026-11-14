@@ -88,3 +88,69 @@ describe('consolidateSelections', () => {
     expect(consolidated.segments[0]?.sourceUrl).toBe('https://example.com/sky')
   })
 })
+
+describe('derived payload (answer-surface-v2 additive fields)', () => {
+  const base = {
+    requestId: 'req-2',
+    query: 'Solve x**2 - 4 = 0',
+    results: [],
+    sources: [],
+    meta: {
+      provider: 'mock:good',
+      decomposedBy: 'heuristic' as const,
+      strategy: 'lexical_floor' as const,
+      topK: 10,
+      candidates: 0,
+      selected: 0,
+      rejected: 0,
+      durationMs: 1,
+    },
+  }
+
+  test('parses derived blocks with optional detail and solution', () => {
+    const parsed = SelectResponseSchema.parse({
+      ...base,
+      meta: { ...base.meta, mathComplexity: 'complex' },
+      derived: [
+        {
+          class: 'computed',
+          label: 'COMPUTED — DERIVED, NOT FROM YOUR SOURCES',
+          solution: 'x = \\frac{5}{3}',
+          steps: [
+            { latex: 'x^2 - 4 = 0', status: 'unchecked' },
+            {
+              latex: 'x = \\frac{5}{3}',
+              status: 'failed',
+              detail: 'back-substitution failed',
+            },
+          ],
+        },
+      ],
+    })
+    expect(parsed.derived?.[0]?.solution).toBe('x = \\frac{5}{3}')
+    expect(parsed.derived?.[0]?.steps[1]?.detail).toBe('back-substitution failed')
+    expect(parsed.meta.mathComplexity).toBe('complex')
+  })
+
+  test('parses a legacy derived block with no optional fields', () => {
+    const parsed = SelectResponseSchema.parse({
+      ...base,
+      derived: [
+        {
+          class: 'verified',
+          steps: [{ latex: 'a = b', status: 'checked' }],
+        },
+      ],
+    })
+    expect(parsed.derived?.[0]?.solution).toBeUndefined()
+    expect(parsed.meta.mathComplexity).toBeUndefined()
+  })
+
+  test('rejects a mathComplexity value outside the enum', () => {
+    const result = SelectResponseSchema.safeParse({
+      ...base,
+      meta: { ...base.meta, mathComplexity: 'extreme' },
+    })
+    expect(result.success).toBe(false)
+  })
+})

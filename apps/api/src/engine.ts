@@ -8,7 +8,11 @@ export type EngineClaimResult = {
   status: 'unchecked' | 'checked' | 'failed' | 'ok'
   tier?: string
   detail?: string
-  steps?: Array<{ latex: string; status: 'unchecked' | 'checked' | 'failed' }>
+  steps?: Array<{
+    latex: string
+    status: 'unchecked' | 'checked' | 'failed'
+    detail?: string
+  }>
   solution_latex?: string
 }
 

@@ -190,9 +190,11 @@ export async function applyVerification(
               : verdict?.status === 'failed'
                 ? 'failed'
                 : 'unchecked'
+          const detail = verdict?.detail?.slice(0, 200)
           return {
             latex: claim.raw,
             status: label,
+            ...(detail ? { detail } : {}),
           }
         }),
       })
@@ -208,9 +210,11 @@ export async function applyVerification(
         )
         const steps = out.results[0]?.steps ?? []
         if (steps.length > 0) {
+          const solution = out.results[0]?.solution_latex?.slice(0, 2000)
           derived.push({
             class: 'computed',
             label: 'COMPUTED — DERIVED, NOT FROM YOUR SOURCES',
+            ...(solution ? { solution } : {}),
             steps: steps.map((step) => ({
               latex: step.latex,
               status:
@@ -219,6 +223,7 @@ export async function applyVerification(
                   : step.status === 'failed'
                     ? 'failed'
                     : 'unchecked',
+              ...(step.detail ? { detail: step.detail.slice(0, 200) } : {}),
             })),
           })
         }

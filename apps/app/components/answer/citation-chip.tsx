@@ -5,7 +5,8 @@ import { colors, radii, typeStyles } from '../../lib/tokens'
 type CitationChipProps = {
   citation: number
   total: number
-  sourceTitle: string
+  /** omit when the title is not at hand (e.g. step chips) — the label degrades to the ordinal alone */
+  sourceTitle?: string
   active?: boolean
   onPress: () => void
 }
@@ -25,7 +26,11 @@ export function CitationChip({
   return (
     <Text
       accessibilityRole="link"
-      accessibilityLabel={`Citation ${citation} of ${total}, ${sourceTitle}. Jump to reference`}
+      accessibilityLabel={
+        sourceTitle
+          ? `Citation ${citation} of ${total}, ${sourceTitle}. Jump to reference`
+          : `Citation ${citation} of ${total}. Jump to reference`
+      }
       accessibilityState={{ selected: active }}
       onPress={onPress}
       onPressIn={() => setPressed(true)}
