@@ -51,9 +51,9 @@
 
 ## 5. Close the change (P5)
 
-- [ ] 5.1 Update `README.md` with the new structure, commands, and dependency rules
-- [ ] 5.2 Write `docs/architecture.md` as the opinionated structure reference
-- [ ] 5.3 Verify every spec scenario has a named test, gate, or documented owner check
-- [ ] 5.4 Run `openspec validate add-universal-web-platform`
-- [ ] 5.5 Run `pnpm verify` end to end and record the output in `docs/journal.md`
-- [ ] 5.6 Tick every completed task and commit; archiving stays a separate owner gate
+- [x] 5.1 Update `README.md` with the new structure, commands, and dependency rules
+- [x] 5.2 Write `docs/architecture.md` as the opinionated structure reference
+- [x] 5.3 Verify every spec scenario has a named test, gate, or documented owner check
+- [x] 5.4 Run `openspec validate add-universal-web-platform`
+- [x] 5.5 Run `pnpm verify` end to end and record the output in `docs/journal.md`
+- [x] 5.6 Tick every completed task and commit; archiving stays a separate owner gate

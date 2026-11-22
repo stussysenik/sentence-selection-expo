@@ -10,8 +10,10 @@ The model never writes prose. It only returns `{"selected":"<id>"}`.
 - Hono API, OpenAI-compatible chat completions (Groq, NVIDIA NIM, OpenAI)
 - Drizzle ORM on libSQL, Turso for hosted storage
 - Expo SDK 58, Expo Router, React 19, React Native 0.88
+- Next.js 16 web app, Tamagui 3 shared UI, Uno CSS web layout
 - assistant-ui web and native runtimes
 - Vitest, Biome 2
+- IxDF interaction foundation in `@repo/ui` (five dimensions, seven universal-design principles)
 
 ## Quick start
 
@@ -24,11 +26,13 @@ pnpm dev
 
 Copy `.env.example` to `.env.local` and fill the keys you have. The API listens on `http://localhost:8787`. `LLM_PROVIDER=auto` checks `LLM_API_KEY`, then `GROQ_API_KEY`, then `NVIDIA_NIM_API_KEY`, then `GEMINI_API_KEY`; without a key it uses a deterministic mock provider. `SOURCE_ADAPTERS=exa,tavily` turns on live retrieval. `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` switch storage from the local libSQL file to Turso; migrations run at startup. Links inside the query are only fetched when `LINK_FETCH_ENABLED=true` (default false); either way they appear in `meta.links[]` with an explicit status.
 
-Start the web app in a second terminal:
+Start the Next.js web app in a second terminal:
 
 ```sh
 pnpm dev:web
 ```
+
+The Expo web surface stays available as `pnpm dev:expo-web`. Both read from the same Hono API; the Next app uses `NEXT_PUBLIC_API_URL` (default `http://localhost:8787`).
 
 Or start the native app and press `i` for iOS or `a` for Android:
 
@@ -50,27 +54,39 @@ The output is `apps/app/dist`. Expo uses `web.output: "single"`, so the host mus
 
 | Command                | Effect                               |
 | ---------------------- | ------------------------------------ |
-| `pnpm dev`          | API with watch mode                  |
-| `pnpm dev:web`      | Expo web dev server                  |
-| `pnpm dev:app`      | Expo native dev server               |
-| `pnpm start`        | API without watch mode               |
-| `pnpm benchmark`    | Strategy matrix over the mock corpus |
-| `pnpm db:generate`  | Generate a Drizzle migration         |
-| `pnpm test`         | Vitest suite                         |
-| `pnpm typecheck`    | Core, API, and app typechecks        |
-| `pnpm lint`           | Biome, zero warnings                |
-| `pnpm format`         | Biome write                         |
-| `pnpm format:check`   | Biome check                         |
+| `pnpm dev`            | API with watch mode                    |
+| `pnpm dev:web`        | Next.js web dev server                 |
+| `pnpm dev:expo-web`   | Expo web dev server                    |
+| `pnpm dev:app`        | Expo native dev server                 |
+| `pnpm start`          | API without watch mode                 |
+| `pnpm benchmark`      | Strategy matrix over the mock corpus   |
+| `pnpm db:generate`    | Generate a Drizzle migration           |
+| `pnpm tokens:generate`| Mirror Carbon tokens into `@repo/ui`   |
+| `pnpm css:generate`   | Rebuild the committed Uno CSS file     |
+| `pnpm css:check`      | Regenerate and diff the CSS file       |
+| `pnpm test`           | Vitest suite                           |
+| `pnpm typecheck`      | Typecheck all five JS packages         |
+| `pnpm lint`           | Biome, zero warnings                   |
+| `pnpm build:web`      | Next.js production build               |
+| `pnpm verify`         | All gates, including both web builds   |
+| `pnpm format`         | Biome write                            |
+| `pnpm format:check`   | Biome check                            |
 ## Architecture
 
 ```
 packages/core   Domain types, contracts, decomposition, indexing,
                 ranking, strategies, gates, pipeline, benchmark
+packages/ui     Tamagui config/provider, mirrored Carbon tokens,
+                IxDF interaction foundation, universal primitives
 apps/api        Hono routes, LLM provider, source adapters, Drizzle
                 schema and repository, rejection log, benchmark CLI
 apps/app        Expo web and native UI, assistant-ui thread-list and
                 history adapters, API client, retrieval context
+apps/web        Next.js web surface, Uno layout, typed API client
+apps/engine     Python verified-computation sidecar (no JS manifest)
 ```
+
+Dependency direction is one-way: `apps/* → packages/*` only. `@repo/app` consumes `@repo/ui` through one isolated `dev-ui` route; no existing screen was migrated. Full rules in `docs/architecture.md`.
 
 Request flow:
 

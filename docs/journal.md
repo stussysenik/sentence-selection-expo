@@ -715,3 +715,17 @@ Charter: P4 of `add-universal-web-platform` — prove the shared package on Expo
 - Owner-kept `IDEA.md`, `RESEARCH.md` untouched.
 
 Undo: revert this commit and delete `apps/app/app/dev-ui.tsx` and `scripts/structure-contract.test.ts`.
+
+## 2026-11-22 — universal web platform P5: change closed, not archived
+
+Charter: P5 of `add-universal-web-platform` — make the structure discoverable, prove every spec scenario has an owner, and run the full gate chain.
+
+- `README.md` updated: Next.js/Tamagui/UnoCSS/IxDF in the stack, `dev:web` vs `dev:expo-web`, the new command table, and the six-package architecture block. `docs/architecture.md` written as the opinionated structure reference (ten rules, verification chain, owner gates).
+- Scenario coverage: workspace rules → `workspace-contract.test.ts` + `structure-contract.test.ts`; token mirror → `tokens.test.ts` (drift proven red/green); IxDF → `interaction.test.ts` + `docs/interaction-foundation.md`; web states → `api.test.ts` (6 cases) + `view-model.test.ts` (3) + real screenshot; cross-platform → isolated dev route + Babel guard + three Expo exports; reproducibility → offline suites, `css:check`, CI `web` job, dated journal entries.
+- Deviations from the design recorded in P3: UnoCSS PostCSS replaced by pre-generated CSS; Tamagui runtime styles instead of generated `outputCSS`; client-provider boundary and `radius.zero` token rename. All are in the change record, not silent.
+- `openspec validate add-universal-web-platform` → valid; status 4/4 artifacts complete.
+- `pnpm verify` → green end to end: typecheck 5/5, lint clean (186 files), tests 249/249 (36 files), `css:check` clean, `next build` static pages, Expo web export complete.
+- Six commits: `fe26f12` plan → `3985c63` gates → `fdb342c` shared UI → `bdd55c3` web → `4f3540d` native proof → this closure. No push: publishing remains an explicit owner gate, and `IDEA.md` / `RESEARCH.md` remain untouched and untracked.
+- Owner gates still open: device review of `/dev-ui`, VoiceOver/Dynamic Type/reduced-motion on hardware, archiving the OpenSpec change, and pushing to origin.
+
+Undo: revert this commit; the previous five phase commits are independently revertible.
