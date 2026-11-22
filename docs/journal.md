@@ -669,3 +669,18 @@ Charter: P1 of `add-universal-web-platform` — one verification entry point and
 - Owner-kept `IDEA.md`, `RESEARCH.md` still untouched.
 
 Undo: revert this commit and delete `scripts/workspace-contract.test.ts`.
+
+## 2026-11-22 — universal web platform P2: shared UI foundation
+
+Charter: P2 of `add-universal-web-platform` — one token source, one universal provider, one IxDF foundation; no existing screen touched.
+
+- `@repo/ui` created: manifest, tsconfig, `UIProvider`, `Panel`, and one barrel export; Tamagui 3.3.3 pinned (peer `react >=19`, satisfied by 19.3.0). No Babel or Metro plugin added, so the 2026-11-14 prop-rewriting failure mode stays closed.
+- `scripts/generate-ui-tokens.ts` (Bun) imports `apps/app/lib/tokens.ts` and writes `packages/ui/src/tokens/generated.ts`; the generated file is excluded from Biome and committed; `pnpm tokens:generate` is the only refresh path.
+- Drift guard proven red/green: editing the mirror's `colors.background` to `#fffffe` failed `colors matches the source exactly` with source and mirror values in the assertion; regenerating restored 10/10 green.
+- Tamagui config built from mirrored Carbon colours, space, size, radius, one light theme, Plex font stacks, and a `wide` media query at 600px; no default `@tamagui/config` tokens mixed in.
+- IxDF constants: `INTERACTION_DIMENSIONS` (5), `UNIVERSAL_DESIGN` (7), `FEEDBACK_STATES` (4), and `TARGET_MIN` = 48 read from `carbonTokens.layout.control`; `docs/interaction-foundation.md` maps each entry to ixdf.org.
+- Style-boundary test scans `packages/ui/src` and `apps/app`, skips `*.web.tsx` and generated payloads, and fails on Uno/CSS imports.
+- Gates: `pnpm typecheck` 4/4 ✓; `pnpm lint` clean (170 files); `pnpm test` 237/237 (33 files, +15). pnpm lockfile updated for Tamagui and transitive packages.
+- Deferred: Tamagui optimising compiler; native consumption in P4.
+
+Undo: revert this commit; delete `packages/ui`, the generator, and the generated mirror.

@@ -15,6 +15,7 @@
       "!docs/mocks",
       "!apps/api/drizzle",
       "!apps/app/lib/katex-generated.ts",
+      "!packages/ui/src/tokens/generated.ts",
       "!**/dist",
       "!**/coverage",
       "!**/.expo"

@@ -18,15 +18,15 @@
 
 ## 2. Shared UI foundation (P2)
 
-- [ ] 2.1 Create `packages/ui` manifest with `@repo/core` dependency and public exports
-- [ ] 2.2 Write `scripts/generate-ui-tokens.ts` that imports the Carbon source and emits `packages/ui/src/tokens/generated.ts`
-- [ ] 2.3 Build `packages/ui/src/tokens/tamagui.config.ts` from mirrored roles, space, type, and motion
-- [ ] 2.4 Add the token drift contract test with exact role/value failure detail
-- [ ] 2.5 Add `UIProvider` and one universal primitive with a barrel export
-- [ ] 2.6 Add `INTERACTION_DIMENSIONS`, `UNIVERSAL_DESIGN`, `FEEDBACK_STATES`, and `TARGET_MIN` with completeness tests
-- [ ] 2.7 Write `docs/interaction-foundation.md` mapping every constant to its IxDF source
-- [ ] 2.8 Add the style-boundary contract test for Uno/CSS imports in shared and app code
-- [ ] 2.9 Run all gates; append the P2 journal entry; commit
+- [x] 2.1 Create `packages/ui` manifest with pinned Tamagui dependencies and public exports (no `@repo/core` import is needed yet)
+- [x] 2.2 Write `scripts/generate-ui-tokens.ts` that imports the Carbon source and emits `packages/ui/src/tokens/generated.ts`
+- [x] 2.3 Build `packages/ui/src/tokens/tamagui.config.ts` from mirrored roles, space, type, and motion
+- [x] 2.4 Add the token drift contract test with exact role/value failure detail
+- [x] 2.5 Add `UIProvider` and one universal primitive with a barrel export
+- [x] 2.6 Add `INTERACTION_DIMENSIONS`, `UNIVERSAL_DESIGN`, `FEEDBACK_STATES`, and `TARGET_MIN` with completeness tests
+- [x] 2.7 Write `docs/interaction-foundation.md` mapping every constant to its IxDF source
+- [x] 2.8 Add the style-boundary contract test for Uno/CSS imports in shared and app code
+- [x] 2.9 Run all gates; append the P2 journal entry; commit
 
 ## 3. Next.js web surface (P3)
 
