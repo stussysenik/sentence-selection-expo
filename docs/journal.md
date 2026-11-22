@@ -641,3 +641,18 @@ Verification: 219/219 vitest green, typecheck clean, biome clean (2 files auto-f
 ## 2026-11-15 — maestro flows + TODO committed; pre-push record (owner-picked)
 
 At the owner's explicit pick ("Commit + push everything"), the two paths deliberately left untracked through the 2026-11-14 slices were committed: `.maestro/` (6 flows: 00-close-tools, 00-dismiss-dev-menu, 00-state, 01-smoke, 02-send-answer-journey, 03-history — Maestro YAML, `appId: host.exp.Exponent`, `openLink: exp://192.168.31.215:8082`) and `TODO.md` (three unchecked items). Honest deltas: the flows are machine/network-specific — the LAN IP changes with the network and the app must be running via Expo Go on :8082 for them to pass; they are not wired into CI and remain device-gated manual verification, per the global Expo testing note (Maestro + Expo Go). The IP is a private LAN address, not a secret. Earlier slices recorded `.maestro/`, `TODO.md` as untouched; this entry supersedes those notes for these two paths. Push to origin/main follows this commit (22 commits total ahead). Undo: revert 80750f9 and this commit, or delete the two paths.
+
+## 2026-11-22 — universal web platform: OpenSpec plan accepted
+
+Charter: owner approved decision 1 (add `apps/web` Next.js, keep Expo web) and asked for an opinionated, disciplined monorepo grounded in IxDF interaction principles, frequent git commits, full Fission-AI OpenSpec planning, and work through to done with reproducibility testing.
+
+- ULTIMATE.md pulled first: `git pull --ff-only` → `Already up to date.` at `21ddc27`; global rules re-read before planning.
+- Decision queue 2–5 settled conservatively by the agent, each reversible: Tamagui additive in new `packages/ui`; Carbon tokens authoritative with a generated mirror and drift test; Uno CSS Next-only; Hono/Drizzle/Turso untouched behind a typed HTTP client.
+- Plan: `openspec/changes/add-universal-web-platform/` holds proposal, six delta specs, design, and tasks; `openspec validate` passes, 4/4 artifacts complete (openspec 1.4.1).
+- Six capabilities: universal-workspace, shared-ui-foundation, interaction-foundation, web-surface, cross-platform-proof, reproducible-verification. Modified capabilities: none.
+- Six phases P0–P5, each closing on gates, a dated journal entry, and one commit. No push without a fresh owner gate.
+- IxDF read from the primary source (ixdf.org): five dimensions and seven universal-design principles become code constants plus `docs/interaction-foundation.md`.
+- Deferred: Tamagui optimising compiler, Expo dev-route release decision, change archiving.
+- Owner-kept `IDEA.md` and `RESEARCH.md` left untouched and untracked.
+
+Undo: revert this commit and delete the change folder.
