@@ -656,3 +656,16 @@ Charter: owner approved decision 1 (add `apps/web` Next.js, keep Expo web) and a
 - Owner-kept `IDEA.md` and `RESEARCH.md` left untouched and untracked.
 
 Undo: revert this commit and delete the change folder.
+
+## 2026-11-22 — universal web platform P1: workspace foundation
+
+Charter: P1 of `add-universal-web-platform` — one verification entry point and one dependency direction before any new package exists.
+
+- Root scripts: `dev:web` now targets the forthcoming `@repo/web` Next app; the previous Expo web command survives as `dev:expo-web`; added `build:web`, `export:web:check`, `tokens:generate`, `verify`.
+- `tsconfig.base.json` gains `@repo/core` and `@repo/ui` path aliases; `turbo.json` gains `build` (with `.next`/`dist` outputs) and `test` tasks; `vitest.config.ts` includes `packages/ui/**`, `apps/web/**`, `scripts/**`.
+- New `scripts/workspace-contract.test.ts` parses every `apps/*` and `packages/*` manifest: namespaced `@repo/*` names, no package depends on an application; 3 tests.
+- CI web job deferred to P3 so no intermediate commit claims a build target that does not exist yet.
+- Gates: `pnpm typecheck` 3/3 ✓; `pnpm lint` clean (159 files); `pnpm test` 222/222 (30 files, +3). pnpm restored the store only; no lockfile change.
+- Owner-kept `IDEA.md`, `RESEARCH.md` still untouched.
+
+Undo: revert this commit and delete `scripts/workspace-contract.test.ts`.

@@ -8,13 +8,13 @@
 ## 1. Workspace foundation (P1)
 
 - [ ] 1.1 Add `@repo/ui` and `@repo/web` to the pnpm workspace by manifest creation (globs already cover them)
-- [ ] 1.2 Add root scripts: `dev:web`, `build:web`, `export:web:check`, `tokens:generate`, `verify`
-- [ ] 1.3 Add `@repo/ui/*` and `@repo/core/*` path aliases to `tsconfig.base.json`
-- [ ] 1.4 Add `build` and `test` tasks to `turbo.json` with config outputs
-- [ ] 1.5 Extend `vitest.config.ts` to include `packages/ui/**` and `apps/web/**` tests
-- [ ] 1.6 Add the workspace contract test (namespaced names, no app-to-app edges)
+- [x] 1.2 Add root scripts: `dev:web`, `build:web`, `export:web:check`, `tokens:generate`, `verify`
+- [x] 1.3 Add `@repo/ui/*` and `@repo/core/*` path aliases to `tsconfig.base.json`
+- [x] 1.4 Add `build` and `test` tasks to `turbo.json` with config outputs
+- [x] 1.5 Extend `vitest.config.ts` to include `packages/ui/**` and `apps/web/**` tests
+- [x] 1.6 Add the workspace contract test (namespaced names, no app-to-app edges)
 - [ ] 1.7 Add a `web` CI job; keep `verify` and `engine` jobs unchanged
-- [ ] 1.8 Run typecheck, lint, and test; append the P1 journal entry; commit
+- [x] 1.8 Run typecheck, lint, and test; append the P1 journal entry; commit
 
 ## 2. Shared UI foundation (P2)
 

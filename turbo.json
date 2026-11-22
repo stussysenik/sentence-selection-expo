@@ -4,6 +4,13 @@
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "test": {
+      "dependsOn": ["^test"]
+    },
     "//#test:root": {},
     "//#lint:root": {},
     "//#format:check:root": {}

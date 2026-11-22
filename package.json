@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local --watch apps/api/src/index.ts",
     "dev:app": "sh scripts/dev-app.sh",
-    "dev:web": "pnpm -C apps/app web",
+    "dev:web": "pnpm -C apps/web dev",
+    "dev:expo-web": "pnpm -C apps/app web",
+    "build:web": "pnpm -C apps/web build",
+    "export:web:check": "pnpm -C apps/app export:web",
+    "tokens:generate": "bun scripts/generate-ui-tokens.ts",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build:web && pnpm export:web:check",
     "login": "pnpm -C apps/app expo login",
     "start": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local apps/api/src/index.ts",
     "benchmark": "bun --env-file=.env --env-file=.env.local apps/api/src/benchmark-cli.ts",

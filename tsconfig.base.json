@@ -10,6 +10,13 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@repo/core": ["./packages/core/src/index.ts"],
+      "@repo/core/*": ["./packages/core/src/*"],
+      "@repo/ui": ["./packages/ui/src/index.ts"],
+      "@repo/ui/*": ["./packages/ui/src/*"]
+    },
     "forceConsistentCasingInFileNames": true,
     "noEmit": true
   }
