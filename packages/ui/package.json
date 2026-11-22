@@ -14,6 +14,14 @@
       "types": "./src/tokens/tamagui.config.ts",
       "default": "./src/tokens/tamagui.config.ts"
     },
+    "./provider": {
+      "types": "./src/provider.tsx",
+      "default": "./src/provider.tsx"
+    },
+    "./tokens": {
+      "types": "./src/tokens/generated.ts",
+      "default": "./src/tokens/generated.ts"
+    },
     "./foundation": {
       "types": "./src/foundation/interaction.ts",
       "default": "./src/foundation/interaction.ts"

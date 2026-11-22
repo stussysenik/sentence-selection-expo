@@ -684,3 +684,20 @@ Charter: P2 of `add-universal-web-platform` — one token source, one universal 
 - Deferred: Tamagui optimising compiler; native consumption in P4.
 
 Undo: revert this commit; delete `packages/ui`, the generator, and the generated mirror.
+
+## 2026-11-22 — universal web platform P3: Next.js web surface
+
+Charter: P3 of `add-universal-web-platform` — a dedicated web app with Uno layout, shared Tamagui provider, typed API client, and honest states.
+
+- `apps/web` created with Next 16.4.6 App Router, strict TypeScript, `transpilePackages` for Tamagui and workspace packages; root `dev:web` and `build:web` wired, and the old Expo web command kept as `dev:expo-web`.
+- Uno CSS delta from design D4: the PostCSS plugin could not load its config under Turbopack (first a JSX `ParseError` from the shared barrel, then `Cannot find module as expression is too dynamic`). Replaced with deterministic pre-generation: `apps/web/app/uno-source.css` → `uno.generated.css` via `apps/web/scripts/generate-css.mjs`; `pnpm css:generate` writes it and `pnpm css:check` regenerates then git-diffs the committed file. Config imports the generated token mirror by relative path (jiti does not honour workspace subpath exports); `postcss.config.mjs` removed.
+- Tamagui SSR: importing the shared barrel from a server component evaluated `createContext` against React's server build. Fix: a dedicated `@repo/ui/provider` export plus an app-local `'use client'` wrapper (`apps/web/components/ui-provider.tsx`); the layout imports only that. Tamagui rejected token name `radius.none` as a CSS-wide keyword, so the config maps it to `radius.zero` while the Carbon source keeps `none`.
+- Typed client `apps/web/lib/api.ts` validates requests and responses with `@repo/core` zod schemas; injected `fetch` makes six offline contract tests possible (success, offline, 503, non-JSON, wrong shape, empty query). `lib/view-model.ts` is pure; three tests pin selected/rejected/order.
+- Web surface renders idle/loading/success/empty/error using `FEEDBACK_STATES` announcements, `TARGET_MIN` (48px) targets, the mirrored Carbon motion duration, and a reduced-motion CSS rule; Uno theme colours derive from the mirrored tokens.
+- Visual proof: throwaway mock and screenshot `docs/mocks/2026-11-22-universal-web/{mock.html,shot.png}`; real production screenshot `real-shot.png` captured from `http://localhost:3000` after `next build` and `pnpm -C apps/web start`. The mock is not imported by any app; the server was stopped after capture.
+- CI: new `web` job runs install, typecheck, lint, test, and `build:web`; `verify` and `engine` jobs unchanged.
+- Gates: typecheck 5/5 ✓; lint clean (184 files); tests 246/246 (35 files, +9); `css:check` clean; `next build` ✓ (static `/` and `/_not-found`).
+- Biome ignores `.next`, `next-env.d.ts`, and generated CSS; `.gitignore` adds `.next/` and `*.tsbuildinfo`.
+- Owner-kept `IDEA.md`, `RESEARCH.md` untouched.
+
+Undo: revert this commit; delete `apps/web` and the mock folder.

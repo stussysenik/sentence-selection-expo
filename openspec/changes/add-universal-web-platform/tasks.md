@@ -13,7 +13,7 @@
 - [x] 1.4 Add `build` and `test` tasks to `turbo.json` with config outputs
 - [x] 1.5 Extend `vitest.config.ts` to include `packages/ui/**` and `apps/web/**` tests
 - [x] 1.6 Add the workspace contract test (namespaced names, no app-to-app edges)
-- [ ] 1.7 Add a `web` CI job; keep `verify` and `engine` jobs unchanged
+- [x] 1.7 Add a `web` CI job; keep `verify` and `engine` jobs unchanged
 - [x] 1.8 Run typecheck, lint, and test; append the P1 journal entry; commit
 
 ## 2. Shared UI foundation (P2)
@@ -30,16 +30,16 @@
 
 ## 3. Next.js web surface (P3)
 
-- [ ] 3.1 Create `apps/web` with App Router, strict TypeScript, and `@repo/ui`/`@repo/core` dependencies
-- [ ] 3.2 Configure Next.js `transpilePackages` for Tamagui and workspace packages; no build-time network
-- [ ] 3.3 Add Uno CSS config, PostCSS integration, and a committed generated stylesheet excluded from Biome
-- [ ] 3.4 Add `UIProvider` and the generated Tamagui CSS to the root layout
-- [ ] 3.5 Add the typed API client using `@repo/core` response schemas and injected fetch
-- [ ] 3.6 Add offline client contract tests for success, transport failure, malformed payload, and empty result
-- [ ] 3.7 Build the home page and ask/answer states from `@repo/ui` primitives and Uno layout
-- [ ] 3.8 Wire feedback states, 48px targets, and reduced motion from the foundation constants
-- [ ] 3.9 Capture the throwaway mock and real-browser screenshot under `docs/mocks/2026-11-22-universal-web/`
-- [ ] 3.10 Run typecheck, lint, tests, and `next build`; append the P3 journal entry; commit
+- [x] 3.1 Create `apps/web` with App Router, strict TypeScript, and `@repo/ui`/`@repo/core` dependencies
+- [x] 3.2 Configure Next.js `transpilePackages` for Tamagui and workspace packages; no build-time network
+- [x] 3.3 Add Uno CSS config and a committed pre-generated stylesheet with a `css:check` regeneration gate (PostCSS plugin dropped — incompatible with Turbopack config loading)
+- [x] 3.4 Add `UIProvider` through an app-local client wrapper; Tamagui runtime styles, no generated CSS file
+- [x] 3.5 Add the typed API client using `@repo/core` response schemas and injected fetch
+- [x] 3.6 Add offline client contract tests for success, transport failure, malformed payload, and empty result
+- [x] 3.7 Build the home page and ask/answer states from `@repo/ui` primitives and Uno layout
+- [x] 3.8 Wire feedback states, 48px targets, and reduced motion from the foundation constants
+- [x] 3.9 Capture the throwaway mock and real-browser screenshot under `docs/mocks/2026-11-22-universal-web/`
+- [x] 3.10 Run typecheck, lint, tests, and `next build`; append the P3 journal entry; commit
 
 ## 4. Cross-platform proof (P4)
 

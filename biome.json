@@ -16,6 +16,9 @@
       "!apps/api/drizzle",
       "!apps/app/lib/katex-generated.ts",
       "!packages/ui/src/tokens/generated.ts",
+      "!apps/web/next-env.d.ts",
+      "!**/*.css",
+      "!**/.next",
       "!**/dist",
       "!**/coverage",
       "!**/.expo"

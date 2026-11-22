@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Universal web surface — interaction mock</title>
+<style>
+  :root {
+    --paper: #ffffff;
+    --layer: #f4f4f4;
+    --ink: #161616;
+    --muted: #525252;
+    --line: #e0e0e0;
+    --action: #0f62fe;
+    --action-press: #0043ce;
+    --error: #da1e28;
+    --verified: #24a148;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--layer);
+    color: var(--ink);
+    font: 14px/20px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 20px; line-height: 28px; margin: 0 0 8px; }
+  .intro { color: var(--muted); margin: 0 0 24px; max-width: 60ch; }
+  .switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .switch button {
+    min-height: 48px; padding: 0 16px; background: var(--paper);
+    border: 1px solid var(--line); color: var(--ink); cursor: pointer;
+  }
+  .switch button[aria-pressed="true"] {
+    border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action);
+  }
+  .frame {
+    background: var(--paper); max-width: 450px; min-height: 420px;
+    border: 1px solid var(--line); padding: 32px 16px;
+  }
+  .frame h2 { font-size: 20px; line-height: 28px; margin: 0 0 8px; }
+  .frame .lede { color: var(--muted); margin: 0 0 24px; }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-height: 48px; border: 0; border-bottom: 1px solid var(--line);
+    background: var(--paper); color: var(--ink); padding: 0 8px; font: inherit;
+  }
+  .ask {
+    min-width: 48px; min-height: 48px; border: 0; background: var(--action);
+    color: white; padding: 0 16px; cursor: pointer; font: inherit;
+  }
+  .ask:active { background: var(--action-press); }
+  .status { min-height: 20px; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 16px; }
+  .status[data-state="error"] { color: var(--error); }
+  ol { list-style: none; margin: 24px 0 0; padding: 0; }
+  li { border-left: 2px solid var(--action); padding-left: 16px; margin-bottom: 16px; }
+  li p { margin: 0 0 4px; font-size: 16px; line-height: 24px; }
+  li a { color: var(--muted); font-size: 12px; line-height: 16px; }
+  .empty { margin-top: 24px; padding: 16px; border: 1px solid var(--line); color: var(--muted); }
+  .spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid var(--line); border-top-color: var(--action); border-radius: 50%; animation: turn .7s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  .pick { color: var(--muted); font-size: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Universal web surface — interaction mock</h1>
+  <p class="intro">Throwaway artifact. Carbon White roles mirrored from <code>apps/app/lib/tokens.ts</code>. Same 48px target floor, 450px measure, and four feedback states as the Next.js surface. Not imported by any app.</p>
+  <div class="switch" role="group" aria-label="State">
+    <button type="button" data-state="idle" aria-pressed="true">Idle</button>
+    <button type="button" data-state="loading" aria-pressed="false">Loading</button>
+    <button type="button" data-state="success" aria-pressed="false">Success</button>
+    <button type="button" data-state="empty" aria-pressed="false">Empty</button>
+    <button type="button" data-state="error" aria-pressed="false">Error</button>
+  </div>
+  <div class="frame">
+    <h2>Sentence selection</h2>
+    <p class="lede">Ask a question. The answer is the exact sentences selected from retrieved sources.</p>
+    <form onsubmit="return false">
+      <label style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Search query input</label>
+      <input aria-label="Search query input" placeholder="What do you want to know?" value="Why is the sky blue?">
+      <button class="ask" type="submit">Ask</button>
+    </form>
+    <p class="status" id="status" role="status" aria-live="polite" data-state="idle">Ready</p>
+    <div id="body"></div>
+  </div>
+  <p class="pick">PICK: feedback vocabulary + target floor + 450px measure — carried into <code>apps/web</code> and <code>@repo/ui</code>.</p>
+</div>
+<script>
+  const sentences = [
+    { text: 'Blue light scatters more than red light in the atmosphere.', citation: 1, host: 'Why the sky is blue · example.com/sky' },
+    { text: 'The scattered blue light reaches your eyes from every direction.', citation: 2, host: 'Rayleigh scattering · example.com/rayleigh' },
+  ]
+  const status = document.getElementById('status')
+  const body = document.getElementById('body')
+  const states = {
+    idle: ['Ready', ''],
+    loading: ['Loading', '<div class="empty"><span class="spin"></span>Searching the sources…</div>'],
+    success: ['2 selected', '<ol>' + sentences.map(s => '<li><p>' + s.text + '</p><a href="#">[' + s.citation + '] ' + s.host + '</a></li>').join('') + '</ol>'],
+    empty: ['Nothing in your sources answers this.', '<div class="empty">Nothing in your sources answers this.</div>'],
+    error: ['The API is unreachable.', '<div class="empty">The API is unreachable. <button class="ask" style="min-height:48px;margin-top:12px;background:var(--paper);color:var(--action);border:1px solid var(--action)">Retry</button></div>'],
+  }
+  function show(name) {
+    status.textContent = states[name][0]
+    status.dataset.state = name
+    body.innerHTML = states[name][1]
+    document.querySelectorAll('.switch button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.state === name))
+    })
+  }
+  document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => show(b.dataset.state)))
+  show('success')
+</script>
+</body>
+</html>

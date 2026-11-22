@@ -18,7 +18,7 @@ export const tamaguiConfig = createTamagui({
       index: carbon.layout.index,
       measure: carbon.layout.maxWidth,
     },
-    radius: carbon.radii,
+    radius: { zero: carbon.radii.none },
     zIndex: { base: 0, raised: 1, overlay: 2 },
   },
   themes: {
