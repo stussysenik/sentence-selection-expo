@@ -248,6 +248,9 @@ importers:
       '@repo/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@repo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       expo:
         specifier: ~58.0.23
         version: 58.0.25(a7d23b5b6daa6e3362d1dc5ea958dc61)

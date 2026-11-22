@@ -43,11 +43,11 @@
 
 ## 4. Cross-platform proof (P4)
 
-- [ ] 4.1 Add `@repo/ui` as a dependency of `@repo/app`
-- [ ] 4.2 Add one isolated dev route in the Expo app router that renders shared primitives
-- [ ] 4.3 Add the structure test for platform overrides and the isolated route
-- [ ] 4.4 Re-run the existing Babel prop regression guard unchanged
-- [ ] 4.5 Run `expo export --platform ios`, `--platform android`, and `--platform web`; append the P4 journal entry; commit
+- [x] 4.1 Add `@repo/ui` as a dependency of `@repo/app`
+- [x] 4.2 Add one isolated dev route in the Expo app router that renders shared primitives
+- [x] 4.3 Add the structure test for platform overrides and the isolated route
+- [x] 4.4 Re-run the existing Babel prop regression guard unchanged
+- [x] 4.5 Run `expo export --platform ios`, `--platform android`, and `--platform web`; append the P4 journal entry; commit
 
 ## 5. Close the change (P5)
 

@@ -701,3 +701,17 @@ Charter: P3 of `add-universal-web-platform` — a dedicated web app with Uno lay
 - Owner-kept `IDEA.md`, `RESEARCH.md` untouched.
 
 Undo: revert this commit; delete `apps/web` and the mock folder.
+
+## 2026-11-22 — universal web platform P4: cross-platform proof
+
+Charter: P4 of `add-universal-web-platform` — prove the shared package on Expo without touching an existing screen.
+
+- `@repo/ui` added to `@repo/app`; isolated `apps/app/app/dev-ui.tsx` renders `UIProvider`, `Panel`, `TARGET_MIN`, and the mirrored action colour. No existing screen, navigation entry, or token file changed.
+- `scripts/structure-contract.test.ts` adds three checks: every package has `src/index.ts`, every platform override has a universal base, and the dev route imports only `@repo/ui` and `react-native`.
+- The existing `babel-props.test.ts` guard ran unchanged in the suite and stayed green; no Babel or Metro plugin was added, so the 2026-11-14 prop-rewriting failure mode remains closed.
+- Expo exports all green: ios (`entry-…hbc`, 8.5MB), android (`entry-…hbc`, 8.5MB), web (index/sources/threads chunks). The web export confirms the pre-existing Expo web surface survived.
+- Gates: typecheck 5/5 ✓; lint clean (186 files); tests 249/249 (36 files, +3).
+- Not claimed: no simulator or device screenshot of the dev route — that visual review stays an owner gate.
+- Owner-kept `IDEA.md`, `RESEARCH.md` untouched.
+
+Undo: revert this commit and delete `apps/app/app/dev-ui.tsx` and `scripts/structure-contract.test.ts`.
