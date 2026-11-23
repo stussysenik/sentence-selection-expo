@@ -22,6 +22,10 @@
       "types": "./src/upload/index.ts",
       "default": "./src/upload/index.ts"
     },
+    "./upload-web": {
+      "types": "./src/upload/upload-surface.web.tsx",
+      "default": "./src/upload/upload-surface.web.tsx"
+    },
     "./tokens": {
       "types": "./src/tokens/generated.ts",
       "default": "./src/tokens/generated.ts"

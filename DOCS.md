@@ -47,3 +47,10 @@ left untouched.
 - Screenshots: `shot-a.png` drop zone hero, `shot-b.png` queue and reading column, `shot-c.png` command line thread.
 - Carbon White tokens, 48px targets, five honest states, pointer with source version and capture time, and a sponsored slot outside the evidence panel.
 - Tasks 1.1 and 1.2 ticked. Task 1.3 is an owner gate: pick a variant before production code moves.
+
+## 2026-11-23 — web surface live
+
+- Variant A chosen as the unified design; `*.web.tsx` renderer added under `@repo/ui/upload-web` with shared model and fixtures.
+- `/files` route live on Next with real-browser proof at `docs/mocks/2026-11-23-magic-upload/real-files.png`.
+- Uno CSS content glob expanded to `../../packages/ui/src/**/*.{ts,tsx}`; Tamagui primitives stay on the native path.
+- Remaining in P1: Expo native upload screen, then engine phases P2 onward.

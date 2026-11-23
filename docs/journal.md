@@ -847,3 +847,16 @@ Charter: owner asked to build the upload interface first. Used `prototype` (UI b
 - Owner gate open: pick a variant at task 1.3 before production code moves.
 
 Undo: delete `docs/mocks/2026-11-23-magic-upload/` and revert this commit.
+
+## 2026-11-23 — magic upload live on web
+
+Charter: owner asked for one interface ready for web deployment and cross-platform. Variant A was taken as the unified design.
+
+- `@repo/ui` gained a shared upload model, five-state labels from `FEEDBACK_STATES`, fixtures with pointer/version/capture-time, and a three-test contract suite. Typecheck, lint, and 252/252 tests green at `d811246`.
+- Web route `/files` added with `UploadClient` and a footer ad slot outside the evidence panel. `next build` green with four static routes.
+- Visual defect found and fixed: Tamagui primitives rendered unstyled on Next web, so `*.web.tsx` uses Uno utility classes while the model and fixtures stay shared. Uno CSS also had to scan `../../packages/ui/src/**` or the shared classes were never generated. Real browser proof at `docs/mocks/2026-11-23-magic-upload/real-files.png` now matches the mock.
+- Compaction checked: `~/.config/opencode/opencode.json` has `auto: true`, `keep.tokens: 20000`, `buffer: 16000`. The configured model `google/gemini-3.7-flash` has a 1,048,576-token window, so a 220k or 326k reading does not trigger compaction. No tool is wired to force it; the handoff is this journal and `ARCHITECTURE.md`.
+- Expo native upload screen not built in this slice. Native still renders `@repo/ui` only at `/dev-ui`.
+- No push without a fresh owner gate.
+
+Undo: revert this commit and delete the `/files` route and real screenshot.
