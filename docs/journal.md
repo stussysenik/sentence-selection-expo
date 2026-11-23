@@ -776,6 +776,17 @@ Charter: owner wants the VC/YC-style framing — what are we creating, is there 
 
 Undo: revert this commit.
 
+## 2026-11-23 — thesis consolidated; credentials mapped
+
+Charter: owner asked about compaction, the keys needed for every file type, and one formulation of the whole idea.
+
+- Consolidated `docs/product-thesis.md` from 586 fragmented lines into one 10-section handoff. Removed duplicate prose while keeping every decision, diagram, source, and owner gate — one fact, one home.
+- Added Credentials by modality: local-first path per format and the paid key alternative. The repo already declares LLM, search, and Turso keys in `.env.example`; `GEMINI_API_KEY` is named in README but absent there (drift recorded, not fixed).
+- Compaction verified in `~/.config/opencode/opencode.json`: `compaction.auto: true`, `keep.tokens: 20000`. The live token counter is not readable from inside a session; no setting was changed.
+- No source code changed. No push without a fresh owner gate.
+
+Undo: revert this commit; earlier thesis entries remain in the journal.
+
 ## 2026-11-23 — free tier and general-case design
 
 Charter: owner proposed free-with-ads distribution, students and general essay use, and asked for blind spots and a build order.
