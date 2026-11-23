@@ -729,3 +729,13 @@ Charter: P5 of `add-universal-web-platform` — make the structure discoverable,
 - Owner gates still open: device review of `/dev-ui`, VoiceOver/Dynamic Type/reduced-motion on hardware, archiving the OpenSpec change, and pushing to origin.
 
 Undo: revert this commit; the previous five phase commits are independently revertible.
+
+## 2026-11-23 — owner notes committed
+
+Charter: owner asked to commit the two dated note files before the product discussion.
+
+- `IDEA.md` and `RESEARCH.md` committed verbatim; no content edits. Both are dated 2026-11-22 and hold the owner's original tech list and first prompt.
+- The notes stay the owner's record. The agent-written design goes to `docs/product-thesis.md` and never overwrites them.
+- Docs-only change; no source code touched and no gates re-run for this commit.
+
+Undo: revert this commit; the two files return to untracked.
