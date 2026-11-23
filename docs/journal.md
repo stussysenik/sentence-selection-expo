@@ -787,6 +787,19 @@ Charter: owner asked about compaction, the keys needed for every file type, and 
 
 Undo: revert this commit; earlier thesis entries remain in the journal.
 
+## 2026-11-23 — engine plan accepted
+
+Charter: owner supplied `.env.local` and asked for the full engine plan with frontend UI, backend system design, and OpenSpec artifacts.
+
+- `.env.local` key names read with values masked; it is gitignored. Present: EXA, TAVILY, GEMINI, GROQ, NVIDIA NIM, Turso URL, auth token, and `TURSO_API_KEY`. No OCR or ASR vendor key, so those modalities start local-first. `GEMINI_API_KEY` is absent from `.env.example` and is recorded as drift to fix in P6.
+- No skill named `obra` exists in `~/.agents/skills` or `~/.gemini/skills`; used the wired OpenSpec and planning path instead.
+- OpenSpec change `build-evidence-engine`: proposal, eight delta specs, design with five diagrams (system flow, frontend sequence, pipeline states, plus the thesis diagrams), and a nine-phase task ledger. `openspec validate` → valid, 4/4 artifacts.
+- Architecture: pure `@repo/core` for unit, ladder, gates, manifest, replay, and claims; `packages/adapters` for all format I/O; `apps/api` for Hono, MCP, and persistence; Turso as the only hosted writer.
+- Frontend: `/files`, `/search`, `/audit` with shared `@repo/ui` evidence primitives and an ad slot outside the evidence panel.
+- No source code changed. Implementation starts only after the owner's decision on the first slice; push remains a separate owner gate.
+
+Undo: revert this commit and delete the change folder.
+
 ## 2026-11-23 — free tier and general-case design
 
 Charter: owner proposed free-with-ads distribution, students and general essay use, and asked for blind spots and a build order.
