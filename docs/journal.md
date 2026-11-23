@@ -764,3 +764,14 @@ Charter: owner wants the Fortune 500 framing, the time-saved model, and owned IP
 - No source code changed. No push without a fresh owner gate.
 
 Undo: revert this commit.
+
+## 2026-11-23 — fundable thesis added
+
+Charter: owner wants the VC/YC-style framing — what are we creating, is there a market, which ubiquitous problems does it solve.
+
+- `docs/product-thesis.md` gains a fundable-thesis section: one-liner, the Google-shaped move (organize evidence, make it provable), why-now thesis, market table with budget owners, six ubiquitous questions, why-us, and an honest boundary.
+- Claim boundary explicit: why-now is a thesis, not a measured fact. The repo has the pipeline, gates, contracts, and typed API; the unit model, manifest, MCP surface, and adapters are designed but unbuilt.
+- No external market numbers used: web search authentication failed this session, so no unverifiable TAM/SAM figure is claimed.
+- No source code changed. No push without a fresh owner gate.
+
+Undo: revert this commit.

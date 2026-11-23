@@ -357,6 +357,83 @@ One counter to carry: a competitor can copy the selection algorithm in a week;
 they cannot copy ten verified format adapters and a replayable decision history
 built with customers. That is the moat to build deliberately.
 
+## Fundable thesis — the proof layer
+
+### One-liner
+
+Every company is deploying agents that make claims. Almost none can prove those
+claims. We turn any file or web source into verbatim, citable evidence with a
+replayable decision trace, exposed as one MCP tool.
+
+### The Google-shaped move
+
+Google's move was to organize the world's information and make it universally
+useful. The equivalent move here is to organize the world's **evidence** and
+make it provable — first for institutions that answer to regulators and boards,
+then for every agent. The shift is from answer engines to evidence engines:
+search returns documents; this returns proof.
+
+### Why now (thesis, not measured fact)
+
+Agents are reaching production faster than the controls around their claims.
+The bottleneck moves from "can the model answer?" to "can the organization
+defend the answer?" That creates a budget line for grounding, audit, and
+provenance of agent output.
+
+```mermaid
+flowchart LR
+    F[Files: PDF, MP4, audio, JPG, code, HTML] --> E[Evidence layer]
+    W[Web search] --> E
+    E --> B[Board pack question]
+    E --> G[General Counsel clause question]
+    E --> R[Regulatory filing evidence]
+    E --> A[Agent via MCP]
+    E --> U[Every employee via agent]
+```
+
+### Market shape
+
+| Segment | Budget owner | Trigger | Wedge |
+|---|---|---|---|
+| Legal and M&A | General Counsel | Discovery deadlines, deal risk | Clause extraction with page cites |
+| Regulated finance and pharma | Compliance | Filings, audits, submissions | Verbatim evidence with replay trace |
+| Enterprise AI platform | Head of AI or CIO | Agents in production | MCP grounding tool for existing agents |
+| Board and investor relations | Company secretary | Board packs, earnings calls | Exact language with pointer |
+| Every employee | IT or Ops | Policy and how-to questions | One call from the agent in use |
+
+Consumer is not the market. Nobody pays to verify a meme. The market is where
+someone is already accountable for a wrong quote.
+
+### Ubiquitous problems
+
+- Where did that number come from?
+- Did we actually promise that?
+- Which policy version applied on that date?
+- Show me the exact line, not a summary
+- Is this agent answer true?
+- Prove it to the auditor, the regulator, or the court
+
+The same six questions appear in NYC legal and finance firms, SF agent teams,
+and regulated operations worldwide. That is what makes the problem general
+rather than vertical-specific; the vertical only decides who pays first.
+
+### Why us
+
+The repo already has the deterministic pipeline, the gate set, the zod
+contracts, and the typed API. The content-addressed unit model, determinism
+manifest, MCP surface, and modality adapters are designed here but not yet
+built. That is a substrate with a head start, not a finished product.
+
+### Honest boundary
+
+The market is gated by accountability budgets, not by universal need. Most
+companies accept a fluent answer until a regulator, court, or board asks for
+proof. Sell to the ones already being asked.
+
+One counter to carry: incumbents could bundle this into their agent stacks.
+The defense is that they optimize for fluent answers and engagement while this
+product optimizes for provability and audit — a different success metric.
+
 ## Sources
 
 Verified by direct fetch on 2026-11-23:
