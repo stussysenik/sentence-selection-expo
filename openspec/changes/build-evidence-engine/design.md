@@ -92,6 +92,8 @@ flowchart TD
 
 **D10 — Verification before scale.** Golden set runs offline with fixed fixtures and repeatable counts. Cost per answered query is recorded per stage. A paid escalation above the configured ceiling is rejected. Every phase commits only after `pnpm verify` is green and a dated journal entry exists.
 
+**D11 — Frontend first, by owner direction.** The magic upload interface is built before the engine: throwaway HTML mock and screenshot, then the Next.js workbench, then the Expo cross-platform upload screen, then the unit model, gates, adapters, and the rest. Fixtures are acceptable in the first slice; fabricated success is not. This reverses the order in the original proposal and follows the house rule that a surface which is the product ships operably before the logic beneath it.
+
 ## Frontend design
 
 | Route | Primary control | Evidence view | State text |

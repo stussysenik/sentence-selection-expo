@@ -1,6 +1,10 @@
 # Architecture (structure reference)
 
-Role: reference — the opinionated rules for this monorepo. The OpenSpec change `add-universal-web-platform` holds the decisions; this file is where a maintainer checks the shape of a new file before writing it.
+Role: append-only structure reference — the opinionated rules for this monorepo. From 2026-11-23 this file is append-only by owner direction: add a dated section rather than rewriting an earlier one. The product and system record lives in root `ARCHITECTURE.md`; the decision board in root `DOCS.md`; the execution record in `docs/journal.md`.
+
+## 2026-11-22 — original structure rules (superseded in place by append-only policy only)
+
+The OpenSpec change `add-universal-web-platform` holds the platform decisions; this file is where a maintainer checks the shape of a new file before writing it.
 
 ## Layout
 

@@ -824,3 +824,14 @@ Charter: owner asked to use available internet search. Harness `websearch` retur
 - No source code changed. No push without a fresh owner gate.
 
 Undo: revert this commit.
+
+## 2026-11-23 — append-only docs and frontend-first order
+
+Charter: owner asked for the superpowers and Matt Pocock skills, an append-only `ARCHITECTURE.md` and `DOCS.md`, and web app, GUI, and cross-platform mobile first to create the magic upload interface.
+
+- Loaded `using-superpowers` and `grilling` (the Matt Pocock-style type and domain interview). Applied the grilling pass to the planned model and recorded ten concrete type fixes in `ARCHITECTURE.md`: discriminated pointer union, readonly event log, branded selected ID, typed candidates, five-variant answer state, required tenant ID, typed replay result, branded cost ceiling, format-code union, and a strict manifest schema.
+- Root `ARCHITECTURE.md` created append-only as the single architecture progression record. Root `DOCS.md` created append-only as the board with decision queue and phase status. `docs/architecture.md` declared append-only from this date, keeping its original rules as a dated section.
+- OpenSpec `build-evidence-engine` reordered: D11 records the frontend-first owner decision; `tasks.md` P1 is now the magic upload interface (mock, owner review, Next workbench, Expo cross-platform screen, real screenshot), with engine phases following. `openspec validate` → valid after the edit.
+- No source code changed. No push without a fresh owner gate.
+
+Undo: revert this commit and delete `ARCHITECTURE.md` and `DOCS.md`.
