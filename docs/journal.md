@@ -776,6 +776,18 @@ Charter: owner wants the VC/YC-style framing — what are we creating, is there 
 
 Undo: revert this commit.
 
+## 2026-11-23 — free tier and general-case design
+
+Charter: owner proposed free-with-ads distribution, students and general essay use, and asked for blind spots and a build order.
+
+- Captured the strongest version of the free tier plus the inverted claim-audit path in `docs/product-thesis.md`.
+- Blind spots named: stopping rule, context collapse, temporal validity, negative evidence, draft-to-claim inversion, unit economics of ads, ad-trust boundary, distribution inside the editor.
+- Build order: universal unit with version and timestamp, context and coverage gates on a golden set, FILES adapters, claim-audit path, browser and MCP surface, cost-per-answered-query gate.
+- Recorded the honest conflict: ad-funded reach and auditable proof share the engine but not the incentives. No implementation started; this is a direction, not an approved build.
+- No source code changed. No push without a fresh owner gate.
+
+Undo: revert this commit.
+
 ## 2026-11-23 — external evidence for the thesis
 
 Charter: owner asked to use available internet search. Harness `websearch` returned HTTP 401; Exa tool is not wired; DuckDuckGo Lite over `curl` worked.

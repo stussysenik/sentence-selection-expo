@@ -437,6 +437,72 @@ One counter to carry: incumbents could bundle this into their agent stacks.
 The defense is that they optimize for fluent answers and engagement while this
 product optimizes for provability and audit — a different success metric.
 
+## Free tier, students, and the general case
+
+### Strongest version of the idea
+
+Release the proof layer free, funded by ads, as a writing utility: paste a draft
+or ask a question, get exact source sentences with pointers and a replay trace.
+A student writing an essay and a professional writing a memo have the same
+underlying need — every claim must be traceable. Distribution is where they
+already write: browser extension, document add-in, and MCP in the agent they
+use. Ads fund the free tier; the deterministic core stays private.
+
+### Blind spots worth designing for
+
+- **Stopping rule** — the hard part is deciding when there is enough evidence,
+  not finding one quote. Encode coverage across subquestions as a gate.
+- **Context collapse** — a verbatim sentence can be true in source and misleading
+  alone. Store surrounding sentences and check negation or conditionals before
+  accepting the span.
+- **Temporal validity** — policies and contracts change. The pointer must carry
+  source version and date, or a correct quote from an old version becomes a
+  wrong answer.
+- **Negative evidence** — "no such policy" is a claim too. Distinguish "scope
+  searched, none found" from "search failed" with a coverage receipt.
+- **Inverted pipeline** — students do not ask a question first; they write a
+  draft and need claims checked. Run the engine backwards: draft → claims →
+  evidence → unsupported-claim report.
+- **Unit economics** — free plus ads means cost per answered query must stay
+  below ad revenue per query. The cheap-first ladder is the business model, not
+  just a performance trick.
+- **Ad trust boundary** — never place an ad adjacent to a citation. A paid source
+  and a cited source must be visibly different or the product loses the one
+  thing it sells.
+- **Distribution** — students will not open another app. The product must live
+  in the editor and the agent, not behind a new login.
+
+```mermaid
+flowchart LR
+    D[Draft or question] --> C[Claim decomposition]
+    C --> E[Evidence engine]
+    E --> S[Supported claims with citations]
+    E --> U[Unsupported claims with coverage receipt]
+    S --> R[Replay trace]
+    U --> R
+```
+
+### How to build it, in order
+
+1. Extend `@repo/core` with a universal evidence unit carrying pointer, source
+   version, and timestamp. Contract tests first.
+2. Add context and coverage gates; measure them on a golden set with known
+   hallucination traps and publish the measured rate.
+3. Build FILES adapters in order: PDF, text, HTML, then audio and video through
+   transcripts. One adapter per format, offline fixtures, no live calls in tests.
+4. Build the inverted claim-audit path: draft → claims → evidence → report.
+   That is the student-facing feature.
+5. Ship the free surface where writing happens: browser extension and MCP first,
+   web app second. Ads only outside the evidence panel.
+6. Add cost-per-answered-query as a metric and make the cheap-first ladder a
+   hard gate. If an ad cannot cover the escalation, the escalation does not ship.
+
+### Honest cost of this direction
+
+A free ad-funded product optimizes reach; an auditable B2B product optimizes
+proof. They share the engine but not the incentives. Serving both from one
+roadmap is the risk to watch.
+
 ## External evidence (fetched 2026-11-23)
 
 The harness `websearch` returned HTTP 401. DuckDuckGo Lite over `curl` worked,
