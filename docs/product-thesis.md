@@ -277,6 +277,86 @@ FILES to SEARCH inside the same account.
 - Tenancy and pricing model for B2B.
 - None of these are decided here. They are the next decision queue.
 
+## Business shape — what a Fortune 500 buyer pays for
+
+They are not paying for answers. They are paying for **defensible answers**: a
+claim traceable to exact source bytes, reviewed in minutes, and replayed later.
+Today that proof is assembled by people reading packs, contracts, and
+transcripts, and the output is a paraphrase another person must re-verify. The
+defect we remove is a fluent answer with no lossless pointer. Every other layer
+— decomposition, ladder, gates — exists to make that defect impossible.
+
+### Buyers and the minutes removed
+
+| Buyer | Question | Manual work removed | Proof delivered |
+|---|---|---|---|
+| Board and company secretary | What did we commit to last quarter? | Reading a 300-page pack for exact language | Clause plus page and character range |
+| General Counsel | Which clauses cover termination? | Associate review across the contract set | Verbatim clause plus source version |
+| Compliance and regulatory | What supports this disclosure claim? | Analyst gathering quotes across filings | Sentence plus trace hash, replayable |
+| Investor relations | What was said about guidance? | Scrubbing recordings and transcripts | Timecoded quote |
+| Every employee | What does the policy actually say? | Wiki hunt plus a Slack question | Exact policy line plus link |
+| Forward-deployed team | Any of the above inside their own agent | Re-keying the question into a separate tool | One MCP call in the client already used |
+
+### Value model — put customer numbers in the blanks
+
+```
+M = manual minutes per question       (measure at the design partner)
+V = minutes to verify one returned span against its pointer
+Q = questions per week across all seats
+C = loaded cost per hour
+
+saved_hours_per_year  = Q × (M − V) × 52 / 60
+saved_cost_per_year   = saved_hours_per_year × C
+risk_avoided          = tracked separately, never guessed
+```
+
+Illustrative only, not measured: `M=30`, `V=2`, `Q=1,000/week`, `C=$80/hour`
+gives about 24,300 hours and $1.94M per year. Replace every input with the
+partner's baseline before using this in a pitch. The estimate is not the point
+— the point is that `M` and `V` are measurable in a one-week trial.
+
+The scaling property: the saving is per question, so value grows with adoption
+rather than with headcount alone. A board member, a lawyer, and an intern call
+the same evidence store through the same MCP tool.
+
+### IP to own
+
+The transformer, BM25, and embeddings are commodity. The durable IP is:
+
+- The **universal evidence unit schema**: one atomic unit shape with a lossless
+  pointer for PDF, image, audio, video, HTML, code, and text. A new format is
+  one adapter, not a rewrite.
+- The **determinism manifest and replay verifier**: an audit-grade contract the
+  customer can run themselves.
+- The **gate set**: membership, uniqueness, grounding, offsets, and the
+  decision trace. This is the razor-sharp rulebook.
+- The **MCP surface**: one tool reachable from Claude, ChatGPT, VS Code, and
+  Cursor per the official MCP introduction, so distribution rides on the client
+  the customer already uses.
+- The **decision corpus**, with tenant consent: which routing level resolved
+  which question, improving the cheap-first ladder over time.
+
+The repository is `PRIVATE` on `origin` (verified with `gh repo view
+--json visibility` on 2026-11-23), so the pushed core is not public. Keep the
+pointer schema, gate set, and manifest in the private core; publish only
+adapters and documentation.
+
+### Startup shape
+
+1. Land one high-cost-of-error function — General Counsel or compliance — with
+   two or three design partners.
+2. Embed forward-deployed engineers. Each customer format becomes an adapter in
+   the core; each new gate rule becomes product, not a one-off.
+3. Expand from that function to board packs, then all employees, through MCP in
+   the agent they already use.
+4. Price on platform licence plus ingest volume, not per seat alone: value
+   scales with questions and artifacts, and a per-seat price punishes adoption.
+5. Own the IP by keeping the core private and the interface open.
+
+One counter to carry: a competitor can copy the selection algorithm in a week;
+they cannot copy ten verified format adapters and a replayable decision history
+built with customers. That is the moat to build deliberately.
+
 ## Sources
 
 Verified by direct fetch on 2026-11-23:

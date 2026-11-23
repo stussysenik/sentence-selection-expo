@@ -752,3 +752,15 @@ Charter: owner wants a B2B deterministic service covering every file format and 
 - No source code changed. No push without a fresh owner gate.
 
 Undo: revert this commit and delete `docs/product-thesis.md`.
+
+## 2026-11-23 — business shape and IP boundary
+
+Charter: owner wants the Fortune 500 framing, the time-saved model, and owned IP. Added to the existing thesis so the fact keeps one home.
+
+- `docs/product-thesis.md` gains two sections: buyers and minutes removed, a value model with customer-supplied inputs, the IP list, and the land-expand pricing shape.
+- Value model is a formula, not a claim: `saved_hours = Q × (M − V) × 52 / 60`, with `M` and `V` measured in a one-week trial. Illustrative numbers are labelled as such and are not used as a pitch claim.
+- IP moat named as the universal evidence unit schema, determinism manifest and replay, gate set, MCP surface, and decision corpus with tenant consent. Transformer, BM25, and embeddings are treated as commodity.
+- Verified with `gh repo view stussysenik/sentence-selection-expo --json visibility` → `PRIVATE`; the pushed core is not public. Keep the core private, publish adapters and docs.
+- No source code changed. No push without a fresh owner gate.
+
+Undo: revert this commit.
