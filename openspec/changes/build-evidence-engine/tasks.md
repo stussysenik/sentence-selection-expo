@@ -7,8 +7,8 @@
 
 ## 1. Magic upload interface first (P1) — owner direction
 
-- [ ] 1.1 Target-first wireframe: Next web app primary, Expo web and native as the cross-platform variant; light theme base
-- [ ] 1.2 Throwaway HTML mock under `docs/mocks/<date>-magic-upload/` with `mock.html` and `shot.png`; not imported by any app
+- [x] 1.1 Target-first wireframe: Next web app primary, Expo web and native as the cross-platform variant; light theme base
+- [x] 1.2 Throwaway HTML mock at `docs/mocks/2026-11-23-magic-upload/mock.html` with three variants and `shot-a.png`, `shot-b.png`, `shot-c.png`; not imported by any app
 - [ ] 1.3 Owner review of the mock screenshot before production code moves
 - [ ] 1.4 Next.js drop zone accepting PDF, JPG, audio, MP4, HTML, text, and a code-repo URL with a format-code union
 - [ ] 1.5 File cards with format noun, detected pointer type, and the five honest states from `FEEDBACK_STATES`

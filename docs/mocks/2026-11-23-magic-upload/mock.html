@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic upload — interaction prototype</title>
+<style>
+  :root{
+    --paper:#ffffff;--layer:#f4f4f4;--line:#e0e0e0;--line-strong:#8d8d8d;
+    --ink:#161616;--muted:#525252;--helper:#6f6f6f;--action:#0f62fe;
+    --verified:#24a148;--error:#da1e28;--highlight:#d0e2ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--layer);color:var(--ink);
+    font:14px/20px "IBM Plex Sans",-apple-system,BlinkMacSystemFont,sans-serif}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px}
+  button{font:inherit;color:inherit}
+  .shell{max-width:1120px;margin:0 auto;padding:24px 24px 96px}
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
+  h1{font-size:20px;line-height:28px;margin:0;font-weight:600}
+  .top .note{color:var(--muted);font-size:12px}
+  .states{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
+  .states button{min-height:32px;padding:0 12px;background:var(--paper);
+    border:1px solid var(--line);cursor:pointer}
+  .states button[aria-pressed="true"]{border-color:var(--action);
+    box-shadow:inset 0 0 0 1px var(--action);color:var(--action)}
+  .surface{background:var(--paper);border:1px solid var(--line);min-height:520px}
+
+  /* Variant A — drop zone hero, evidence column right */
+  .a{display:grid;grid-template-columns:60fr 30fr 10fr;min-height:520px}
+  .a .work{padding:32px;border-right:1px solid var(--line)}
+  .a .drop{min-height:220px;border:1px dashed var(--line-strong);display:grid;
+    place-items:center;text-align:center;background:var(--layer)}
+  .a .drop strong{font-size:16px;font-weight:600;display:block;margin-bottom:4px}
+  .a .drop span{color:var(--muted);font-size:12px}
+  .a .files{margin-top:16px}
+  .file{display:grid;grid-template-columns:24px 1fr auto auto;gap:8px;align-items:center;
+    min-height:48px;border-bottom:1px solid var(--line);padding:0 4px}
+  .file .noun{font-size:12px;color:var(--muted)}
+  .file .st{font-size:12px}
+  .file .st.ok{color:var(--verified)} .file .st.bad{color:var(--error)}
+  .file .st.run{color:var(--action)}
+  .a .side{padding:24px;border-right:1px solid var(--line)}
+  .a .rail{padding:24px;font-size:12px;color:var(--muted)}
+
+  /* Variant B — queue left, reading column center, provenance rail right */
+  .b{display:grid;grid-template-columns:24fr 60fr 16fr;min-height:520px}
+  .b .queue{border-right:1px solid var(--line);padding:16px}
+  .b .queue h2,.b .read h2,.b .rail h2{font-size:12px;font-weight:600;margin:0 0 12px;
+    color:var(--muted)}
+  .b .qitem{padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+  .b .qitem[aria-current="true"]{background:var(--highlight)}
+  .b .qitem .name{font-size:13px}
+  .b .qitem .meta{font-size:11px;color:var(--muted)}
+  .b .read{padding:28px 32px}
+  .b .lead{font-size:16px;line-height:24px;margin:0 0 20px;max-width:60ch}
+  .b .rail{padding:16px;border-left:1px solid var(--line);font-size:12px}
+
+  /* Variant C — command line, threaded evidence, no card grid */
+  .c{padding:32px}
+  .c .cmd{display:flex;gap:0;border:1px solid var(--line-strong);min-height:48px}
+  .c .cmd input{flex:1;border:0;padding:0 12px;font:inherit;outline:0}
+  .c .cmd button{min-width:96px;border:0;border-left:1px solid var(--line-strong);
+    background:var(--action);color:white;cursor:pointer}
+  .c .thread{margin-top:24px;border-left:1px solid var(--line);padding-left:20px}
+  .c .row{position:relative;padding:0 0 20px 0}
+  .c .row:before{content:"";position:absolute;left:-25px;top:6px;width:8px;height:8px;
+    background:var(--paper);border:1px solid var(--line-strong)}
+  .c .row .claim{font-size:15px;line-height:22px;margin:0 0 6px}
+  .cite{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);
+    padding:4px 8px;font-size:11px;background:var(--paper)}
+  .cite .dot{width:6px;height:6px;background:var(--verified)}
+  .status{min-height:20px;margin:12px 0 0;font-size:12px;color:var(--muted)}
+  .status[data-state="error"]{color:var(--error)}
+  .status[data-state="empty"]{color:var(--helper)}
+  .status[data-state="loading"]{color:var(--action)}
+  .ad{margin-top:16px;border:1px solid var(--line);padding:12px;color:var(--helper);
+    font-size:11px;display:flex;justify-content:space-between}
+  .pointer{color:var(--muted);word-break:break-all}
+
+  .bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;
+    align-items:center;gap:12px;background:var(--ink);color:white;padding:8px 12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:10}
+  .bar button{min-width:48px;min-height:32px;background:transparent;color:white;
+    border:1px solid var(--line-strong);cursor:pointer}
+  .bar .label{font-size:12px;min-width:220px;text-align:center}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <h1>Magic upload</h1>
+    <div class="note">Throwaway prototype · Carbon White tokens · no production import · ?variant=A|B|C</div>
+  </div>
+  <div class="states" id="states"></div>
+  <div class="surface" id="surface"></div>
+  <div class="ad"><span>Spons placed outside the evidence panel</span><span class="mono">slot:footer</span></div>
+</div>
+<div class="bar">
+  <button id="prev" aria-label="Previous variant">←</button>
+  <div class="label" id="label"></div>
+  <button id="next" aria-label="Next variant">→</button>
+</div>
+<script>
+const names={A:'A — Drop zone hero',B:'B — Queue and reading column',C:'C — Command line thread'};
+const variants=['A','B','C'];
+const stateNames={idle:'Ready',loading:'Loading',success:'Done',empty:'Nothing found in scope',error:'Upload failed'};
+const params=new URLSearchParams(location.search);
+let variant=variants.includes(params.get('variant'))?params.get('variant'):'A';
+let state=params.get('state') in stateNames?params.get('state'):'success';
+const fileRows=[
+  ['contract-set.pdf','PDF · 312 pages','Ready in 4.2s','ok'],
+  ['board-pack.pdf','PDF · 148 pages','Ready in 2.8s','ok'],
+  ['earnings.mp4','Video · 41 min','Transcribing','run'],
+  ['policy.jpg','Image · OCR','No text layer','bad']
+];
+function fileList(){
+  return fileRows.map(([n,t,s,c])=>`<div class="file"><span class="mono">▪</span>`+
+    `<span>${n}<div class="noun">${t}</div></span>`+
+    `<span class="st ${c}">${s}</span><button aria-label="Remove ${n}">×</button></div>`).join('');
+}
+function evidence(){
+  return `<p class="lead">The selection engine returned one verbatim sentence per claim. Each pointer resolves to the source bytes.</p>`+
+  `<div class="cite"><span class="dot"></span><span>“The term runs for twelve months from the effective date.”</span></div>`+
+  `<p class="mono pointer">contract-set.pdf · p.14 · chars 812–871 · v3 · captured 2026-11-22</p>`+
+  `<p class="status" data-state="${state}">${stateNames[state]}</p>`;
+}
+function variantA(){
+  return `<div class="a"><section class="work">
+    <div class="drop"><div><strong>Drop files here</strong><span>PDF · JPG · audio · MP4 · HTML · text · code repo</span></div></div>
+    <div class="files">${fileList()}</div></section>
+    <section class="side"><h2>Evidence</h2>${evidence()}</section>
+    <aside class="rail"><h2>State</h2><p>Four files</p><p>Three pointers</p><p>One needs OCR</p></aside></div>`;
+}
+function variantB(){
+  return `<div class="b"><nav class="queue"><h2>Queue</h2>`+
+    fileRows.map(([n,t],i)=>`<div class="qitem" aria-current="${i===0}"><div class="name">${n}</div><div class="meta">${t}</div></div>`).join('')+
+    `</nav><section class="read"><h2>Reading</h2>${evidence()}</section>
+    <aside class="rail"><h2>Provenance</h2><p class="mono pointer">source v3</p><p class="mono pointer">captured 2026-11-22</p><p class="mono pointer">sha 9f2c…a71</p></aside></div>`;
+}
+function variantC(){
+  return `<div class="c"><div class="cmd"><input aria-label="Add source" placeholder="Paste a path or drop a file">
+    <button>Add source</button></div>
+    <div class="thread"><div class="row"><p class="claim">Contract term</p>${evidence()}</div>
+    <div class="row"><p class="claim">Board commitment</p><div class="cite"><span class="dot"></span><span>“The budget was approved in Q3.”</span></div>
+    <p class="mono pointer">board-pack.pdf · p.7 · chars 220–245 · v1</p></div></div></div>`;
+}
+function render(){
+  document.getElementById('surface').innerHTML=
+    variant==='A'?variantA():variant==='B'?variantB():variantC();
+  document.getElementById('label').textContent=names[variant];
+  document.getElementById('states').innerHTML=Object.keys(stateNames).map(k=>
+    `<button data-state="${k}" aria-pressed="${k===state}">${stateNames[k]}</button>`).join('');
+  document.querySelectorAll('#states button').forEach(b=>b.addEventListener('click',()=>{
+    state=b.dataset.state;const u=new URL(location.href);u.searchParams.set('state',state);
+    history.replaceState({},'',u);render();
+  }));
+}
+function setVariant(v){variant=v;const u=new URL(location.href);u.searchParams.set('variant',v);
+  history.replaceState({},'',u);render();}
+document.getElementById('prev').onclick=()=>setVariant(variants[(variants.indexOf(variant)+2)%3]);
+document.getElementById('next').onclick=()=>setVariant(variants[(variants.indexOf(variant)+1)%3]);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowLeft')document.getElementById('prev').click();
+  if(e.key==='ArrowRight')document.getElementById('next').click();});
+render();
+</script>
+</body>
+</html>

@@ -835,3 +835,15 @@ Charter: owner asked for the superpowers and Matt Pocock skills, an append-only 
 - No source code changed. No push without a fresh owner gate.
 
 Undo: revert this commit and delete `ARCHITECTURE.md` and `DOCS.md`.
+
+## 2026-11-23 — magic upload prototype
+
+Charter: owner asked to build the upload interface first. Used `prototype` (UI branch) and `frontend-design`.
+
+- Matt Pocock skill set verified at `~/.agents/skills/mattpocock-skills/`: `diagnose`, `grill-with-docs`, `improve-codebase-architecture`, `setup-matt-pocock-skills`, `tdd`, `to-issues`, `to-prd`, `triage`, `zoom-out`, plus productivity skills such as `grill-me`, `ask-matt`, `to-spec`, `to-tickets`, and `code-review`. `grilling` was loaded in the previous turn and its findings are in `ARCHITECTURE.md`.
+- Built one throwaway HTML file with three structurally different variants of the upload surface, switchable by `?variant=A|B|C` with a floating bar and arrow keys. Screenshots captured from the real browser at 1180×820: A drop zone hero, B queue and reading column, C command line thread.
+- All variants use mirrored Carbon White tokens, 48px targets, five honest state labels, a citation chip with source version and capture time, and a sponsored slot outside the evidence panel.
+- Tasks 1.1 and 1.2 ticked in `build-evidence-engine`. No production code changed, no gates re-run, no push. The mock is formatter-ignored.
+- Owner gate open: pick a variant at task 1.3 before production code moves.
+
+Undo: delete `docs/mocks/2026-11-23-magic-upload/` and revert this commit.

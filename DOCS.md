@@ -40,3 +40,10 @@ A tick is a claim: it is only written after the gate printed green.
 No push authorization in this turn. Unpushed commits are `5c3f492` through
 `a923b60`. Owner-kept `IDEA.md`, `RESEARCH.md`, `IDEA2.md`, and `IDEA3.md` are
 left untouched.
+
+## 2026-11-23 — magic upload mock built
+
+- Three structurally different variants in one throwaway file at `docs/mocks/2026-11-23-magic-upload/mock.html`, switchable with `?variant=A|B|C` and the arrow keys.
+- Screenshots: `shot-a.png` drop zone hero, `shot-b.png` queue and reading column, `shot-c.png` command line thread.
+- Carbon White tokens, 48px targets, five honest states, pointer with source version and capture time, and a sponsored slot outside the evidence panel.
+- Tasks 1.1 and 1.2 ticked. Task 1.3 is an owner gate: pick a variant before production code moves.
