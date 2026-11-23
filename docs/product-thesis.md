@@ -373,12 +373,15 @@ make it provable — first for institutions that answer to regulators and boards
 then for every agent. The shift is from answer engines to evidence engines:
 search returns documents; this returns proof.
 
-### Why now (thesis, not measured fact)
+### Why now
 
 Agents are reaching production faster than the controls around their claims.
 The bottleneck moves from "can the model answer?" to "can the organization
-defend the answer?" That creates a budget line for grounding, audit, and
-provenance of agent output.
+defend the answer?" YC's Winter 2027 RFS says AI's bottlenecks are moving beyond
+the models; Stanford measured a greater-than-17% hallucination rate in paid
+legal research tools; Gartner calls AI governance an emerging market. Those are
+external signals, not proof of a venture-scale market — the buyer test still
+decides.
 
 ```mermaid
 flowchart LR
@@ -434,9 +437,71 @@ One counter to carry: incumbents could bundle this into their agent stacks.
 The defense is that they optimize for fluent answers and engagement while this
 product optimizes for provability and audit — a different success metric.
 
+## External evidence (fetched 2026-11-23)
+
+The harness `websearch` returned HTTP 401. DuckDuckGo Lite over `curl` worked,
+and each page below was fetched directly. Exa was inspected but not called as
+an API — no key exists in this session.
+
+### YC Winter 2027 Requests for Startups
+
+From <https://www.ycombinator.com/rfs>, Winter 2027 tab:
+
+- "AI's biggest bottlenecks are moving beyond the models" — into specialized
+  software that brings intelligence into the real economy.
+- "The $15-an-Hour Expert": turn an ordinary worker into an expert wherever a
+  credential is the bottleneck — benefits, taxes, insurance claims, medical
+  billing, immigration paperwork.
+- "Vertical Foundation Models": Jev gives developers "a typed decision and a
+  probability instead of generated text"; YC asks for "verifiable rewards" and
+  rights to the data.
+- "Plaid for Government Benefits": "Verify once, apply everywhere"; "soon AI
+  agents will handle enrollment, but only if they can trust the data."
+- "AI for City Hall": checking drawings against the code and applications
+  against zoning rules; 19,000 US cities still do this by hand.
+- "AI for the Air-Gapped Economy": defense, banks, hospitals, nuclear plants —
+  "the largest budgets and the most defensible companies."
+- "Own Your Intelligence": regulated firms want models on their own data,
+  turning workflows into evals and production failures into improvements.
+
+Our architecture matches three of these directly: typed decisions instead of
+generated text (ID selection), verifiable rewards (gates), and an evidence layer
+for the credential-bottleneck jobs. This is the strongest external validation
+found.
+
+### The proof problem is measured
+
+Stanford Law / RegLab, *Hallucination-Free? Assessing the Reliability of
+Leading AI Legal Research Tools*, June 2025, 22 J. Empirical Legal Stud. 216:
+the first preregistered evaluation of RAG-based legal AI tools found LexisNexis
+and Thomson Reuters tools each hallucinating **more than 17%** of the time,
+despite public claims of eliminating or avoiding hallucinations.
+<https://law.stanford.edu/publications/hallucination-free-assessing-the-reliability-of-leading-ai-legal-research-tools/>
+
+That is the wedge: incumbent tools are paid for and widely used, and the
+failure rate is measured. We do not have to argue that hallucination exists.
+
+### The market category exists but is early
+
+Gartner, *Market Guide for AI Governance Platforms*, published 04 November
+2025, describes AI governance platforms as "an emerging market" providing
+central oversight and execution of controls.
+<https://www.gartner.com/en/documents/7145930>
+No dollar size is claimed — the abstract gives none.
+
+### Counter: search is already a product
+
+Exa sells a Search API, token-efficient contents with highlights, and grounded
+citations to 900,000+ developers, with SOC 2 Type II, HIPAA, and zero data
+retention. <https://exa.ai/>
+The SEARCH half of our product is an adapter over a commodity, not the moat.
+The defensible part is FILES, the pointer schema, the determinism manifest, and
+the replay trace.
+
 ## Sources
 
-Verified by direct fetch on 2026-11-23:
+Verified by direct fetch on 2026-11-23. Further sources are linked inline in
+External evidence:
 
 - MIT OCW 6.033 Computer System Engineering — course page and syllabus:
   <https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/>

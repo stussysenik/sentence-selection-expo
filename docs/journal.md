@@ -775,3 +775,16 @@ Charter: owner wants the VC/YC-style framing — what are we creating, is there 
 - No source code changed. No push without a fresh owner gate.
 
 Undo: revert this commit.
+
+## 2026-11-23 — external evidence for the thesis
+
+Charter: owner asked to use available internet search. Harness `websearch` returned HTTP 401; Exa tool is not wired; DuckDuckGo Lite over `curl` worked.
+
+- Fetched YC Winter 2027 Requests for Startups: bottlenecks beyond the models, the $15-an-Hour Expert, typed decisions instead of generated text, verifiable rewards, verify-once government pipes, air-gapped economy, own-your-intelligence. Our ID-selection plus gates plus evidence layer matches three directly.
+- Fetched Stanford RegLab study (June 2025, 22 J. Empirical Legal Stud. 216): LexisNexis and Thomson Reuters legal AI tools each hallucinate more than 17% of the time in a preregistered evaluation, despite "hallucination-free" claims.
+- Fetched Gartner Market Guide for AI Governance Platforms (04 Nov 2025): "an emerging market"; no dollar size given, so none claimed.
+- Fetched Exa homepage: grounded search is already sold at scale; SEARCH is a commodity adapter, FILES and the replay trace are the moat.
+- `docs/product-thesis.md` gains an External evidence section with direct URLs; why-now rewritten to cite these signals without calling them proof of a venture-scale market.
+- No source code changed. No push without a fresh owner gate.
+
+Undo: revert this commit.
