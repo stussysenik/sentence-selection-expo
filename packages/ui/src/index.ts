@@ -1,5 +1,15 @@
 export { Panel } from './components/panel'
 export {
+  acceptedFormats,
+  demoFiles,
+  FILE_NOUNS,
+  UPLOAD_LABELS,
+  UploadSurface,
+  type FileKind,
+  type UploadFile,
+  type UploadState,
+} from './upload'
+export {
   FEEDBACK_STATES,
   INTERACTION_DIMENSIONS,
   TARGET_MIN,

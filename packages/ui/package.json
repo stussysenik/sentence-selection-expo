@@ -18,6 +18,10 @@
       "types": "./src/provider.tsx",
       "default": "./src/provider.tsx"
     },
+    "./upload": {
+      "types": "./src/upload/index.ts",
+      "default": "./src/upload/index.ts"
+    },
     "./tokens": {
       "types": "./src/tokens/generated.ts",
       "default": "./src/tokens/generated.ts"
