@@ -1,0 +1,298 @@
+# Product thesis — deterministic evidence infrastructure
+
+Role: product direction — what we are building and why. `docs/architecture.md`
+owns code structure; this file owns the product. Owner notes `IDEA.md` and
+`RESEARCH.md` are the owner's record and are not edited here.
+
+## Context
+
+The repo already has the seed of the product: a query is decomposed into
+independent prompts, candidates are retrieved, the model emits only a sentence
+ID, gates reject invalid output, and the answer is verbatim sentences with exact
+source offsets. The model never writes prose. That is the differentiator and the
+thing to make razor sharp.
+
+The owner's expansion: become the B2B vendor of deterministic services. Accept
+every format — video, audio, PDF, image, document, code repo, HTML — and both
+modes: **FILES** (private artifacts) and **SEARCH** (the internet). Expose it as
+the ultimate MCP tool so any agent can call one evidence primitive.
+
+```mermaid
+flowchart TD
+    A[Input: FILES or SEARCH] --> B[Normalize to Evidence Units]
+    B --> C{Every unit has a pointer?}
+    C -->|No| X[Reject: no citation, no answer]
+    C -->|Yes| D[Content-addressed Evidence Store]
+    D --> E[Hybrid index: lexical plus vector plus structural]
+    Q[Natural-language question] --> F[Decompose into subquestions]
+    F --> G[Retrieve candidate units per subquestion]
+    E --> G
+    G --> H[Constrained decoder: emit one unit ID]
+    H --> I[Gates: membership, uniqueness, grounding, offsets]
+    I -->|Pass| J[Verbatim answer plus citations plus trace hash]
+    I -->|Fail| K[Honest empty or retry, never fabricated prose]
+    J --> L[Hono API]
+    L --> M[Next web, Expo native, MCP clients]
+```
+
+## One-sentence thesis
+
+An evidence engine that turns any file or web search into verbatim,
+citation-grade sentences with a replayable decision trace — exposed as one MCP
+tool any agent can call.
+
+We sell auditability, not chat. A Perplexity-style answer is prose that sounds
+right; this product emits only spans that can be proved against source bytes.
+Databricks owns the data plane, Perplexity owns the answer UX; this product owns
+the narrow seam between them: proof that an answer came from somewhere.
+
+## What "100% clean" means
+
+It does **not** mean the model always picks the most relevant sentence. That is
+not provable. It means two mechanically checkable properties:
+
+- Every emitted span round-trips to the exact source bytes at its recorded
+  pointer — byte offset, page, timecode, AST line range, or bounding box.
+- Every accepted or rejected decision has a recorded reason in the trace.
+
+A wrong-but-grounded sentence is a quality problem. An ungrounded sentence is a
+product defect. Gates must make the second impossible.
+
+## Two features, one pipeline
+
+| Mode | Input | Output |
+|---|---|---|
+| FILES | Uploaded or connected artifact | Evidence units scoped to that artifact set |
+| SEARCH | Web query and fetched pages | Evidence units scoped to fetched sources |
+| Both | Question plus scope | Verbatim units with citations and a replayable trace |
+
+SEARCH is not a separate product. It is an ingestion adapter that writes the
+same unit shape into the same store. A customer can ask a question across their
+own PDFs and a live web page in one request.
+
+### Format contract
+
+Every adapter has one job: turn a format into atomic units with lossless
+pointers. No unit without a pointer.
+
+| Input | Atomic unit | Pointer |
+|---|---|---|
+| PDF | Sentence | Page, character range, bounding box |
+| JPG / PNG | OCR line or region | Bounding box |
+| Audio | Transcript sentence | Start and end timecode |
+| MP4 / video | Transcript sentence plus keyframe | Timecode plus frame ID |
+| HTML | Text-node sentence | DOM path plus character offset |
+| Code repo | Function or block via AST | File path, line range, blob hash |
+| Text / Markdown | Sentence | Character offset |
+
+Adapters live outside `@repo/core`. The core stays pure and format-agnostic;
+that is what lets a new format be one adapter, not a rewrite.
+
+## Evidence model
+
+```mermaid
+erDiagram
+    SOURCE ||--o{ UNIT : contains
+    QUERY ||--o{ SUBQUERY : decomposes_to
+    SUBQUERY ||--o{ CANDIDATE : yields
+    UNIT ||--o{ CANDIDATE : retrieved_as
+    CANDIDATE ||--o| DECISION : selected_by
+    DECISION ||--o{ GATE_RESULT : verified_by
+```
+
+State is immutable. Every step appends an event; the answer is a fold over
+those events. That is why a decision can be replayed later without trusting the
+model again.
+
+## Request lifecycle
+
+```mermaid
+sequenceDiagram
+    participant UI as Next web / Expo native / MCP client
+    participant API as Hono API
+    participant Core as @repo/core pipeline
+    participant Idx as Hybrid index
+    participant LLM as Constrained decoder
+    participant Store as Evidence store
+    UI->>API: POST /api/select with query and scope
+    API->>Core: Validate with zod contract
+    Core->>Idx: Retrieve candidates per subquestion
+    Idx-->>Core: Ranked unit IDs
+    Core->>LLM: Choose from the ID list only
+    LLM-->>Core: One selected ID
+    Core->>Core: Run gates G0 through G6
+    Core->>Store: Append decision events and trace hash
+    Core-->>API: Verbatim units, citations, trace hash
+    API-->>UI: Typed response
+```
+
+Client states are a closed set and every transition is reversible:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Loading: submit
+    Loading --> Success: gates pass, rows exist
+    Loading --> Empty: gates pass, no rows
+    Loading --> Error: transport or validation failure
+    Success --> Loading: new question
+    Empty --> Loading: new question
+    Error --> Loading: retry
+```
+
+## Determinism contract
+
+```
+manifest = hash(parser_version, tokenizer_version, index_config,
+                model_id, model_revision, prompt_hash,
+                temperature, seed, gate_set)
+
+answer_id = hash(canonical_input_bytes, manifest, scope)
+```
+
+- Same input bytes plus same manifest produce the same answer ID.
+- Cache invalidation is explicit through the manifest, never clock-based.
+- `replay(answer_id)` recomputes gates from stored events and compares the trace
+  hash. A mismatch marks the answer invalid; there is no prose fallback.
+- Temperature zero, pinned model revision, and a frozen prompt are inputs to
+  the manifest, not settings buried in a provider call.
+
+This turns "deterministic" from a claim into a test the customer can run.
+
+## How it works at scale
+
+### The cheap-first ladder
+
+Most questions should never reach the most expensive stage:
+
+1. Lexical floor — inverted index, exact and BM25 matches. Already present as
+   `lexical_floor` in this repo.
+2. Dense vector — ANN over unit embeddings.
+3. Rerank — cross-encoder over the top candidates.
+4. Selection — constrained decoder returns one ID from the candidate set.
+5. Verification — gates plus replay trace.
+
+Escalate a subquestion only when the current stage cannot produce a grounded
+candidate. The ladder is a policy, not five always-on services.
+
+### Cost model before tuning
+
+For K subquestions, R candidates each, and T tokens of packed context, prefill
+work is roughly K·R·T while generation is about one token, because the model
+emits only an ID. Investing in prefix caching and candidate packing beats
+investing in decoding speed. Raschka's book covers KV caching and a FLOPs
+analysis in chapter 4; both are verified from the official repository.
+
+Ingest is a separate floor. For MP4 and audio, ASR and OCR throughput dominates;
+the database is not the bottleneck. Shard ingest by content hash so workers are
+idempotent on `(sourceHash, unitRange)`, then fan out with bounded concurrency —
+the same pattern as the MapReduce assignment in MIT 6.033 week 4.
+
+### Performance method
+
+1. Instrument each stage with counters and latency histograms first.
+2. Derive the theoretical floor from the machine and the data before coding.
+3. Optimize exactly the dominant stage; revert non-wins in the same task.
+4. Treat a gate-rejection spike as a signal about input quality, not something
+   to silence.
+
+MIT 6.033 frames this as controlling complexity with modularity and client-server
+boundaries, then arguing for the design choices. That is the standard here:
+measure, argue, then change.
+
+### Reliability
+
+- At-least-once ingest with idempotent unit IDs, so retries cannot duplicate
+  evidence.
+- Per-tenant scopes on the store; a cross-tenant citation is a hard failure.
+- Backpressure on the decoder queue; an overloaded system returns a busy state,
+  never a fabricated answer.
+
+## MCP surface
+
+MCP is an open standard connecting AI applications to external systems; its own
+docs describe it as a USB-C port for AI applications and list Claude, ChatGPT,
+VS Code, and Cursor among clients. One server reaches all of them.
+
+| Tool | Input | Output |
+|---|---|---|
+| `ingest_source` | Bytes or URL plus format hint | Source ID and unit count |
+| `select_sentences` | Question plus scope | Verbatim units, citations, trace hash |
+| `verify_answer` | Answer ID | Per-gate pass or fail |
+| `replay_decision` | Trace hash | Identical answer or mismatch |
+| `search_web` | Query | Web sources normalized as units |
+
+MCP resources expose individual evidence units with their pointers, so a client
+can inspect the proof without re-running the pipeline.
+
+## Frontend to backend
+
+```mermaid
+flowchart LR
+    W[Next web] --> C[Typed HTTP client]
+    N[Expo native] --> C
+    M[MCP client] --> C
+    C --> A[Hono API]
+    A --> K["@repo/core pure pipeline"]
+    K --> I[Hybrid index]
+    K --> D[Constrained decoder]
+    I --> S[Evidence store]
+    D --> S
+    S --> A
+```
+
+- `@repo/core` owns the pipeline and the zod contracts. No I/O, no provider SDKs.
+- `apps/api` owns Hono, adapters, storage, and the MCP server.
+- `@repo/ui` owns the evidence card, citation chip, status line, and the
+  interaction constants. Both renderers consume the same primitives.
+- `apps/web` owns page layout today; Expo native is the second renderer.
+
+The current two-web-surface state is deliberate debt from the conservative
+platform change. The direction for one product is: Next is the sole web target,
+Expo stays native-only, and `@repo/ui` becomes the single owner of tokens and
+page-level layout. That is a separate owner-gated change, not part of this
+thesis.
+
+## Example B2B use cases
+
+| Buyer | Input | Question | Why they pay |
+|---|---|---|---|
+| Legal | Contract PDF set | Which clauses cover termination? | Exact clause plus page, usable in discovery |
+| Pharma | Paper corpus | What supports this efficacy claim? | Verbatim sentence plus DOI for submission |
+| Media | MP4 archive | What did the speaker say about X? | Timecoded transcript clip, no misquote |
+| Enterprise support | Docs repository | How do we rotate keys? | Answer plus `file:line`, not a guess |
+| Finance | Earnings audio | What was Q4 guidance? | Timecoded quote with the source recording |
+| Audit | Policy PDFs | Which policy version covers X? | Exact clause and version provenance |
+
+The wedge is one vertical where a wrong quote has a cost — legal or compliance
+first. Land through the customer's existing agent via MCP, then expand from
+FILES to SEARCH inside the same account.
+
+## Owner gates and open questions
+
+- Which vertical is the wedge: legal, compliance, pharma, or support?
+- Which formats ship in the first release? MP4 and PDF are the expensive ones.
+- Is Next the only web surface, with Expo native-only?
+- Which model revision is pinned in the first manifest?
+- Tenancy and pricing model for B2B.
+- None of these are decided here. They are the next decision queue.
+
+## Sources
+
+Verified by direct fetch on 2026-11-23:
+
+- MIT OCW 6.033 Computer System Engineering — course page and syllabus:
+  <https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/>
+- Sebastian Raschka, *Build a Large Language Model (From Scratch)* — official
+  repository and table of contents: <https://github.com/rasbt/LLMs-from-scratch>
+- Model Context Protocol — official introduction:
+  <https://modelcontextprotocol.io/docs/getting-started/intro>
+
+Unverified, not used as cited fact:
+
+- Chip Huyen, *AI Engineering* (2025) — official site returned 404.
+- Chris Fregly, *AI Systems Performance Engineering* (2025) — publisher page
+  returned 403.
+
+The performance method above is derived from 6.033 and the repo's own measured
+work, not attributed to those two books.

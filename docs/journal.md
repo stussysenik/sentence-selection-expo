@@ -739,3 +739,16 @@ Charter: owner asked to commit the two dated note files before the product discu
 - Docs-only change; no source code touched and no gates re-run for this commit.
 
 Undo: revert this commit; the two files return to untracked.
+
+## 2026-11-23 — product thesis: deterministic evidence infrastructure
+
+Charter: owner wants a B2B deterministic service covering every file format and web search, exposed as the ultimate MCP tool. This records the crystallized direction, not an implementation.
+
+- Thesis: an evidence engine that turns any FILE or SEARCH into verbatim, citation-grade sentences with a replayable decision trace; the model emits IDs, never prose.
+- Verified sources: MIT OCW 6.033 course and syllabus (modularity, client-server, performance, naming, fault tolerance, security); Raschka's official LLMs-from-scratch repository (tokenizer, attention, GPT, pretrain, finetune, LoRA, KV cache, FLOPs analysis); MCP official introduction (open standard, "USB-C port for AI applications", broad client support).
+- Unverified: Chip Huyen's *AI Engineering* and Chris Fregly's *AI Systems Performance Engineering* — official pages returned 404 and 403. No fact from either is presented as cited; the performance method is derived from 6.033 and measured repo work.
+- `docs/product-thesis.md` added: five diagrams (system flow, evidence ER, request sequence, answer states, frontend-to-backend), format-to-unit table, determinism contract, cheap-first scale ladder, MCP tool surface, six B2B use cases, and owner gates.
+- Honest boundary: "100% clean" means every emitted span round-trips to source bytes with a recorded decision reason, not relevance perfection.
+- No source code changed. No push without a fresh owner gate.
+
+Undo: revert this commit and delete `docs/product-thesis.md`.
