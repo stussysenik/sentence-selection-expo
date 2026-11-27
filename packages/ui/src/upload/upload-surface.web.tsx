@@ -1,13 +1,21 @@
+'use client'
+
 import { TARGET_MIN } from '../foundation/interaction'
 import {
-  acceptedFormats,
+  ACCEPT_ALL,
   FILE_NOUNS,
   UPLOAD_LABELS,
   type UploadFile,
   type UploadState,
 } from './model'
 
-const states: UploadState[] = ['idle', 'loading', 'success', 'empty', 'error']
+export type UploadSurfaceProps = {
+  files: UploadFile[]
+  state: UploadState
+  onFiles?: (files: File[]) => void
+  errors?: readonly { name: string; reason: string }[]
+  formats?: string
+}
 
 const stateColor = (value: UploadState) =>
   value === 'success'
@@ -19,35 +27,49 @@ const stateColor = (value: UploadState) =>
 export function UploadSurface({
   files,
   state,
-  onStateChange,
-}: {
-  files: UploadFile[]
-  state: UploadState
-  onStateChange?: (state: UploadState) => void
-}) {
-  const first = files.find((file) => file.quote !== undefined)
+  onFiles,
+  errors = [],
+  formats,
+}: UploadSurfaceProps) {
+  const evidence = files.find((file) => file.quote !== undefined)
 
   return (
     <div className="flex flex-col gap-4 w-full">
-      <section className="flex flex-col items-center justify-center gap-2 border border-line bg-paper p-8 min-h-[220px]">
+      <label
+        className="flex flex-col items-center justify-center gap-2 border border-line bg-paper p-8 min-h-[220px]"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault()
+          onFiles?.(Array.from(event.dataTransfer.files))
+        }}
+      >
         <p className="text-base font-semibold">Drop files here</p>
-        <p className="text-xs text-muted">{acceptedFormats}</p>
-        <div className="flex gap-2 mt-4 w-full max-w-[560px]">
-          <input
-            aria-label="Source path"
-            placeholder="Paste a path"
-            className="flex-1 border border-line bg-paper px-2 text-sm text-ink"
-            style={{ minHeight: TARGET_MIN }}
-          />
-          <button
-            type="button"
-            className="bg-action px-4 text-sm text-white"
-            style={{ minHeight: TARGET_MIN, minWidth: TARGET_MIN }}
-          >
-            Add source
-          </button>
-        </div>
-      </section>
+        <p className="text-xs text-muted">
+          {formats ?? ACCEPT_ALL.replace(/\./g, ' ').trim()}
+        </p>
+        <input
+          aria-label="Source files"
+          type="file"
+          multiple
+          accept={ACCEPT_ALL}
+          className="mt-4 w-full max-w-[560px] border border-line bg-paper px-2 text-sm text-ink"
+          style={{ minHeight: TARGET_MIN }}
+          onChange={(event) => {
+            onFiles?.(Array.from(event.target.files ?? []))
+            event.target.value = ''
+          }}
+        />
+      </label>
+
+      {errors.length > 0 ? (
+        <section className="border border-error bg-paper p-4" role="alert">
+          {errors.map((error) => (
+            <p key={`${error.name}-${error.reason}`} className="text-xs text-error">
+              {error.name} — {error.reason}
+            </p>
+          ))}
+        </section>
+      ) : null}
 
       <section className="border border-line bg-paper">
         {files.map((file) => (
@@ -66,37 +88,25 @@ export function UploadSurface({
             </span>
           </div>
         ))}
+        {files.length === 0 ? (
+          <p className="p-4 text-xs text-muted">No files in scope</p>
+        ) : null}
       </section>
 
       <section className="border border-line bg-paper p-8">
         <p className="text-xs font-semibold text-muted">Evidence</p>
-        {first?.quote ? (
-          <p className="mt-2 text-base leading-6">“{first.quote}”</p>
-        ) : null}
+        {evidence?.quote ? (
+          <p className="mt-2 text-base leading-6">“{evidence.quote}”</p>
+        ) : (
+          <p className="mt-2 text-sm text-muted">No verified sentence yet</p>
+        )}
         <p className="mono mt-2">
-          {first?.name} · {first?.pointer} · {first?.version} · captured{' '}
-          {first?.capturedAt}
+          {evidence?.name} · {evidence?.pointer} · {evidence?.version} · captured{' '}
+          {evidence?.capturedAt}
         </p>
         <p role="status" className={`mt-3 text-xs ${stateColor(state)}`}>
           {UPLOAD_LABELS[state]}
         </p>
-        <p className="mt-6 text-xs font-semibold text-muted">State</p>
-        <div className="flex flex-wrap gap-2 mt-2">
-          {states.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => onStateChange?.(value)}
-              className="border border-line bg-paper px-3 text-xs"
-              style={{
-                minHeight: 32,
-                backgroundColor: value === state ? '#d0e2ff' : undefined,
-              }}
-            >
-              {UPLOAD_LABELS[value]}
-            </button>
-          ))}
-        </div>
       </section>
     </div>
   )

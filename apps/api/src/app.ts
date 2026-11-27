@@ -11,7 +11,13 @@ import {
   normalizeStrategy,
   runSelection,
 } from '@repo/core'
-import type { RejectionLog, RunSummary, SelectResponse } from '@repo/core'
+import type {
+  Complete,
+  RejectionLog,
+  RunSummary,
+  SelectResponse,
+  TokenUsage,
+} from '@repo/core'
 import type { StrategyName } from '@repo/core'
 import { searchAll } from './adapters'
 import type { SourceAdapter } from './adapters'
@@ -21,6 +27,8 @@ import { getRun, saveRun } from './db/repo'
 import { createBackupRoutes } from './backup'
 import { createThreadRoutes } from './threads'
 import { createSourcesRoutes } from './sources'
+import { createIngestRoutes } from './ingest/routes'
+import { measureCost } from './metering'
 import { ProviderError } from './llm'
 import type { Llm } from './llm'
 import { SourceProviderError } from './adapters/types'
@@ -132,6 +140,8 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
         }),
     }),
   )
+
+  app.route('/api', createIngestRoutes({ db: deps.db }))
 
   if (deps.db) {
     app.route('/api', createSourcesRoutes({ db: deps.db }))
@@ -258,10 +268,20 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
         }
 
         let summary: RunSummary | undefined
+        const usage: TokenUsage = { inputTokens: 0, outputTokens: 0, calls: 0 }
+        const complete: Complete = (call) =>
+          deps.llm.complete({
+            ...call,
+            onUsage: (record) => {
+              usage.inputTokens += record.inputTokens
+              usage.outputTokens += record.outputTokens
+              usage.calls += record.calls
+            },
+          })
         const response = await runSelection({
           requestId: runId,
           query: input.query,
-          llm: deps.llm,
+          llm: { complete, name: deps.llm.name },
           searchSources: (prompt, signal) =>
             searchAll(deps.adapters, { requestId: runId, prompt, signal }),
           strategy: input.strategy,
@@ -278,6 +298,29 @@ export function createApp(deps: AppDeps): Hono<{ Variables: Variables }> {
 
         // additive annotation only: selections, gates, citations untouched
         await applyVerification(response, input.query, runId, deps.rejectionLog)
+
+        const costInput = [
+          input.query,
+          ...response.results.map((item) => item.prompt),
+        ].join('\n')
+        const costOutput = response.results
+          .map((item) =>
+            item.status === 'selected'
+              ? item.selection.text
+              : item.rejection.message,
+          )
+          .join('\n')
+        response.meta.cost = measureCost(
+          costInput,
+          costOutput,
+          deps.config,
+          deps.llm.name,
+          usage,
+        )
+        console.log(
+          '[cost_summary]',
+          JSON.stringify({ requestId: runId, ...response.meta.cost }),
+        )
 
         if (deps.db && input.threadId) {
           response.meta.persisted = true

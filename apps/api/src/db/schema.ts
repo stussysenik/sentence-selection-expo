@@ -53,3 +53,58 @@ export const runs = sqliteTable(
   },
   (table) => [index('runs_thread_idx').on(table.threadId, table.createdAt)],
 )
+
+/** Tenant-owned evidence. Tables are additive; old runs are untouched. */
+export const evidenceSources = sqliteTable(
+  'evidence_sources',
+  {
+    key: text('key').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    sourceId: text('source_id').notNull(),
+    name: text('name').notNull(),
+    kind: text('kind').notNull(),
+    text: text('text').notNull(),
+    contentHash: text('content_hash').notNull(),
+    parserVersion: text('parser_version').notNull(),
+    capturedAt: text('captured_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('evidence_source_tenant_idx').on(table.tenantId, table.sourceId),
+    index('evidence_source_created_idx').on(table.tenantId, table.createdAt),
+  ],
+)
+
+export const evidenceUnits = sqliteTable(
+  'evidence_units',
+  {
+    id: text('id').primaryKey(),
+    unitId: text('unit_id').notNull(),
+    tenantId: text('tenant_id').notNull(),
+    sourceId: text('source_id').notNull(),
+    text: text('text').notNull(),
+    pointer: text('pointer').notNull(),
+    version: text('version').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    index('evidence_unit_tenant_idx').on(table.tenantId, table.sourceId),
+    index('evidence_unit_lookup_idx').on(table.tenantId, table.unitId),
+  ],
+)
+
+export const decisionTraces = sqliteTable(
+  'decision_traces',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    label: text('label').notNull(),
+    manifest: text('manifest').notNull(),
+    events: text('events').notNull(),
+    traceHash: text('trace_hash').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    index('decision_trace_tenant_idx').on(table.tenantId, table.createdAt),
+  ],
+)

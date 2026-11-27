@@ -42,11 +42,18 @@ export type SelectedSentence = Candidate & {
   citation: number
 }
 
+export type TokenUsage = {
+  inputTokens: number
+  outputTokens: number
+  calls: number
+}
+
 export type CompleteInput = {
   task: 'decompose' | 'select'
   system: string
   user: string
   signal?: AbortSignal
+  onUsage?: (usage: TokenUsage) => void
   meta?: {
     query?: string
     prompt?: string

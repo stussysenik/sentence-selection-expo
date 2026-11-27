@@ -40,6 +40,8 @@ const EnvSchema = z.object({
     .default('true')
     .transform((value) => value === 'true'),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(45_000),
+  PRICE_IN_PER_M: z.coerce.number().min(0).default(0),
+  PRICE_OUT_PER_M: z.coerce.number().min(0).default(0),
   MOCK_LLM_MODE: z.enum(MOCK_MODES).default('good'),
   GROQ_API_KEY: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),

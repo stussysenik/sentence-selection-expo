@@ -72,6 +72,19 @@ const DegradedNoteSchema = z
   })
   .strict()
 
+export const CostSchema = z
+  .object({
+    estimatedInputTokens: z.number().int().nonnegative(),
+    estimatedOutputTokens: z.number().int().nonnegative(),
+    usd: z.number().nonnegative(),
+    priced: z.boolean(),
+    provider: z.string(),
+    estimated: z.boolean(),
+    calls: z.number().int().nonnegative(),
+    source: z.enum(['provider', 'estimate']),
+  })
+  .strict()
+
 const DerivedStepSchema = z
   .object({
     latex: z.string().max(2000),
@@ -158,6 +171,7 @@ export const SelectResponseSchema = z
         degraded: DegradedNoteSchema.optional(),
         // server hint (design D8); absent → app renders the complex skeleton
         mathComplexity: z.enum(['none', 'simple', 'complex']).optional(),
+        cost: CostSchema.optional(),
       })
       .strict(),
   })

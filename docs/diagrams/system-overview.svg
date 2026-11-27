@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960">
+  <title>Sentence Selection system overview: surfaces, API, adapters, engine and store</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #111; }
+      .title { font-size: 30px; font-weight: 700; }
+      .sub { font-size: 15px; fill: #555; }
+      .h { font-size: 17px; font-weight: 700; }
+      .b { font-size: 14px; }
+      .s { font-size: 12px; fill: #555; }
+      .ok { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 2; }
+      .todo { fill: #fff8e1; stroke: #f9a825; stroke-width: 2; stroke-dasharray: 7 5; }
+      .pri { fill: #e3f2fd; stroke: #1565c0; stroke-width: 2; }
+      .line { stroke: #555; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1280" height="960" fill="#fafafa"/>
+
+  <text class="t title" x="40" y="46">Sentence Selection — what we are building</text>
+  <text class="t sub" x="40" y="74">Solid green = exists today &#183; dashed amber = to build &#183; blue = the two priorities</text>
+
+  <!-- SURFACES -->
+  <rect class="pri" x="60" y="105" width="340" height="82" rx="10"/>
+  <text class="t h" x="78" y="134">1. WEB WORKBENCH</text>
+  <text class="t b" x="78" y="156">apps/web &#183; Next.js</text>
+  <text class="t s" x="78" y="176">release target #1 — login-free, public URL</text>
+
+  <rect class="pri" x="470" y="105" width="340" height="82" rx="10"/>
+  <text class="t h" x="488" y="134">2. EXPO APP</text>
+  <text class="t b" x="488" y="156">apps/app &#183; iOS / Android / web</text>
+  <text class="t s" x="488" y="176">cross-platform #2 — shares @repo/ui</text>
+
+  <rect class="todo" x="880" y="105" width="340" height="82" rx="10"/>
+  <text class="t h" x="898" y="134">3. MCP CLIENTS</text>
+  <text class="t b" x="898" y="156">one tool any agent can call</text>
+  <text class="t s" x="898" y="176">later — engine depth</text>
+
+  <line class="line" x1="640" y1="187" x2="640" y2="243"/>
+
+  <!-- API -->
+  <rect class="ok" x="60" y="245" width="1160" height="86" rx="10"/>
+  <text class="t h" x="80" y="276">Bun + Hono API — apps/api</text>
+  <text class="t b" x="80" y="302">&#10003; /api/select is live (old pipeline)    &#10007; /api/ingest    &#10007; /api/audit    &#10007; /api/replay    &#10007; MCP tools</text>
+  <text class="t s" x="80" y="322">Credentials stay here. No auth or rate limit yet.</text>
+
+  <line class="line" x1="640" y1="331" x2="640" y2="388"/>
+
+  <!-- ADAPTERS -->
+  <rect class="todo" x="60" y="390" width="500" height="106" rx="10"/>
+  <text class="t h" x="80" y="420">FILES — ingestion adapters</text>
+  <text class="t b" x="80" y="444">PDF &#183; text &#183; HTML &#183; image OCR &#183; audio/video ASR &#183; code repo</text>
+  <text class="t s" x="80" y="466">first slice: PDF + text only, parsed locally</text>
+  <text class="t s" x="80" y="485">no unit without a pointer</text>
+
+  <rect class="todo" x="590" y="390" width="300" height="106" rx="10"/>
+  <text class="t h" x="608" y="420">SEARCH</text>
+  <text class="t b" x="608" y="444">Exa / Tavily keys return 401</text>
+  <text class="t s" x="608" y="466">web search blocked until a valid key exists</text>
+
+  <rect class="todo" x="920" y="390" width="300" height="106" rx="10"/>
+  <text class="t h" x="938" y="420">DRAFT — inverted path</text>
+  <text class="t b" x="938" y="444">draft &#8594; claims &#8594; evidence</text>
+  <text class="t s" x="938" y="466">unsupported-claim report</text>
+
+  <line class="line" x1="640" y1="496" x2="640" y2="553"/>
+
+  <!-- CORE -->
+  <rect class="ok" x="60" y="555" width="1160" height="96" rx="10"/>
+  <text class="t h" x="80" y="586">@repo/core — pure TypeScript, no I/O</text>
+  <text class="t b" x="80" y="612">Evidence unit &#8594; cheap-first ladder &#8594; gates &#8594; determinism manifest + replay</text>
+  <text class="t s" x="80" y="634">The model emits IDs, never prose. Every accepted or rejected decision has a recorded reason.</text>
+
+  <line class="line" x1="640" y1="651" x2="640" y2="708"/>
+
+  <!-- STORE -->
+  <rect class="ok" x="60" y="710" width="370" height="86" rx="10"/>
+  <text class="t h" x="78" y="740">Drizzle + Turso &#10003;</text>
+  <text class="t b" x="78" y="764">threads, messages, runs</text>
+  <text class="t s" x="78" y="784">local libSQL file also works</text>
+
+  <rect class="todo" x="460" y="710" width="370" height="86" rx="10"/>
+  <text class="t h" x="478" y="740">Blob store — R2 / S3</text>
+  <text class="t b" x="478" y="764">original artifacts</text>
+  <text class="t s" x="478" y="784">needed for real uploads</text>
+
+  <rect class="todo" x="860" y="710" width="360" height="86" rx="10"/>
+  <text class="t h" x="878" y="740">Queue + workers</text>
+  <text class="t b" x="878" y="764">idempotent ingest jobs</text>
+  <text class="t s" x="878" y="784">shard by (sourceHash, unitRange)</text>
+
+  <!-- FOOTER -->
+  <rect class="pri" x="60" y="826" width="1160" height="48" rx="10"/>
+  <text class="t b" x="80" y="856">RELEASE GATE: real upload &#8594; honest states &#8594; public URL. Everything else waits.</text>
+
+  <text class="t s" x="60" y="900">ADS: slot outside the evidence panel, only after cost per query is measured (task 5.5).</text>
+  <text class="t s" x="60" y="922">TS now &#8594; Rust only after a measured bottleneck. Next stays. Expo covers cross-platform, not the flagship web release.</text>
+</svg>

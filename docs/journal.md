@@ -860,3 +860,141 @@ Charter: owner asked for one interface ready for web deployment and cross-platfo
 - No push without a fresh owner gate.
 
 Undo: revert this commit and delete the `/files` route and real screenshot.
+
+## 2026-11-24 — system picture and harness wiring
+
+Charter: owner asked for a picture of the system before choosing the next slice. Teacher mode, read-only on source.
+
+- Added `docs/diagrams/system-overview.svg` and browser-verified `docs/diagrams/system-overview.png` at 1280×960. Solid green is live, dashed amber is to build, blue marks the two priorities. No source code changed.
+- Picture shows the gap plainly: `/api/select` is live, but `/api/ingest`, adapters, blob store, queue, gates, and the Expo upload screen are not. Web release is first, cross-platform second.
+- Wiring verified: `~/.config/opencode/AGENTS.md`, `~/.claude/CLAUDE.md`, and `~/.gemini/GEMINI.md` all resolve to `~/.config/opencode/house/ULTIMATE.harness.md`; all three are 11156 bytes and `diff` reports identical. The harness rendering is now loaded.
+- Canonical `/Users/s3nik/Desktop/ULTIMATE.md/ULTIMATE.md` is still unreadable (`Operation not permitted`); the harness rendering is the drift, not proof the canonical file agrees.
+- Config drift observed, not changed this turn: compaction `buffer` is now `"15%"` (~890k on this 1M model), while house rule §2 names 180k.
+
+Undo: delete the two diagram files and this entry.
+
+## 2026-11-25 — productization plan
+
+Charter: owner asked how to sell this to B2B and Fortune 500, then to build the plan and settle whether the repo is all Expo.
+
+- Added `docs/productization.md`: thesis claim, buyer table, wedge, pilot offer, pricing, ten logo categories, gates to the first invoice, competitive counter, 90-day plan.
+- Honest constraint recorded: Fortune 500 procurement needs SOC 2, SSO, DPA, residency, and a pen test — six to twelve months. First revenue is mid-market with one department and one function.
+- README checked: it is not all Expo today. `README.md:13` names Next.js 16 and `README.md:85` names `apps/web`; `ARCHITECTURE.md:18` names two surfaces. Marketing the repo as all-Expo before a migration would be false.
+- No source or config changed. No gates run, nothing pushed.
+
+Undo: delete `docs/productization.md` and this entry.
+
+## 2026-11-25 — evidence engine and real hypermedia intake
+
+Charter: owner asked to build until the product is shippable, with every
+hypermedia kind accepted, keeping the existing app shape and the deterministic
+selection UI.
+
+- Kept both surfaces: Next workbench and Expo app unchanged. `apps/web/app/page.tsx`
+  still renders the query form and status line; browser snapshot confirms it.
+- Added `@repo/core/src/evidence`: `Pointer` union, `EvidenceUnit`, content-hash
+  `unitId`, `verifyUnit` round-trip, append-only `DecisionEvent`, `foldEvents`,
+  `replay`, ten-field `DeterminismManifest`, `answerId`, pointer/offset/context/
+  coverage gates, and golden set v1 with six traps.
+- Added `apps/api/src/ingest`: one registry, seven adapters. PDF via `pdftotext`
+  with page pointers; images via `tesseract` TSV with bounding boxes; HTML via
+  DOM paths; text and Markdown via offsets; code via line ranges and blob hash;
+  audio/video via `.srt`, `.vtt`, or `.txt` sidecars with timecodes. No local ASR
+  is installed, so a missing transcript returns `transcript-required` and zero
+  units — never a fabricated answer.
+- Added `/api/formats`, `/api/ingest`, `/api/evidence/:id`, `/api/replay` in
+  `apps/api/src/ingest/routes.ts`. Evidence store is in-memory, bounded at 5,000
+  units, and every response declares `storage: "memory"`.
+- Replaced the fixture upload: `upload-surface.web.tsx` has a real file input
+  and drag/drop; `upload-client.tsx` posts multipart files and renders honest
+  loading, success, empty, and error states. Demo cards and fake state buttons
+  are gone. Ad slot stays outside the evidence panel.
+- Gates run: `pnpm typecheck` 5/5, `pnpm lint` clean, `pnpm test` 283/283 across
+  40 files, `pnpm build:web` 4 static routes. Live curl proved `/api/ingest`
+  returned 2 units with pointer `chars 0–56`, `/api/evidence/:id` returned the
+  stored unit, and `/api/replay` rejected a bogus trace hash.
+- Browser proof at `docs/mocks/2026-11-25-real-upload/shot.png`: a real file
+  upload shows `2 units · verified`, the verbatim quote, pointer, parser
+  version, content hash, and capture date. `home.png` shows the selection UI
+  intact.
+- Ledger: `openspec/changes/build-evidence-engine/tasks.md` gained a build
+  record; 3.4, 3.5, 4.2, 4.3, 4.4 ticked. 4.1, 4.5, 4.6 stay open because the
+  implementation deviates from their wording (no new package, no Whisper, no
+  AST), and a tick is a claim.
+
+Remaining before money: Drizzle-backed evidence with tenancy, replay over real
+selection runs, claim audit, MCP tools, SSO, deployment URL, cost per query.
+
+Undo: revert the evidence, ingest and UI changes; delete the two screenshots.
+
+## 2026-11-25 — persistence, claim audit and MCP
+
+Charter: continue the same build toward a shippable product. Earlier gaps were
+tenanted storage, the claim-audit path, MCP tools, public deployment, measured
+cost per query, and local ASR.
+
+- Added three additive Drizzle tables and migration `0002_silent_hulk.sql`.
+  `apps/api/src/db/evidence-repo.ts` saves and reads sources, units and traces
+  with tenant-scoped keys; two tenants may hold identical content.
+- Added `auditDraft` in `@repo/core/src/evidence/audit.ts`: stable claim ids,
+  support scoring over the tenant scope, supported/unsupported/uncertain rows,
+  a coverage receipt, and a stored trace. `/api/audit` exposes it.
+- Added `/api/sources`; `/api/ingest`, `/api/evidence/:id` and `/api/replay` now
+  use the database when configured and declare `storage: "database"`.
+- Added a stdio MCP server with five tools (`apps/api/src/mcp/`). Live JSON-RPC
+  handshake returned initialize, tools/list and a verified `verify_answer`.
+- Live curl with `x-tenant-id: live-tenant` proved database storage, ingest with
+  2 units and pointer `chars 0–38`, source listing, and an audit with one
+  supported claim, one unsupported claim, and a partial coverage receipt.
+- Gates: `pnpm typecheck` 5/5, `pnpm lint` clean, `pnpm test` 298/298 across
+  43 files. Ledger ticks: 6.1–6.4, 7.1–7.3.
+- Scope confirmed: no local ASR model is installed, so audio and video remain
+  sidecar-only by design. Public URL, SSO, billing and cost-per-query metering
+  are blocked on owner authorization or credentials, not on code.
+
+Undo: revert the second-slice files, migration and ledger ticks.
+
+## 2026-11-25 — local ASR and cost metering
+
+Charter: close the two remaining gaps named after the previous slice.
+
+- Added `@huggingface/transformers@4.3.2` to `apps/api` and approved the two
+  native build scripts in `pnpm-workspace.yaml`. Model `onnx-community/whisper-tiny.en`
+  loads lazily and runs locally; no media is uploaded anywhere.
+- `apps/api/src/ingest/asr.ts` converts media to 16 kHz mono PCM with `ffmpeg`,
+  transcribes with chunk timecodes, and caches the pipeline. A sidecar still
+  wins; a failed transcriber yields `asr-unavailable` and zero units.
+- Golden check `pnpm asr:golden`: generated speech with `say`, transcribed it,
+  scored 0.83 against the expected terms, `pass: true`.
+- Live ingest of `/tmp/asr-source.wav` with no sidecar returned 2 timecode units
+  and the quote `The term runs for 12 months.` at `0.0s–2.3s`.
+- Added `meta.cost` and a `[cost_summary]` log line per selection. Prices are
+  configured by `PRICE_IN_PER_M` and `PRICE_OUT_PER_M`; without them `priced`
+  is false. Live `/api/select` returned `estimatedInputTokens: 42`,
+  `estimatedOutputTokens: 15`, `estimated: true`.
+- Browser proof at `docs/mocks/2026-11-25-real-upload/audio-asr.png`: a WAV
+  uploaded with no sidecar shows `2 units · verified`, the verbatim quote,
+  pointer `0.0s–2.3s`, and `whisper-tiny-en-1`. The sponsored slot stays outside
+  the evidence panel.
+- Gates: `pnpm verify` `EXIT:0`, 44 files / 302 tests. Ledger 4.5 ticked; 5.5
+  stays open because the meter estimates tokens, not provider billed usage.
+
+Undo: revert the ASR, metering and dependency changes and the 4.5 tick.
+
+## 2026-11-27 — provider token usage
+
+- Added `TokenUsage` and `CompleteInput.onUsage` in `@repo/core`; the API wraps
+  `deps.llm.complete` per selection and accumulates input tokens, output tokens
+  and call count.
+- `apps/api/src/llm.ts` normalizes OpenAI (`prompt_tokens`,
+  `completion_tokens`) and Gemini (`promptTokenCount`, `candidatesTokenCount`)
+  usage payloads and reports them through `onUsage`.
+- `measureCost` now prefers provider counts, sets `source: "provider"` and
+  `estimated: false`, and falls back to the four-character estimate with
+  `source: "estimate"`. Ledger 5.5 ticked.
+- Live `/api/select` returned `estimatedInputTokens: 71`,
+  `estimatedOutputTokens: 45`, `calls: 1`, `source: "provider"`,
+  `estimated: false`.
+- Gates: `pnpm verify` `EXIT:0`, 44 files / 304 tests.
+
+Undo: revert the `onUsage` type, llm, metering and app changes and the 5.5 tick.

@@ -114,10 +114,26 @@ export function createLlm(config: Config): Llm {
 
     const payload = (await response.json()) as {
       choices?: Array<{ message?: { content?: unknown } }>
+      usage?: {
+        prompt_tokens?: number
+        completion_tokens?: number
+        total_tokens?: number
+        promptTokenCount?: number
+        candidatesTokenCount?: number
+        totalTokenCount?: number
+      }
     }
     const content = payload.choices?.[0]?.message?.content
     if (typeof content !== 'string') {
       throw new ProviderError('LLM returned no text content.', response.status)
+    }
+
+    const usage = payload.usage
+    if (usage && input.onUsage) {
+      const inputTokens = usage.prompt_tokens ?? usage.promptTokenCount ?? 0
+      const outputTokens =
+        usage.completion_tokens ?? usage.candidatesTokenCount ?? 0
+      input.onUsage({ inputTokens, outputTokens, calls: 1 })
     }
 
     return content

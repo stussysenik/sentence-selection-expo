@@ -38,7 +38,12 @@ export type UploadFile = {
   pointer?: string
   version?: string
   capturedAt?: string
+  unitIds?: readonly string[]
+  issues?: readonly string[]
 }
+
+export const ACCEPT_ALL =
+  '.pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp,.bmp,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.mov,.m4v,.webm,.mkv,.html,.htm,.xhtml,.txt,.md,.csv,.json,.log,.ts,.tsx,.js,.jsx,.py,.go,.rs,.java,.rb,.c,.cpp,.swift,.kt,.srt,.vtt'
 
 export const demoFiles: UploadFile[] = [
   {

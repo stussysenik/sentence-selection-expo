@@ -18,6 +18,8 @@
     "start": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local apps/api/src/index.ts",
     "benchmark": "bun --env-file=.env --env-file=.env.local apps/api/src/benchmark-cli.ts",
     "db:generate": "pnpm -C apps/api db:generate",
+    "asr:golden": "bun apps/api/src/ingest/asr-golden.ts",
+    "mcp": "bun apps/api/src/mcp/main.ts",
     "test": "turbo run test:root",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck",
