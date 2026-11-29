@@ -998,3 +998,24 @@ Undo: revert the ASR, metering and dependency changes and the 4.5 tick.
 - Gates: `pnpm verify` `EXIT:0`, 44 files / 304 tests.
 
 Undo: revert the `onUsage` type, llm, metering and app changes and the 5.5 tick.
+
+## 2026-11-29 — landing page mock
+
+- Built a throwaway landing prototype at `docs/mocks/2026-11-29-landing/mock.html`
+  with the clause-lookup use case as the lead, an interactive selection demo,
+  the receipt artifact, a three-step flow, and the MCP call shape.
+- Demo uses labelled fixtures, not a live API: three questions, ready/loading/empty/error
+  states, gates, trace hash, and a replay affordance. `?case=2&state=empty`
+  renders a coverage receipt distinct from a failed search.
+- Tokens follow `apps/app/lib/tokens.ts` (Carbon White); IBM Plex faces are
+  referenced from the vendored `2026-11-13-carbon-system/fonts` set.
+- Captured `shot.png` and `shot-empty.png` at 1440×2600 with headless Chrome.
+  Visual review found and fixed the use-case rail text running together.
+- No production code imports the mock. Production destination and CTA remain
+  open decisions 2 and 3 in the landing-page queue.
+- Gates: direct `pnpm exec biome check --error-on-warnings .` exit 0 (218 files)
+  and `tsc --noEmit` exit 0 for all five packages. The `pnpm lint` and
+  `pnpm typecheck` turbo wrappers failed before running code with
+  `Exec format error (os error 8)` — environmental, not a source failure.
+
+Undo: delete `docs/mocks/2026-11-29-landing` and this entry.

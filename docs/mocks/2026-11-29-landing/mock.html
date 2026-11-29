@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Sentence selection — landing prototype</title>
+<style>
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-display:block}
+  @font-face{font-family:'IBM Plex Sans';src:url('../2026-11-13-carbon-system/fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('../2026-11-13-carbon-system/fonts/plex-mono-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'IBM Plex Mono';src:url('../2026-11-13-carbon-system/fonts/plex-mono-500.woff2') format('woff2');font-weight:500;font-display:block}
+
+  :root{
+    --paper:#ffffff;--layer:#f4f4f4;--line:#e0e0e0;--line-muted:#c6c6c6;
+    --line-strong:#8d8d8d;--ink:#161616;--muted:#525252;--helper:#6f6f6f;
+    --action:#0f62fe;--action-pressed:#0043ce;--verified:#24a148;
+    --error:#da1e28;--warning:#f1c21b;--highlight:#d0e2ff;
+    --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--layer);color:var(--ink);font:14px/20px var(--sans);letter-spacing:.16px}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+  .shell{max-width:1180px;margin:0 auto;padding:24px 24px 64px}
+  .mono{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.32px}
+  .label{font-family:var(--mono);font-size:11px;line-height:16px;letter-spacing:.64px;
+    text-transform:uppercase;color:var(--helper)}
+  .card{background:var(--paper);border:1px solid var(--line)}
+  .card+.card{margin-top:12px}
+  .pad{padding:24px}
+  .rule{border-top:1px solid var(--line)}
+  .muted{color:var(--muted)} .helper{color:var(--helper)}
+  .ok{color:var(--verified)} .bad{color:var(--error)}
+
+  .masthead{height:48px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;gap:24px}
+  .brand{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.16px}
+  .masthead nav{display:flex;gap:24px;align-items:center}
+  .masthead nav a{font-size:12px;color:var(--muted)}
+  .masthead nav a:hover{color:var(--action)}
+  .stamp{border:1px solid var(--line);padding:2px 6px;color:var(--helper)}
+
+  .hero{display:grid;grid-template-columns:60fr 30fr 10fr;min-height:300px}
+  .hero .work{padding:32px;border-right:1px solid var(--line)}
+  .hero h1{font-size:32px;line-height:40px;font-weight:400;letter-spacing:0;margin:12px 0 12px}
+  .hero .sub{font-size:16px;line-height:24px;color:var(--muted);max-width:58ch;margin:0}
+  .commands{display:flex;gap:8px;margin-top:24px}
+  .btn{min-height:40px;padding:0 16px;border:1px solid var(--action);background:var(--action);
+    color:#fff;font-size:12px;letter-spacing:.32px}
+  .btn:hover{background:var(--action-pressed);border-color:var(--action-pressed)}
+  .btn.secondary{background:var(--paper);color:var(--action)}
+  .btn.secondary:hover{background:var(--highlight)}
+  .btn.small{min-height:32px;padding:0 12px}
+  .hero .artifact{border-right:1px solid var(--line);padding:24px;background:var(--layer)}
+  .hero .artifact h2{font-size:12px;margin:12px 0 16px;font-weight:600}
+  .receipt-mini{background:var(--paper);border:1px solid var(--line);padding:12px}
+  .receipt-mini .span{font-size:13px;line-height:20px;margin:0 0 12px}
+  .receipt-mini .ptr{color:var(--muted);word-break:break-word}
+  .hero .rail{padding:24px 12px;color:var(--helper);display:flex;flex-direction:column;
+    gap:12px;font-family:var(--mono);font-size:11px;line-height:16px}
+
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;
+    padding:12px 16px;border-bottom:1px solid var(--line)}
+  .section-head h2{font-size:14px;font-weight:600;margin:0;letter-spacing:.16px}
+
+  .usecase{display:grid;grid-template-columns:60fr 30fr 10fr}
+  .usecase .main{padding:24px;border-right:1px solid var(--line)}
+  .usecase .main .lead{font-size:16px;line-height:24px;margin:8px 0 12px}
+  .usecase .main p.body{margin:0;color:var(--muted);max-width:62ch}
+  .qa{margin-top:20px;border:1px solid var(--line)}
+  .qa .q,.qa .a{padding:12px 16px;display:grid;grid-template-columns:64px 1fr;gap:12px}
+  .qa .a{border-top:1px solid var(--line);background:var(--paper)}
+  .qa .a .value{font-size:13px}
+  .usecase .expansion{padding:24px;border-right:1px solid var(--line)}
+  .usecase .expansion ul{list-style:none;margin:8px 0 0;padding:0}
+  .usecase .expansion li{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .usecase .rail{padding:24px 12px;color:var(--helper);font-family:var(--mono);
+    font-size:11px;line-height:16px;display:flex;flex-direction:column;gap:12px}
+
+  .demo{display:grid;grid-template-columns:60fr 28fr 12fr;min-height:440px}
+  .demo .work{padding:24px;border-right:1px solid var(--line)}
+  .prompt{display:flex;border:1px solid var(--line-strong);min-height:48px}
+  .prompt input{flex:1;border:0;padding:0 12px;font:inherit;outline:0;background:var(--paper)}
+  .prompt input:focus{box-shadow:inset 0 0 0 2px var(--action)}
+  .prompt button{min-width:112px;border:0;border-left:1px solid var(--line-strong);
+    background:var(--action);color:#fff;font-size:12px;letter-spacing:.32px}
+  .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .chips button{min-height:28px;padding:0 10px;background:var(--paper);
+    border:1px solid var(--line);font-size:11px;color:var(--muted)}
+  .chips button[aria-pressed="true"]{border-color:var(--action);color:var(--action);
+    box-shadow:inset 0 0 0 1px var(--action)}
+  .result{margin-top:20px;border:1px solid var(--line);min-height:220px}
+  .result .result-head{display:flex;justify-content:space-between;align-items:center;
+    padding:8px 12px;border-bottom:1px solid var(--line);background:var(--layer)}
+  .result-body{padding:16px}
+  .answer{font-size:16px;line-height:24px;margin:0 0 16px;max-width:64ch}
+  .answer:before{content:"“"} .answer:after{content:"”"}
+  .pointer{font-family:var(--mono);font-size:11px;line-height:16px;color:var(--muted);
+    word-break:break-word;margin:0 0 8px}
+  .gates{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
+  .gate{font-family:var(--mono);font-size:10px;line-height:16px;border:1px solid var(--line);
+    padding:0 6px;color:var(--muted)}
+  .gate.pass{color:var(--verified);border-color:var(--line)}
+  .empty-box,.error-box{padding:16px}
+  .empty-box p,.error-box p{margin:0 0 8px}
+  .demo .controls{padding:24px;border-right:1px solid var(--line)}
+  .demo .controls h3{font-size:12px;font-weight:600;margin:0 0 12px}
+  .kv{display:grid;grid-template-columns:72px 1fr;gap:8px;font-size:12px;
+    padding:8px 0;border-bottom:1px solid var(--line)}
+  .states{display:flex;flex-direction:column;gap:4px;margin-top:20px}
+  .states button{min-height:32px;padding:0 10px;text-align:left;background:var(--paper);
+    border:1px solid var(--line);font-size:12px}
+  .states button[aria-pressed="true"]{border-color:var(--action);color:var(--action);
+    box-shadow:inset 0 0 0 1px var(--action)}
+  .replay{margin-top:20px;width:100%}
+  .demo .rail{padding:24px 12px;display:flex;flex-direction:column;gap:16px;
+    font-family:var(--mono);font-size:11px;line-height:16px;color:var(--helper)}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr)}
+  .step{padding:24px;border-right:1px solid var(--line)}
+  .step:last-child{border-right:0}
+  .step .n{font-family:var(--mono);font-size:11px;color:var(--helper)}
+  .step h3{font-size:14px;font-weight:600;margin:8px 0 8px}
+  .step p{font-size:12px;line-height:18px;color:var(--muted);margin:0}
+
+  .artifact{display:grid;grid-template-columns:60fr 40fr}
+  .artifact .rows{padding:12px 24px 24px}
+  .row{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:12px 0;
+    border-bottom:1px solid var(--line);font-size:13px}
+  .row .k{font-family:var(--mono);font-size:11px;color:var(--helper);text-transform:uppercase}
+  .row .v{word-break:break-word}
+  .artifact .side{border-left:1px solid var(--line);padding:24px}
+  .artifact .side h3{font-size:12px;font-weight:600;margin:0 0 12px}
+  .artifact .side p{font-size:12px;line-height:18px;color:var(--muted);margin:0 0 12px}
+
+  .code{margin:0;padding:20px 24px;background:var(--paper);color:var(--ink);
+    font-family:var(--mono);font-size:12px;line-height:20px;overflow:auto;white-space:pre}
+  .code .c{color:var(--helper)} .code .k{color:var(--action)}
+
+  .cta{display:grid;grid-template-columns:60fr 40fr;align-items:center}
+  .cta .left{padding:24px}
+  .cta .left h2{font-size:20px;line-height:28px;font-weight:400;margin:8px 0 8px}
+  .cta .left p{font-size:13px;color:var(--muted);margin:0}
+  .cta .right{padding:24px;border-left:1px solid var(--line);display:flex;
+    flex-direction:column;gap:8px;align-items:flex-start}
+  footer{display:flex;justify-content:space-between;gap:24px;padding:16px 0 0;color:var(--helper)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="card masthead">
+    <div class="brand">Sentence selection</div>
+    <nav>
+      <a href="#usecase">Use case</a>
+      <a href="#demo">Demo</a>
+      <a href="#receipt">Receipt</a>
+      <a href="#api">API</a>
+      <span class="stamp mono">PROTOTYPE</span>
+    </nav>
+  </header>
+
+  <section class="card hero">
+    <div class="work">
+      <div class="label">Evidence infrastructure</div>
+      <h1>Every answer, with its receipt.</h1>
+      <p class="sub">Verbatim sentences from your documents. Each one carries a pointer to the exact bytes and a decision trace you can replay.</p>
+      <div class="commands">
+        <a class="btn" href="#demo">Run the demo</a>
+        <a class="btn secondary" href="#receipt">See the receipt</a>
+      </div>
+    </div>
+    <div class="artifact">
+      <div class="label">Artifact</div>
+      <h2>What ships</h2>
+      <div class="receipt-mini">
+        <p class="span">The term runs for twelve months from the effective date.</p>
+        <div class="ptr">contract-set.pdf · p.14 · chars 812–871 · v3</div>
+        <div class="ptr">trace 9f2c…a71 · replay match</div>
+      </div>
+    </div>
+    <div class="rail">
+      <span>FILES</span><span>SEARCH</span><span>POINTERS</span><span>REPLAY</span>
+      <span class="muted">v0.1</span>
+    </div>
+  </section>
+
+  <section class="card" id="usecase">
+    <div class="section-head"><h2>Use case</h2><span class="label">Clause lookup · contract set</span></div>
+    <div class="usecase">
+      <div class="main">
+        <div class="label">Buyer — General Counsel</div>
+        <p class="lead">Answer the question from the contract, then show the line and the page it came from.</p>
+        <p class="body">A wrong clause costs money in discovery and sanctions. The engine returns one verbatim span, its exact pointer, and the trace of why it was accepted. No generated prose.</p>
+        <div class="qa">
+          <div class="q"><span class="label mono">Question</span><span>When does the term end?</span></div>
+          <div class="a"><span class="label mono">Span</span><span class="value">The term runs for twelve months from the effective date.</span></div>
+          <div class="a"><span class="label mono">Pointer</span><span class="value mono">contract-set.pdf · p.14 · chars 812–871 · v3 · captured 2026-11-22</span></div>
+        </div>
+      </div>
+      <div class="expansion">
+        <div class="label">Expansion</div>
+        <ul>
+          <li>Policy Q&A — compliance library</li>
+          <li>Transcript quotes — investor relations</li>
+          <li>Coverage receipts — internal audit</li>
+          <li>Draft audit — unsupported claims</li>
+        </ul>
+      </div>
+      <div class="rail"><span>LAND</span><span>ONE</span><span>FUNCTION</span><span>FIRST</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="demo">
+    <div class="section-head"><h2>Demo</h2><span class="label">Illustrative fixture · no live API</span></div>
+    <div class="demo">
+      <div class="work">
+        <div class="label">Question</div>
+        <div class="prompt">
+          <input id="question" aria-label="Question" value="When does the term end?">
+          <button id="run">Run selection</button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="result">
+          <div class="result-head"><span class="label" id="result-label">Ready</span><span class="mono muted" id="result-state">idle</span></div>
+          <div class="result-body" id="result-body"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <h3>Scope</h3>
+        <div class="kv"><span class="muted">Corpus</span><span class="mono">contract-set.pdf</span></div>
+        <div class="kv"><span class="muted">Version</span><span class="mono">v3 · 312 pages</span></div>
+        <div class="kv"><span class="muted">Captured</span><span class="mono">2026-11-22</span></div>
+        <div class="label" style="margin-top:20px">State</div>
+        <div class="states" id="states"></div>
+        <button class="btn secondary small replay" id="replay">Replay decision</button>
+      </div>
+      <div class="rail">
+        <span id="rail-gates">gates —</span>
+        <span id="rail-latency">latency —</span>
+        <span id="rail-trace">trace —</span>
+        <span class="muted">5 GATES</span>
+        <span class="muted">NO PROSE</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>How it works</h2><span class="label">Three steps</span></div>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Ingest</h3><p>Files become evidence units. Every unit carries a lossless pointer to its source bytes.</p></div>
+      <div class="step"><span class="n">02</span><h3>Select</h3><p>The model returns sentence IDs, not prose. Five gates reject anything without a pointer.</p></div>
+      <div class="step"><span class="n">03</span><h3>Replay</h3><p>Decisions recompute from stored events. A hash mismatch invalidates the answer.</p></div>
+    </div>
+  </section>
+
+  <section class="card" id="receipt">
+    <div class="section-head"><h2>The receipt</h2><span class="label">The product, not the answer</span></div>
+    <div class="artifact">
+      <div class="rows">
+        <div class="row"><span class="k">Span</span><span class="v">The term runs for twelve months from the effective date.</span></div>
+        <div class="row"><span class="k">Pointer</span><span class="v mono">contract-set.pdf · p.14 · chars 812–871 · v3 · captured 2026-11-22 · sha 9f2c…a71</span></div>
+        <div class="row"><span class="k">Gates</span><span class="v mono ok">membership · uniqueness · grounding · offsets · context — PASS</span></div>
+        <div class="row"><span class="k">Manifest</span><span class="v mono">parser · tokenizer · index · model · revision · prompt · seed · gate set</span></div>
+        <div class="row"><span class="k">Trace</span><span class="v mono">9f2c…a71 · replay match · recomputed from stored events</span></div>
+      </div>
+      <div class="side">
+        <h3>Why it holds</h3>
+        <p>The span round-trips to exact source bytes at its recorded pointer. Every accepted or rejected decision has a recorded reason.</p>
+        <p>A wrong-but-grounded sentence is a quality problem. An ungrounded sentence is a defect.</p>
+        <div class="label" style="margin-top:16px">Honest states</div>
+        <p class="mono">NO COVERAGE · REJECTED · NEEDS OCR</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="api">
+    <div class="section-head"><h2>API</h2><span class="label">MCP tool · one call</span></div>
+<pre class="code"><span class="c">// any agent can call the same tool</span>
+<span class="k">select_sentences</span>({
+  query: <span class="c">"When does the term end?"</span>,
+  scope: [<span class="c">"contract-set.pdf@v3"</span>]
+})
+
+<span class="c">// return shape</span>
+{
+  text: <span class="c">"The term runs for twelve months from the effective date."</span>,
+  pointer: { sourceId: <span class="c">"contract-set.pdf"</span>, page: 14, start: 812, end: 871 },
+  gates: [<span class="c">"membership"</span>, <span class="c">"uniqueness"</span>, <span class="c">"grounding"</span>, <span class="c">"offsets"</span>, <span class="c">"context"</span>],
+  trace: <span class="c">"9f2c…a71"</span>
+}</pre>
+  </section>
+
+  <section class="card cta">
+    <div class="left">
+      <div class="label">Next</div>
+      <h2>One department, one corpus, one function.</h2>
+      <p>A ninety-day pilot measures manual minutes against pointer-verified minutes.</p>
+    </div>
+    <div class="right">
+      <a class="btn" href="#demo">Run the demo</a>
+      <span class="label">Pilot flow not wired in prototype</span>
+    </div>
+  </section>
+
+  <footer class="mono">
+    <span>Throwaway prototype · Carbon White tokens · no production import</span>
+    <span>docs/mocks/2026-11-29-landing</span>
+  </footer>
+</div>
+
+<script>
+const cases = [
+  {
+    q: 'When does the term end?',
+    answer: 'The term runs for twelve months from the effective date.',
+    pointer: 'contract-set.pdf · p.14 · chars 812–871 · v3 · captured 2026-11-22',
+    trace: '9f2c…a71',
+    state: 'success'
+  },
+  {
+    q: 'Who can terminate early?',
+    answer: 'Either party may terminate for material breach on thirty days’ written notice.',
+    pointer: 'contract-set.pdf · p.22 · chars 1402–1477 · v3 · captured 2026-11-22',
+    trace: 'b7e1…304',
+    state: 'success'
+  },
+  {
+    q: 'Is there an auto-renewal?',
+    answer: '',
+    pointer: 'contract-set.pdf · v3 · 312 pages searched · 0 spans matched',
+    trace: 'd4a9…c18',
+    state: 'empty'
+  }
+];
+const gateNames = ['membership', 'uniqueness', 'grounding', 'offsets', 'context'];
+const stateNames = {ready:'Ready', loading:'Loading', empty:'No coverage', error:'Rejected'};
+const params = new URLSearchParams(location.search);
+let selected = /^\d+$/.test(params.get('case') ?? '') ? Math.min(Number(params.get('case')), cases.length - 1) : 0;
+let view = params.get('state') in stateNames ? params.get('state') : 'ready';
+const $ = (id) => document.getElementById(id);
+
+function renderChips(){
+  $('chips').innerHTML = cases.map((c,i) =>
+    `<button data-i="${i}" aria-pressed="${i===selected}">${c.q}</button>`).join('');
+  $('chips').querySelectorAll('button').forEach(b => b.onclick = () => {
+    selected = Number(b.dataset.i);
+    $('question').value = cases[selected].q;
+    view = 'ready';
+    render();
+  });
+}
+function renderStates(){
+  $('states').innerHTML = Object.keys(stateNames).map(k =>
+    `<button data-s="${k}" aria-pressed="${k===view}">${stateNames[k]}</button>`).join('');
+  $('states').querySelectorAll('button').forEach(b => b.onclick = () => {
+    view = b.dataset.s;
+    render();
+  });
+}
+function renderResult(){
+  const c = cases[selected];
+  const state = view === 'ready' ? 'idle' : view;
+  $('result-state').textContent = state;
+  $('result-label').textContent = view === 'ready' ? c.state === 'empty' ? 'No coverage' : 'Ready' : stateNames[view];
+
+  if (view === 'loading') {
+    $('result-body').innerHTML = '<p class="muted">Retrieving candidates · running gates</p>';
+    $('rail-gates').textContent = 'gates —';
+    $('rail-latency').textContent = 'latency —';
+    $('rail-trace').textContent = 'trace —';
+    return;
+  }
+  if (view === 'error') {
+    $('result-body').innerHTML = '<div class="error-box"><p class="bad mono">REJECTED — candidate failed grounding gate</p><p class="muted">No span emitted. Nothing reached the UI.</p><p class="pointer">decision recorded · reason stored in trace</p></div>';
+    $('rail-gates').textContent = 'gates 4/5';
+    $('rail-latency').textContent = 'latency 0.4s';
+    $('rail-trace').textContent = 'trace —';
+    return;
+  }
+  if (view === 'empty' || c.state === 'empty') {
+    $('result-body').innerHTML = '<div class="empty-box"><p>No span in scope answers this question.</p><p class="pointer mono">' + c.pointer + '</p><p class="muted">Coverage receipt emitted. Distinct from a failed search.</p></div>';
+    $('rail-gates').textContent = 'gates 5/5';
+    $('rail-latency').textContent = 'latency 0.3s';
+    $('rail-trace').textContent = 'trace ' + c.trace;
+    return;
+  }
+  $('result-body').innerHTML =
+    '<p class="answer">' + c.answer + '</p>' +
+    '<p class="pointer">' + c.pointer + '</p>' +
+    '<p class="pointer">trace ' + c.trace + ' · replay match</p>' +
+    '<div class="gates">' + gateNames.map(g => `<span class="gate pass">${g} PASS</span>`).join('') + '</div>';
+  $('rail-gates').textContent = 'gates 5/5';
+  $('rail-latency').textContent = 'latency 0.4s';
+  $('rail-trace').textContent = 'trace ' + c.trace;
+}
+function render(){ renderChips(); renderStates(); renderResult(); }
+$('run').onclick = () => {
+  view = 'loading'; render();
+  setTimeout(() => { view = 'ready'; render(); }, 180);
+};
+$('replay').onclick = () => {
+  const label = $('result-label');
+  label.textContent = 'Replay match';
+  label.className = 'label ok';
+  setTimeout(() => { label.className = 'label'; render(); }, 900);
+};
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowLeft') { selected = (selected + cases.length - 1) % cases.length; $('question').value = cases[selected].q; render(); }
+  if (e.key === 'ArrowRight') { selected = (selected + 1) % cases.length; $('question').value = cases[selected].q; render(); }
+});
+render();
+</script>
+</body>
+</html>
