@@ -12,18 +12,30 @@ Sentence IDs are the only text the model is allowed to write.
 
 ## Screenshots / evidence
 
+![Next.js workbench at :3000](docs/mocks/2026-11-30-dev-surfaces/next-web.png)
+
+![Expo app at :8082](docs/mocks/2026-11-30-dev-surfaces/expo-web.png)
+
 ![Upload surface with real files](docs/mocks/2026-11-25-real-upload/shot.png)
 Captured mock of the magic-upload flow against the real API.
 
 ## Run
 
+`pnpm dev` starts every local surface; `dev:<surface>` starts one only. Ctrl-C stops the whole tree.
+
 ```sh
 pnpm install
 pnpm dev
-pnpm dev:web
-pnpm dev:app
-pnpm verify
 ```
+
+| Command | Surface | Port |
+| --- | --- | --- |
+| `pnpm dev` | API + Next + Expo Metro | 8787, 3000, 8082 |
+| `pnpm dev:api` | API | 8787 |
+| `pnpm dev:web` | Next | 3000 |
+| `pnpm dev:app` | Expo Metro | 8082 |
+| `pnpm dev:expo-web` | Expo web | — |
+| `pnpm verify` | Typecheck, lint, test, builds | — |
 
 ## Details
 

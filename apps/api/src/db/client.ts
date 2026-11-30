@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises'
+import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { createClient, type Client } from '@libsql/client'
 import { drizzle, type LibSQLDatabase } from 'drizzle-orm/libsql'
@@ -22,6 +22,8 @@ function localFile(url: string): string | null {
 
 export function createDb(config: Config): Database {
   const url = config.TURSO_DATABASE_URL ?? `file:${config.DB_FILE}`
+  const file = localFile(url)
+  if (file) mkdirSync(dirname(file), { recursive: true })
   const client = createClient({
     url,
     authToken: config.TURSO_AUTH_TOKEN,
@@ -30,8 +32,6 @@ export function createDb(config: Config): Database {
 }
 
 export async function migrateDb(database: Database): Promise<void> {
-  const file = localFile(database.url)
-  if (file) await mkdir(dirname(file), { recursive: true })
   await database.client.execute('PRAGMA foreign_keys = ON')
   await migrate(database.db, {
     migrationsFolder: new URL('../../drizzle', import.meta.url).pathname,

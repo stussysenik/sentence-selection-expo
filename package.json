@@ -4,9 +4,10 @@
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "scripts": {
-    "dev": "sh scripts/free-port.sh 8787 apps/api && bun --env-file=.env --env-file=.env.local --watch apps/api/src/index.ts",
-    "dev:app": "sh scripts/dev-app.sh",
-    "dev:web": "pnpm -C apps/web dev",
+    "dev": "bun scripts/dev.ts",
+    "dev:api": "bun scripts/dev.ts api",
+    "dev:web": "bun scripts/dev.ts web",
+    "dev:app": "bun scripts/dev.ts app",
     "dev:expo-web": "pnpm -C apps/app web",
     "build:web": "pnpm -C apps/web build",
     "export:web:check": "pnpm -C apps/app export:web",
